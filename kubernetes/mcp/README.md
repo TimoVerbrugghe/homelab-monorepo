@@ -24,10 +24,11 @@ Sync the Secrets into `shared-credentials` and reflect each only into `mcp`.
 | `truenas-mcp-ingress` | `token` | Fresh random bearer token for the TrueNAS gateway |
 | `truenas-mcp-backend` | `username`, `token` | Dedicated TrueNAS user and API key |
 
-The Kubernetes and TrueNAS ingress Secrets and the Proxmox and TrueNAS backend
-Secrets were provisioned manually for initial testing; the backend credentials
-are placeholders. The ingress tokens have protected recovery copies in the
-session artifact. Migrate these manual Secrets to Vaultwarden using a staged
+The Kubernetes and TrueNAS ingress tokens are stored in Vaultwarden and
+reflected into `mcp`. The Proxmox and TrueNAS backend Secrets were provisioned
+manually for initial testing and contain placeholders. The ingress tokens have
+protected recovery copies in the session artifact. Migrate the manual backend
+Secrets to Vaultwarden using a staged
 cutover: pause sync, retain recovery copies, and create the Logins with the
 desired values. Resume sync and verify the source values and ownership in
 `shared-credentials`. Replace the conflicting manual Secrets in `mcp` only
