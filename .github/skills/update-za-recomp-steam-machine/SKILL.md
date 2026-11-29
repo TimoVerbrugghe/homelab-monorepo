@@ -1,7 +1,6 @@
 ---
 name: update-za-recomp-steam-machine
 description: 'Update Pokémon Legends Z-A Recomp on SteamMachine over SSH using the latest stable official AppImage. Use when asked to update ZA Recomp while preserving saves and the Steam shortcut.'
-license: Complete terms in LICENSE.txt
 ---
 
 # Update ZA Recomp on SteamMachine
