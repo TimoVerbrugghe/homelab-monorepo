@@ -32,7 +32,7 @@ spec:
           image: ghcr.io/im-xiangda-li/proxmoxmcp-plus:0.7.4
           env:
             - name: MCP_ALLOWED_HOSTS
-              value: proxmox-mcp.kubernetes.timo.be,localhost:*,127.0.0.1:*
+              value: proxmox-mcp.timo.be,localhost:*,127.0.0.1:*
             - name: MCP_API_KEY
               valueFrom:
                 secretKeyRef:
@@ -101,40 +101,3 @@ spec:
           emptyDir:
             medium: Memory
             sizeLimit: 64Mi
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: proxmox-mcp
-  labels:
-    app.kubernetes.io/component: mcp-server
-    app.kubernetes.io/instance: proxmox-mcp
-    app.kubernetes.io/name: proxmox-mcp
-    app.kubernetes.io/version: "0.7.4"
-spec:
-  selector:
-    app.kubernetes.io/name: proxmox-mcp
-  ports:
-    - name: http
-      port: 8000
-      targetPort: http
----
-apiVersion: traefik.io/v1alpha1
-kind: IngressRoute
-metadata:
-  name: proxmox-mcp
-  labels:
-    app.kubernetes.io/component: mcp-server
-    app.kubernetes.io/instance: proxmox-mcp
-    app.kubernetes.io/name: proxmox-mcp
-    app.kubernetes.io/version: "0.7.4"
-spec:
-  ingressClassName: traefik
-  entryPoints: [websecure]
-  routes:
-    - kind: Rule
-      match: Host(`proxmox-mcp.kubernetes.timo.be`) && Path(`/mcp`)
-      services:
-        - name: proxmox-mcp
-          port: http
-  tls: {}

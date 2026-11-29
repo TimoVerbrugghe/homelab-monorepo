@@ -3,9 +3,13 @@ kind: Kustomization
 namespace: mcp
 resources:
   - namespace.yaml
-  - kubernetes.yaml
-  - proxmox.yaml
-  - unifi.yaml
+  - kubernetes-configmap.yaml
+  - kubernetes-deployment.yaml
+  - kubernetes-serviceaccount.yaml
+  - proxmox-deployment.yaml
+  - proxmox-network.yaml
+  - unifi-deployment.yaml
+  - unifi-network.yaml
   - network-policy.yaml
 labels:
   - pairs:

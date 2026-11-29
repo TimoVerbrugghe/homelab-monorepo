@@ -21,6 +21,8 @@ spec:
         app.kubernetes.io/version: "0.53.0"
     spec:
       automountServiceAccountToken: false
+      # Avoid the Service's UNIFI_MCP_PORT=tcp://... environment variable.
+      enableServiceLinks: false
       securityContext:
         # Upstream sets no USER. Its installed environment is readable by a numeric non-root UID.
         runAsGroup: 1000
@@ -35,7 +37,7 @@ spec:
             - name: HOME
               value: /tmp
             - name: UNIFI_HOST
-              value: 10.10.10.1
+              value: unifi.local.timo.be
             - name: UNIFI_USERNAME
               valueFrom:
                 secretKeyRef:
@@ -46,18 +48,15 @@ spec:
                 secretKeyRef:
                   name: unifi-mcp-controller
                   key: password
-            - name: UNIFI_NETWORK_SSL_FINGERPRINT
-              valueFrom:
-                secretKeyRef:
-                  name: unifi-mcp-controller
-                  key: fingerprint
+            - name: UNIFI_VERIFY_SSL
+              value: "true"
             - name: UNIFI_MCP_HTTP_AUTH_TOKEN
               valueFrom:
                 secretKeyRef:
                   name: unifi-mcp-ingress
                   key: token
             - name: UNIFI_MCP_ALLOWED_HOSTS
-              value: unifi-mcp.kubernetes.timo.be,localhost:*,127.0.0.1:*
+              value: unifi-mcp.timo.be,localhost:*,127.0.0.1:*
             - name: UNIFI_MCP_HOST
               value: 0.0.0.0
             - name: UNIFI_MCP_HTTP_ENABLED
@@ -106,40 +105,3 @@ spec:
           emptyDir:
             medium: Memory
             sizeLimit: 64Mi
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: unifi-mcp
-  labels:
-    app.kubernetes.io/component: mcp-server
-    app.kubernetes.io/instance: unifi-mcp
-    app.kubernetes.io/name: unifi-mcp
-    app.kubernetes.io/version: "0.53.0"
-spec:
-  selector:
-    app.kubernetes.io/name: unifi-mcp
-  ports:
-    - name: http
-      port: 3000
-      targetPort: http
----
-apiVersion: traefik.io/v1alpha1
-kind: IngressRoute
-metadata:
-  name: unifi-mcp
-  labels:
-    app.kubernetes.io/component: mcp-server
-    app.kubernetes.io/instance: unifi-mcp
-    app.kubernetes.io/name: unifi-mcp
-    app.kubernetes.io/version: "0.53.0"
-spec:
-  ingressClassName: traefik
-  entryPoints: [websecure]
-  routes:
-    - kind: Rule
-      match: Host(`unifi-mcp.kubernetes.timo.be`) && Path(`/mcp`)
-      services:
-        - name: unifi-mcp
-          port: http
-  tls: {}
