@@ -13,9 +13,12 @@ Talos Linux is a secure, immutable, and minimal operating system designed specif
 
 ## Installing Talos Linux
 
-Replace IP address below with the IP address of your first node
+Run the following from `kubernetes/talos/` when creating a **new** cluster.
+Replace the IP address with that of the first node. For an existing cluster,
+do not generate new secrets or bootstrap again; see Updating Existing Nodes.
 
 ```bash
+umask 077
 talosctl gen secrets
 
 # Generating configs for the controlplane node william
@@ -69,27 +72,45 @@ talosctl bootstrap -n 10.10.10.30 -e 10.10.10.30 --talosconfig talosconfig
 talosctl kubeconfig --nodes 10.10.10.30 -e 10.10.10.30 --talosconfig ./talosconfig
 ```
 
+Yumi's, William's, Manta's and Skidbladnir's `eth0` interfaces use DHCP; UniFi
+must reserve `10.10.10.7`, `10.10.10.30`, `10.10.10.31` and `10.10.10.32` for
+their respective MAC addresses. The host resolver configuration and Kubernetes
+VIPs remain independent of DHCP.
+
+The generated `worker-yumi.yaml` and `controlplane-*.yaml` files are ignored by
+Git and can contain stale static networking. The bootstrap playbook applies
+existing generated control-plane files and does not regenerate them. Regenerate
+and review them from current patches before installation or recovery.
+
 `controlplane-config.yaml` is passed with `--config-patch-control-plane` rather than
 `--config-patch`, because `gen config` renders every output type internally and its
 `$patch: delete` of the control-plane taint fails against the worker config.
 
 ## Updating Existing Nodes
 
-Always regenerate the full config with `talosctl gen config` (as above) and apply it with
-`talosctl apply-config --file <file>`. Do **not** use `talosctl patch machineconfig` to move a
-node onto these configs: the Talos 1.14 documents (`KubeletConfig`, `UnattendedInstallConfig`,
+Reuse the existing cluster's `secrets.yaml` with `--with-secrets`; never run
+`talosctl gen secrets` or `talosctl bootstrap` for a routine update. Generate
+each full config as above with a new, ignored output filename, such as
+`controlplane-skidbladnir-candidate.yaml`, without `--force`. Set `umask 077`
+and keep both old and new files private because they contain credentials.
+Review the entire server-side dry-run diff before applying: regenerating from
+patches can overwrite changes that exist only in the live configuration.
+Replace an existing generated file only after reviewing and safely backing it up.
+
+Do **not** use `talosctl patch machineconfig` to move a pre-1.14 node onto these
+configs: the Talos 1.14 documents (`KubeletConfig`, `UnattendedInstallConfig`,
 `SysctlConfig`, `ResolverConfig`, `KubeClusterConfig`, `KubeAPIServerConfig`, `KubeNodeConfig`)
 conflict with the equivalent `v1alpha1` fields that a pre-1.14 node still carries, and patching
 appends to list fields such as `certSANs`, `addresses`, `routes` and `nameservers` instead of
 replacing them.
 
-Test before committing to a change:
+Validate and test the candidate before applying it permanently:
 
 ```bash
-talosctl validate --mode metal --config controlplane-skidbladnir.yaml
-talosctl apply-config --dry-run -n 10.10.10.32 --file controlplane-skidbladnir.yaml
-# applies in memory and reverts automatically after the timeout
-talosctl apply-config --mode=try --timeout=3m -n 10.10.10.32 --file controlplane-skidbladnir.yaml
+talosctl validate --mode metal --config controlplane-skidbladnir-candidate.yaml
+talosctl apply-config --dry-run -n 10.10.10.32 --file controlplane-skidbladnir-candidate.yaml
+# Reverts after the timeout if no other config update is applied.
+talosctl apply-config --mode=try --timeout=3m -n 10.10.10.32 --file controlplane-skidbladnir-candidate.yaml
 ```
 
 Applying a config always restarts the `kube-apiserver` static pod, so roll one node at a time and
