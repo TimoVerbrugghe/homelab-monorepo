@@ -9,7 +9,6 @@ let
   hostname = "odd";
   username = "odd";
   hashedPassword = "$y$j9T$91jpnPgNplqW5x/.LCmZb1$53bk2yKa3MyslKZbxHAVJNsG8dqEaRjl4W2QDVVMEw8";
-  ipAddress = "10.10.10.9";
   adguardhomeIpAddress = "10.10.10.22";
 
 in 
@@ -56,6 +55,17 @@ in
 
   networking = {
 
+    useDHCP = false;
+    dhcpcd = {
+      setHostname = false;
+      # Preserve the existing resolver and IPv6 policies.
+      extraConfig = ''
+        clientid
+        nohook resolv.conf
+        noipv6
+      '';
+    };
+
     macvlans = {
       macvlan0 = {
         interface = "eth0";
@@ -64,19 +74,14 @@ in
     };
 
     usePredictableInterfaceNames = false;
-    defaultGateway = "${config.vars.defaultGateway}";
-
     interfaces = {
       eth0 = {
         useDHCP = false;
       };
       
       macvlan0 = {
-        useDHCP = false;
+        useDHCP = true;
         macAddress = "02:42:0a:0a:0a:14";
-        ipv4.addresses =  [ 
-          { address = "${ipAddress}"; prefixLength = 24; }
-        ];
         ipv4.routes = [
           { address = "${adguardhomeIpAddress}"; prefixLength = 32; }
         ];
