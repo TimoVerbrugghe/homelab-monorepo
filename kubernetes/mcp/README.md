@@ -1,5 +1,8 @@
 # Hosted MCP servers
 
+For the complete personal Cloud registration list and outstanding steps, see
+[Copilot Cloud MCP setup](copilot-cloud-setup.md).
+
 The `mcp` Kustomization installs UniFi Network, Proxmox and Kubernetes MCP.
 UniFi and Proxmox expose only `/mcp` through Traefik. Kubernetes MCP has no
 Service or ingress; use a local `kubectl port-forward` for administrative work.
