@@ -1,7 +1,6 @@
 ---
 name: proxmox-ha-maintenance
 description: 'Temporarily disarm and re-arm Proxmox HA fencing for Ethernet cable swaps or network maintenance. Use when asked to pause HA, prevent watchdog reboots during cable changes, or restore HA protection afterward.'
-license: Apache-2.0
 ---
 
 # Proxmox HA network maintenance
@@ -135,4 +134,3 @@ or automatically reversing the request.
 - Local authoritative documentation: `man ha-manager`, especially
   "Disarming HA for Cluster Maintenance" and "Fencing Status".
 - [Proxmox HA documentation](https://pve.proxmox.com/pve-docs/chapter-ha-manager.html)
-- [License](./LICENSE.txt)
