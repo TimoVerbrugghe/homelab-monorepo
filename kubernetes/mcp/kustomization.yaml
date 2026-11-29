@@ -4,10 +4,14 @@ namespace: mcp
 resources:
   - namespace.yaml
   - kubernetes-configmap.yaml
+  - kubernetes-caller.yaml
   - kubernetes-deployment.yaml
+  - kubernetes-network.yaml
   - kubernetes-serviceaccount.yaml
   - proxmox-deployment.yaml
   - proxmox-network.yaml
+  - truenas-deployment.yaml
+  - truenas-network.yaml
   - unifi-deployment.yaml
   - unifi-network.yaml
   - network-policy.yaml

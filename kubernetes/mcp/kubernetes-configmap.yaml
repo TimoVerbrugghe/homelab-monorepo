@@ -14,3 +14,18 @@ data:
     skip_jwt_verification = true
     cluster_auth_mode = "passthrough"
     toolsets = ["core", "helm"]
+  gateway.json: |
+    {
+      "port": 8000,
+      "healthEndpoint": "/healthz",
+      "mcpServers": {
+        "kubernetes": {
+          "path": "/",
+          "url": "http://127.0.0.1:8080/mcp",
+          "type": "http",
+          "oauth2Bearer": "${KUBERNETES_CALLER_TOKEN}",
+          "outputTransport": "streamableHttp",
+          "stateful": true
+        }
+      }
+    }

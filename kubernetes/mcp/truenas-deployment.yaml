@@ -1,0 +1,138 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: truenas-mcp
+  labels:
+    app.kubernetes.io/component: mcp-server
+    app.kubernetes.io/instance: truenas-mcp
+    app.kubernetes.io/name: truenas-mcp
+    app.kubernetes.io/version: "1.0.1"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: truenas-mcp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: mcp-server
+        app.kubernetes.io/instance: truenas-mcp
+        app.kubernetes.io/name: truenas-mcp
+        app.kubernetes.io/version: "1.0.1"
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      securityContext:
+        fsGroup: 65532
+        runAsGroup: 65532
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: download-truenas-mcp
+          image: curlimages/curl:8.12.1
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              curl --fail --location --retry 3 --output /tmp/truenas-mcp.tar.gz \
+                https://github.com/truenas/truenas-mcp/releases/download/v1.0.1/truenas-mcp-linux-amd64.tar.gz
+              echo '293af5e1dafd3700e7a8d7df2bdabb28299f1f193ae357ea34504c8e2d492f02  /tmp/truenas-mcp.tar.gz' | sha256sum -c -
+              tar -xzf /tmp/truenas-mcp.tar.gz -C /opt/truenas truenas-mcp-linux-amd64
+              mv /opt/truenas/truenas-mcp-linux-amd64 /opt/truenas/truenas-mcp
+              chmod 755 /opt/truenas/truenas-mcp
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "128Mi"
+            requests:
+              cpu: "50m"
+              memory: "32Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+          stdin: false
+          tty: false
+          volumeMounts:
+            - name: binary
+              mountPath: /opt/truenas
+            - name: tmp
+              mountPath: /tmp
+      containers:
+        - name: gateway
+          image: ghcr.io/supercorp-ai/supergateway:4.3.0
+          args:
+            - --stdio
+            - /opt/truenas/truenas-mcp
+            - --outputTransport
+            - streamableHttp
+            - --stateful
+            - --port
+            - "8000"
+            - --healthEndpoint
+            - /healthz
+            - --logLevel
+            - none
+          env:
+            - name: SUPERGATEWAY_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: truenas-mcp-ingress
+                  key: token
+            - name: TRUENAS_URL
+              value: truenas.local.timo.be
+            - name: TRUENAS_API_USER
+              valueFrom:
+                secretKeyRef:
+                  name: truenas-mcp-backend
+                  key: username
+            - name: TRUENAS_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: truenas-mcp-backend
+                  key: token
+          ports:
+            - name: http
+              containerPort: 8000
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+          stdin: false
+          tty: false
+          volumeMounts:
+            - name: binary
+              mountPath: /opt/truenas
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: binary
+          emptyDir:
+            sizeLimit: 128Mi
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 128Mi

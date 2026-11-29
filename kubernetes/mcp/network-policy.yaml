@@ -23,7 +23,7 @@ spec:
     matchExpressions:
       - key: app.kubernetes.io/name
         operator: In
-        values: [proxmox-mcp, unifi-mcp]
+        values: [kubernetes-mcp, proxmox-mcp, truenas-mcp, unifi-mcp]
   policyTypes: [Ingress]
   ingress:
     - from:

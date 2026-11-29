@@ -20,9 +20,9 @@ name takes precedence. Personal servers are available across your cloud sessions
 | Home Assistant | HTTP: existing `ha-mcp` webhook path from `.github/mcp.json` on `https://hass.timo.be`; header `Authorization: Bearer $COPILOT_MCP_HA_TOKEN` | Unauthenticated request rejected; authenticated access unverified |
 | UniFi | HTTP: `https://unifi-mcp.timo.be/mcp`; header `Authorization: Bearer $COPILOT_MCP_UNIFI_HTTP_TOKEN` | Public authentication and inventory request verified |
 | Portainer | Local: command `uvx`, arguments `--from mcp-portainer~=2.45.0 mcp-portainer`; environment `PORTAINER_URL=https://portainer.timo.be` and `PORTAINER_API_KEY=$COPILOT_MCP_PORTAINER_TOKEN` | Verify cloud sandbox prerequisites |
-| Proxmox | HTTP: planned `https://proxmox-mcp.timo.be/mcp`; header `Authorization: Bearer $COPILOT_MCP_PROXMOX_HTTP_TOKEN` | Not ready: backend credential and public route missing |
-| Kubernetes | HTTP: planned `https://kubernetes-mcp.timo.be/mcp`; header `Authorization: Bearer $COPILOT_MCP_KUBERNETES_TOKEN` | Not ready: private only; no cloud route or requested access |
-| TrueNAS | Local binary or authenticated HTTP bridge; see below | Not ready: binary/bridge and reachable TrueNAS backend needed |
+| Proxmox | HTTP: `https://proxmox-mcp.timo.be/mcp`; header `Authorization: Bearer $COPILOT_MCP_PROXMOX_HTTP_TOKEN` | Public gateway verified; backend credentials are placeholders |
+| Kubernetes | HTTP: `https://kubernetes-mcp.timo.be/mcp`; header `Authorization: Bearer $COPILOT_MCP_KUBERNETES_TOKEN` | Public authentication and private read/write verified; cluster-admin access |
+| TrueNAS | HTTP: `https://truenas-mcp.timo.be/mcp`; header `Authorization: Bearer $COPILOT_MCP_TRUENAS_HTTP_TOKEN` | Public gateway verified; backend credentials are placeholders |
 | Cloudflare | Enable the Cloudflare Copilot connector | Connector rather than a personal MCP server |
 
 ## Secrets
@@ -30,8 +30,9 @@ name takes precedence. Personal servers are available across your cloud sessions
 GitHub does not return existing repository secret values, so they cannot be
 copied directly into personal secrets. The protected local session artifact
 `copilot-mcp-recovered-secrets.md` contains the recovered Themarr and Subgen
-keys and the newly generated UniFi and Proxmox ingress tokens. It does not
-contain the Home Assistant, Portainer, Kubernetes or TrueNAS credentials.
+keys and the newly generated UniFi, Proxmox, Kubernetes and TrueNAS ingress
+tokens. It does not contain the Home Assistant, Portainer or backend
+credentials.
 Retrieve or create those separately; never put credential values in Git or chat.
 
 ## Remaining steps
@@ -66,33 +67,29 @@ runs in the cloud sandbox, not on the laptop.
    context and Reflector fields from `proxmox-mcp-ingress`; see the
    [Vaultwarden mapping](../utilities/bitwarden/vaultwarden-secrets/README.md).
    Do not send the credential in chat.
-3. After the controller syncs the Secret, verify the mirrored value and
-   Deployment readiness. Verify bearer authentication and an inventory call
-   privately, then configure the Cloudflare Tunnel and DNS route. Only then add
-   the URL and personal ingress token shown in the table.
+3. The current backend Secret is a manually created placeholder. Follow the
+   staged cutover in the [hosted MCP guide](README.md), verify the reflected
+   value, restart the Deployment, and verify an authenticated inventory call.
+   The public gateway is reachable but inventory cannot work until then.
 
 ### Kubernetes
 
-The Deployment is running privately, but has no Service, public route or
-cluster-wide RBAC grant. It cannot yet be registered in Copilot Cloud. Its
-configuration passes the caller's Kubernetes bearer token through to the
-Kubernetes API; the MCP server ServiceAccount has no additional RBAC grants.
-
-To provide the requested full read/write access, the remaining implementation
-must provision an appropriate caller identity and RBAC, an authenticated
-Service and Traefik route, and a Cloudflare Tunnel and DNS route. Verify that
-missing and invalid tokens are rejected and that the caller can perform the
-intended reads and writes before registering the planned URL. Store the caller
-token as `COPILOT_MCP_KUBERNETES_TOKEN` and establish a rotation and revocation
-process. Full cluster access in personal MCP settings is powerful and available
-to all your cloud sessions; review the associated risk before enabling it.
+Add the gateway token from the protected artifact as
+`COPILOT_MCP_KUBERNETES_TOKEN`. Missing and invalid tokens were rejected at
+the public endpoint; a private MCP read, write and cleanup succeeded. The
+gateway's separate Kubernetes caller identity has `cluster-admin`; anyone
+with the gateway token can control the entire cluster. Personal MCP servers
+are available across Cloud sessions. See the [hosted MCP guide](README.md)
+for revocation and credential migration.
 
 ### TrueNAS
 
-The upstream server is a standalone stdio binary, not a hosted HTTP endpoint.
-Choose either a Local server with the binary available in the cloud sandbox and
-a reachable TrueNAS WebSocket API, or deploy an authenticated HTTP-to-stdio
-bridge in the cluster and route it through Cloudflare. Neither is configured.
-Provide a dedicated TrueNAS API identity and key, validate TLS and connectivity,
-then verify the MCP transport and authentication before adding it. Avoid
-disabling TLS verification for the public connection.
+The authenticated HTTP-to-stdio bridge is deployed and reachable through
+Cloudflare. It connected to `truenas.local.timo.be` with TLS verification, but
+its placeholder credentials cannot authenticate. Create a dedicated TrueNAS
+API identity and key with the intended permissions. Add a Vaultwarden Login
+`truenas-mcp-backend`, with the key as its password mapped to `token` and a
+hidden `username` field; follow the staged cutover in the
+[hosted MCP guide](README.md). Restart the Deployment and verify authenticated
+initialization and a safe inventory call. Then add the ingress token from the
+protected artifact as `COPILOT_MCP_TRUENAS_HTTP_TOKEN`.
