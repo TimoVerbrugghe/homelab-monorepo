@@ -87,6 +87,8 @@ ports:
         writeTimeout: 420s
         idleTimeout: 420s
     http:
+      # Strip nonstandard header-name aliases before forwarding authenticated requests.
+      aliasHeadersStrategy: delete
       tls:
         enabled: true
       # secureheaders and ratelimit are defined in kubernetes/traefik/middlewares/.

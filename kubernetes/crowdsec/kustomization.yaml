@@ -24,10 +24,26 @@ helmCharts:
     namespace: crowdsec
     valuesFile: crowdsec-values.yaml
 
-# The chart hardcodes CUSTOM_HOSTNAME from the pod's own name (fieldRef),
-# which changes every redeploy and makes CrowdSec report a brand new
-# security-engine identity to the console each time.
 patches:
+  # Chart 0.24.2 hardcodes a 50Mi limit; observed reclaim pressure delayed
+  # registration. Guard the container name and upstream limit on upgrades.
+  - target:
+      group: apps
+      version: v1
+      kind: DaemonSet
+      name: crowdsec-agent
+    patch: |-
+      - op: test
+        path: /spec/template/spec/initContainers/0/name
+        value: wait-for-lapi-and-register
+      - op: test
+        path: /spec/template/spec/initContainers/0/resources/limits/memory
+        value: 50Mi
+      - op: replace
+        path: /spec/template/spec/initContainers/0/resources/limits/memory
+        value: 128Mi
+  # The chart hardcodes CUSTOM_HOSTNAME from the pod's own name (fieldRef),
+  # which changes every redeploy and reports a new console identity each time.
   - target:
       kind: Deployment
       name: crowdsec-lapi
