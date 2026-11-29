@@ -1,5 +1,5 @@
-globalArguments:
-  - "--global.sendanonymoususage"
+global:
+  sendAnonymousUsage: false
 
 log:
   level: INFO

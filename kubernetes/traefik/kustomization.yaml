@@ -18,6 +18,8 @@ patches:
 helmCharts:
   - name: traefik
     repo: https://traefik.github.io/charts
+    # Keep the deployed chart during the staged header-policy change.
+    version: 41.5.0
     namespace: traefik
     includeCRDs: true
     releaseName: traefik

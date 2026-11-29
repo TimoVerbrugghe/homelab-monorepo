@@ -25,8 +25,8 @@ helmCharts:
     valuesFile: crowdsec-values.yaml
 
 patches:
-  # Chart 0.24.2 hardcodes a 50Mi limit; observed reclaim pressure delayed
-  # registration. Guard the container name and upstream limit on upgrades.
+  # Test whether raising the chart's 50Mi limit reduces observed reclaim pressure.
+  # Guard the container name and upstream limit on chart upgrades.
   - target:
       group: apps
       version: v1
