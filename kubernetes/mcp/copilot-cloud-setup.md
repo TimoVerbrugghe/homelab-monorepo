@@ -23,6 +23,9 @@ name takes precedence. Personal servers are available across your cloud sessions
 | Proxmox | HTTP: `https://proxmox-mcp.timo.be/mcp`; header `Authorization: Bearer $COPILOT_MCP_PROXMOX_HTTP_TOKEN` | Public gateway verified; backend credentials are placeholders |
 | Kubernetes | HTTP: `https://kubernetes-mcp.timo.be/mcp`; header `Authorization: Bearer $COPILOT_MCP_KUBERNETES_TOKEN` | Public authentication and private read/write verified; cluster-admin access |
 | TrueNAS | HTTP: `https://truenas-mcp.timo.be/mcp`; header `Authorization: Bearer $COPILOT_MCP_TRUENAS_HTTP_TOKEN` | Public gateway verified; backend credentials are placeholders |
+| Talos Linux | HTTP: `https://talos-mcp.timo.be/mcp`; header `Authorization: Bearer $COPILOT_MCP_TALOS_HTTP_TOKEN` | Public authentication and node reads verified; restricted read-oriented policy |
+| Tailscale | Local: command `npx`, arguments `--yes --package=@hexsleeves/tailscale-mcp-server@1.3.4 tailscale-mcp-server`; environment below | Local stdio startup verified; OAuth API access and Cloud execution unverified |
+| Bitwarden | Keep the existing local laptop MCP configuration | Official server is local-only; personal-vault Cloud migration is unsupported |
 | Cloudflare | Enable the Cloudflare Copilot connector | Connector rather than a personal MCP server |
 
 ## Secrets
@@ -30,7 +33,7 @@ name takes precedence. Personal servers are available across your cloud sessions
 GitHub does not return existing repository secret values, so they cannot be
 copied directly into personal secrets. The protected local session artifact
 `copilot-mcp-recovered-secrets.md` contains the recovered Themarr and Subgen
-keys and the newly generated UniFi, Proxmox, Kubernetes and TrueNAS ingress
+keys and the newly generated UniFi, Proxmox, Kubernetes, TrueNAS and Talos ingress
 tokens. It does not contain the Home Assistant, Portainer or backend
 credentials.
 Retrieve or create those separately; never put credential values in Git or chat.
@@ -93,3 +96,77 @@ hidden `username` field; follow the staged cutover in the
 [hosted MCP guide](README.md). Restart the Deployment and verify authenticated
 initialization and a safe inventory call. Then add the ingress token from the
 protected artifact as `COPILOT_MCP_TRUENAS_HTTP_TOKEN`.
+
+### Talos Linux
+
+Add the token from Vaultwarden Login `talos-mcp-ingress` (password), or its
+protected recovery copy, as `COPILOT_MCP_TALOS_HTTP_TOKEN`. Register the HTTP
+endpoint above using a distinct name such as `homelab-talos`. This is the
+[official operational server](https://github.com/siderolabs/mcp-server),
+separate from the SideroLabs documentation MCP.
+
+The existing `upgrade-notification/talosconfig-secret` is reflected into `mcp`.
+No Omni account or new Talos credential is needed. Calls must supply `nodes`,
+for example `["william.local.timo.be"]`, and omit `cluster` to use direct Talos.
+Public initialization, tool listing, node version and service reads succeeded;
+missing/invalid tokens, machineconfig/secret reads and mutations were rejected.
+The server reuses an `os:admin` certificate but enforces a read-oriented
+allowlist; it does not expose the full admin API. See the
+[hosted MCP guide](README.md#talos-configuration-and-policy) for rotation and
+revocation.
+
+### Tailscale
+
+The portable `.mcp.json` uses a dotenv wrapper around
+[HexSleeves' Tailscale MCP](https://github.com/HexSleeves/tailscale-mcp).
+GitHub can supply environment secrets directly, so omit `dotenv-cli`,
+`mcp-secrets.env` and the nested `npx` command. Add a personal **Local** server
+named `homelab-tailscale` using the command and separate arguments above, with:
+
+| Runtime environment variable | Value in Copilot Customize |
+| --- | --- |
+| `TAILSCALE_OAUTH_CLIENT_ID` | `$COPILOT_MCP_TAILSCALE_OAUTH_CLIENT_ID` |
+| `TAILSCALE_OAUTH_CLIENT_SECRET` | `$COPILOT_MCP_TAILSCALE_OAUTH_CLIENT_SECRET` |
+| `TAILSCALE_TAILNET` | `pony-godzilla.ts.net` |
+| `TAILSCALE_ALLOWED_TOOL_RISK` | `read` |
+
+Create those two personal secrets from an existing suitable OAuth client, or
+create a dedicated client with read scopes covering the API operations you
+want. Do not assume a client used only to join Actions runners has inventory,
+DNS or policy permissions. The command requires Node 20+ and npm registry access.
+
+API-backed tools call `https://api.tailscale.com` and do **not** require joining
+the tailnet. CLI-backed tools (local status, connect/disconnect, ping, local
+version and some exit-node changes) still require the Tailscale CLI and daemon;
+do not rely on them in a Cloud sandbox without those prerequisites. Some tools
+mix API and CLI operations, so availability is operation-specific.
+
+The direct `npx` command initialized and listed tools locally with placeholder
+OAuth values, proving the dotenv wrapper is unnecessary. This does not prove
+OAuth authentication or GitHub Cloud execution. No real OAuth values were
+available in this worktree, and none were recovered or transferred. Verify a
+read-only device inventory call in a fresh Cloud session before relying on it.
+
+### Bitwarden feasibility
+
+The portable configuration runs `npx --yes --package=@bitwarden/mcp-server
+mcp-server-bitwarden`. Downloading that package in a sandbox is technically
+possible, but the [official server](https://github.com/bitwarden/mcp-server)
+explicitly requires local-only operation and warns against cloud hosting,
+containers, public servers or network exposure. Do not deploy a public bridge.
+
+Personal-vault tools require Node 22+, the Bitwarden CLI, its authenticated
+encrypted local state and `BW_SESSION`. A session key alone does not recreate
+that state in an ephemeral sandbox. The server's native unlock flow requires
+an OS GUI and refuses headless operation.
+
+Organization API variables `BW_CLIENT_ID` and `BW_CLIENT_SECRET` support
+organization administration, not personal-vault unlock; they are different
+from CLI API-login variables `BW_CLIENTID` and `BW_CLIENTSECRET`. Organization
+API credentials therefore do not solve this migration, and compatibility
+with the self-hosted Vaultwarden organization API must not be assumed.
+
+Keep personal-vault MCP access on the laptop. Continue using the existing
+Vaultwarden-to-Kubernetes controller for hosted workload Secrets, without
+exporting a master password, CLI state or `BW_SESSION` to GitHub. No Bitwarden
+credentials were exported for this migration.

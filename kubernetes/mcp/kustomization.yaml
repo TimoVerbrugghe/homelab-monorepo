@@ -10,6 +10,9 @@ resources:
   - kubernetes-serviceaccount.yaml
   - proxmox-deployment.yaml
   - proxmox-network.yaml
+  - talos-configmap.yaml
+  - talos-deployment.yaml
+  - talos-network.yaml
   - truenas-deployment.yaml
   - truenas-network.yaml
   - unifi-deployment.yaml

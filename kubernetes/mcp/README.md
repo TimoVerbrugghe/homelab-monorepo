@@ -3,8 +3,8 @@
 For the complete personal Cloud registration list and outstanding steps, see
 [Copilot Cloud MCP setup](copilot-cloud-setup.md).
 
-The `mcp` Kustomization installs UniFi Network, Proxmox, Kubernetes and
-TrueNAS MCP servers. Traefik exposes only `/mcp`; Cloudflare Tunnel routes the
+The `mcp` Kustomization installs UniFi Network, Proxmox, Kubernetes, TrueNAS and
+Talos MCP servers. Traefik exposes only `/mcp`; Cloudflare Tunnel routes the
 public hosts to Traefik. Kubernetes and TrueNAS use Supergateway to require a
 separate bearer token before forwarding requests.
 
@@ -23,8 +23,10 @@ Sync the Secrets into `shared-credentials` and reflect each only into `mcp`.
 | `kubernetes-mcp-ingress` | `token` | Fresh random bearer token for the Kubernetes gateway |
 | `truenas-mcp-ingress` | `token` | Fresh random bearer token for the TrueNAS gateway |
 | `truenas-mcp-backend` | `username`, `token` | Dedicated TrueNAS user and API key |
+| `talos-mcp-ingress` | `token` | Fresh random bearer token; Vaultwarden Login with password mapped to `token` |
+| `talosconfig-secret` | `talosconfig` | Reflect the existing Secret from `upgrade-notification`; do not create a competing Vaultwarden owner |
 
-The Kubernetes and TrueNAS ingress tokens are stored in Vaultwarden and
+The Kubernetes, TrueNAS and Talos ingress tokens are stored in Vaultwarden and
 reflected into `mcp`. The Proxmox and TrueNAS backend Secrets were provisioned
 manually for initial testing and contain placeholders. The ingress tokens have
 protected recovery copies in the session artifact. Migrate the manual backend
@@ -55,6 +57,7 @@ and reference them in the `Authorization` header:
 | `homelab-proxmox` | `https://proxmox-mcp.timo.be/mcp` | `Bearer $COPILOT_MCP_PROXMOX_HTTP_TOKEN` |
 | `homelab-kubernetes` | `https://kubernetes-mcp.timo.be/mcp` | `Bearer $COPILOT_MCP_KUBERNETES_TOKEN` |
 | `homelab-truenas` | `https://truenas-mcp.timo.be/mcp` | `Bearer $COPILOT_MCP_TRUENAS_HTTP_TOKEN` |
+| `homelab-talos` | `https://talos-mcp.timo.be/mcp` | `Bearer $COPILOT_MCP_TALOS_HTTP_TOKEN` |
 
 If public DNS or the Cloudflare tunnel does not already route these hosts to
 Traefik, configure that route before adding either server. From outside the
@@ -93,3 +96,39 @@ The TrueNAS bridge downloads the upstream Linux amd64 release at startup and
 checks its pinned SHA-256 digest. It verifies TLS for
 `truenas.local.timo.be`; the current backend Secret contains placeholders, so
 readiness only proves the gateway is listening, not that TrueNAS is usable.
+
+## Talos configuration and policy
+
+Talos uses the official `ghcr.io/siderolabs/siderolabs-mcp-server:v0.2.0`
+image with native authenticated Streamable HTTP, not Supergateway or Omni.
+Cloudflare routes `talos-mcp.timo.be` to Traefik with TLS origin name
+`talos-mcp.kubernetes.timo.be`.
+
+`upgrade-notification/talosconfig-secret` remains owned by its original
+Kustomize generator. Its generator annotations allow Reflector to copy it only
+into `mcp`. The existing upgrade-notification CronJob is unchanged.
+Do not generate a second Secret or copy this bootstrap credential into
+Vaultwarden. For routine deployment use `kubectl apply -k kubernetes/mcp`;
+do not reapply the credential-bearing source directory without its correct
+local `talosconfig` input.
+
+Init containers copy the reflected file into a private memory-backed volume,
+then configure the three control-plane endpoints on that copy. They do not
+modify the source. The MCP uses context `sectorfive`; callers supply `nodes`
+and omit `cluster`. TCP probes check only the listener because upstream has
+no health endpoint. Public version and service calls were verified separately.
+
+The reused certificate grants `os:admin` and expires April 9, 2027.
+`talos-configmap.yaml` adds a narrower server policy: version, logs, dmesg,
+selected operational resources and read-only image factory tools. Unmatched
+calls are denied, including machine configuration, secrets and schematic
+creation. This policy is deliberately read-oriented; changing it broadens
+what every holder of the HTTP token can do. It is not a replacement for
+Talos certificate RBAC.
+
+Rotate the talosconfig through its existing source workflow, verify the
+reflected copy and restart `deployment/talos-mcp`: init-time copies do not
+refresh in running pods. Restart after policy changes too. Rotate the gateway
+token in Vaultwarden, verify its `shared-credentials` source and `mcp` mirror,
+restart the Deployment and update the personal Copilot secret. To stop public
+access immediately, scale `deployment/talos-mcp` to zero.
