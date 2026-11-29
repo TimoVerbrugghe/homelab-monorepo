@@ -56,7 +56,7 @@ ha-manager help crm-command disarm-ha
 ha-manager help crm-command arm-ha
 ```
 
-Confirm cluster name `Lyoko`, quorum, and all expected nodes online. Record guest
+Confirm cluster name `Lyoko`, quorum, and all expected nodes online. Inspect guest
 locations and actual running/stopped states. Stop for unexpected offline nodes,
 active fencing/recovery/migration, stale HA status, or conflicting maintenance.
 Do not automatically fix these conditions as part of a cable swap.
@@ -71,20 +71,29 @@ if behavior differs. Do not emulate missing commands by disabling HA daemons.
    fully disarmed in `freeze` mode, verify the state and report it without
    submitting another command. If disarmed in `ignore` mode, or a transition is
    pending, report that condition without changing modes or queuing an opposite action.
-2. Request the documented, non-migrating maintenance mode:
+2. Before requesting disarm, save the pre-disarm baseline on `forestsector` at
+   `/var/lib/proxmox-ha-maintenance/active.json`, so a later Copilot session can
+   retrieve it. Use a root-owned directory and file with modes `0700` and `0600`.
+   Include cluster name, capture time, and each VM and container's ID, type, node,
+   and actual status from a successful `/cluster/resources --type vm` response.
+   Read the file back and verify it is complete, has unique guest IDs, and matches
+   the fresh preflight. Use exclusive creation; never overwrite an existing active
+   record. If one already exists, or capture or verification fails, stop and
+   reconcile with the user rather than replacing it.
+3. Request the documented, non-migrating maintenance mode:
 
    ```bash
    ha-manager crm-command disarm-ha freeze
    ```
 
-3. Read `ha-manager status` and the structured HA status every five seconds,
+4. Read `ha-manager status` and the structured HA status every five seconds,
    for up to two minutes. Success requires the fencing entry's `armed-state`
    to be exactly `disarmed`, with all expected nodes still online and their LRM
    watchdogs reported released. **`disarming` is not safe for unplugging cables.**
-4. Check actual guest states/locations against preflight. Report readiness only
-   after disarming is complete; explain that running guests remain running, but
-   their network access will drop during the cable swap.
-5. Leave HA disarmed until the user says maintenance is complete and requests
+5. Check actual guest states/locations against the saved pre-disarm baseline.
+   Report readiness only after disarming is complete; explain that running guests
+   remain running, but their network access will drop during the cable swap.
+6. Leave HA disarmed until the user says maintenance is complete and requests
    re-arming. Remind them that protection is paused cluster-wide. Do not schedule
    automatic re-arming or re-arm merely because an SSH session reconnects.
 
@@ -96,11 +105,18 @@ or automatically reversing the request.
 ## Re-arm after maintenance
 
 1. Complete preflight again. Require stable restored connectivity, all expected
-   nodes online, quorum, and no unexpected guest state/location changes.
-   Re-arming with an unreachable node can trigger fencing and recovery.
-2. Confirm that the user requested re-arming. If already fully armed, verify and
-   report that without another command. If disarming is still pending, wait for
-   it to finish; do not enqueue the opposite action into an unresolved transition.
+   nodes online and quorum. If already fully armed, verify and report that without
+   another command; report any remaining active baseline for reconciliation.
+   If disarming is still pending, wait for it to finish; do not enqueue the
+   opposite action into an unresolved transition.
+2. Read the original pre-disarm baseline from
+   `forestsector:/var/lib/proxmox-ha-maintenance/active.json` and compare it with
+   fresh guest resources, including IDs, types, states, and locations. A fresh
+   preflight is **not** a replacement baseline. If the record is missing,
+   unreadable, invalid, for a different cluster, or any guest is added, missing,
+   moved, or changed state unexpectedly, stop and reconcile with the user before
+   re-arming. Re-arming with an unreachable node can trigger fencing and recovery.
+   Confirm that the user requested re-arming.
 3. Request re-arming:
 
    ```bash
@@ -111,9 +127,12 @@ or automatically reversing the request.
    `armed-state: armed`, an active CRM watchdog, and active LRM watchdogs on the
    expected active nodes. Investigate existing maintenance/idle states without
    clearing them automatically.
-5. Recheck actual guest states/locations and report whether HA protection is
-   restored. Surface timeouts, unexpected changes, or partially restored
-   protection explicitly; never equate command acceptance with completion.
+5. Recheck actual guest states/locations against the original baseline and report
+   whether HA protection is restored. Only after armed status and guest checks
+   succeed, archive the active baseline on `forestsector` under a unique name in
+   the same directory, without overwriting an existing record. Keep it active if
+   anything is unresolved. Surface timeouts, unexpected changes, or partially
+   restored protection explicitly; never equate command acceptance with completion.
 
 ## Gotchas
 
