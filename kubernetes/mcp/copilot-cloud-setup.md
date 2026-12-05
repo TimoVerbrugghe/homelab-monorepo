@@ -11,24 +11,30 @@ variables below. Create referenced values in
 first. Use distinct personal server names: a repository server with the same
 name takes precedence. Personal servers are available across your cloud sessions.
 
-| Server | Configuration | Status |
-| --- | --- | --- |
-| Shelly docs | HTTP: `https://shelly-api-docs.mcp.shelly.link/mcp` | Ready to add |
-| SideroLabs docs | HTTP: `https://docs.siderolabs.com/mcp` | Ready to add |
-| Themarr | HTTP: `https://themarr.timo.be/mcp`; header `X-Themarr-Api-Key: $COPILOT_MCP_THEMARR_API_KEY` | Public authenticated initialization verified |
-| Subgen | HTTP: `https://subgen.timo.be/mcp/`; header `X-API-Key: $COPILOT_MCP_SUBGEN_API_KEY` | Public authenticated initialization verified |
-| Home Assistant | HTTP: existing `ha-mcp` webhook path from `.github/mcp.json` on `https://hass.timo.be`; header `Authorization: Bearer $COPILOT_MCP_HA_TOKEN` | Unauthenticated request rejected; authenticated access unverified |
-| UniFi | HTTP: `https://unifi-mcp.timo.be/mcp`; header `Authorization: Bearer $COPILOT_MCP_UNIFI_HTTP_TOKEN` | Public authentication and inventory request verified |
-| Portainer | Local: command `uvx`, arguments `--from mcp-portainer~=2.45.0 mcp-portainer`; environment `PORTAINER_URL=https://portainer.timo.be` and `PORTAINER_API_KEY=$COPILOT_MCP_PORTAINER_TOKEN` | Verify cloud sandbox prerequisites |
-| Proxmox | HTTP: `https://proxmox-mcp.timo.be/mcp`; header `Authorization: Bearer $COPILOT_MCP_PROXMOX_HTTP_TOKEN` | Public gateway verified; backend credentials are placeholders |
-| Kubernetes | HTTP: `https://kubernetes-mcp.timo.be/mcp`; header `Authorization: Bearer $COPILOT_MCP_KUBERNETES_TOKEN` | Public authentication and private read/write verified; cluster-admin access |
-| TrueNAS | HTTP: `https://truenas-mcp.timo.be/mcp`; header `Authorization: Bearer $COPILOT_MCP_TRUENAS_HTTP_TOKEN` | Public gateway verified; backend credentials are placeholders |
-| Talos Linux | HTTP: `https://talos-mcp.timo.be/mcp`; header `Authorization: Bearer $COPILOT_MCP_TALOS_HTTP_TOKEN` | Public authentication and node reads verified; restricted read-oriented policy |
-| Tailscale | Local: command `npx`, arguments `--yes --package=@hexsleeves/tailscale-mcp-server@1.3.4 tailscale-mcp-server`; environment below | Local stdio startup verified; OAuth API access and Cloud execution unverified |
-| Bitwarden | Keep the existing local laptop MCP configuration | Official server is local-only; personal-vault Cloud migration is unsupported |
-| Cloudflare | Enable the Cloudflare Copilot connector | Connector rather than a personal MCP server |
+| Server | Configuration | Secret source | Status |
+| --- | --- | --- | --- |
+| Shelly docs | HTTP: `https://shelly-api-docs.mcp.shelly.link/mcp` | None | Ready to add |
+| SideroLabs docs | HTTP: `https://docs.siderolabs.com/mcp` | None | Ready to add |
+| Themarr | HTTP: `https://themarr.timo.be/mcp`; header `X-Themarr-Api-Key: $COPILOT_MCP_THEMARR_API_KEY` | Vaultwarden: `kubernetes-secrets` / `themarr-secrets`, key `API_KEY` | Public authenticated initialization verified |
+| Subgen | HTTP: `https://subgen.timo.be/mcp/`; header `X-API-Key: $COPILOT_MCP_SUBGEN_API_KEY` | Vaultwarden: `kubernetes-secrets` / `subgen-secrets`, key `AGENT_API_KEY` | Public authenticated initialization verified |
+| Home Assistant | HTTP: existing `ha-mcp` webhook path from `.github/mcp.json` on `https://hass.timo.be`; header `Authorization: Bearer $COPILOT_MCP_HA_TOKEN` | Manually retrieve or create a long-lived Home Assistant access token; the required token was not identified in Vaultwarden | Unauthenticated request rejected; authenticated access unverified |
+| UniFi | HTTP: `https://unifi-mcp.timo.be/mcp`; header `Authorization: Bearer $COPILOT_MCP_UNIFI_HTTP_TOKEN` | Vaultwarden: `kubernetes-secrets` / `unifi-mcp-ingress`, password | Public authentication and inventory request verified |
+| Portainer | Local: command `uvx`, arguments `--from mcp-portainer~=2.45.0 mcp-portainer`; environment `PORTAINER_URL=https://portainer.timo.be` and `PORTAINER_API_KEY=$COPILOT_MCP_PORTAINER_TOKEN` | Manually retrieve or create a Portainer API key; the required key was not identified in Vaultwarden | Verify cloud sandbox prerequisites |
+| Proxmox | HTTP: `https://proxmox-mcp.timo.be/mcp`; header `Authorization: Bearer $COPILOT_MCP_PROXMOX_HTTP_TOKEN` | Vaultwarden: `kubernetes-secrets` / `proxmox-mcp-ingress`, password | Public gateway verified; backend credentials are placeholders |
+| Kubernetes | HTTP: `https://kubernetes-mcp.timo.be/mcp`; header `Authorization: Bearer $COPILOT_MCP_KUBERNETES_TOKEN` | Vaultwarden: `kubernetes-secrets` / `kubernetes-mcp-ingress`, password | Public authentication and private read/write verified; cluster-admin access |
+| TrueNAS | HTTP: `https://truenas-mcp.timo.be/mcp`; header `Authorization: Bearer $COPILOT_MCP_TRUENAS_HTTP_TOKEN` | Vaultwarden: `kubernetes-secrets` / `truenas-mcp-ingress`, password | Public gateway verified; backend credentials are placeholders |
+| Talos Linux | HTTP: `https://talos-mcp.timo.be/mcp`; header `Authorization: Bearer $COPILOT_MCP_TALOS_HTTP_TOKEN` | Vaultwarden: `kubernetes-secrets` / `talos-mcp-ingress`, password | Public authentication and node reads verified; restricted read-oriented policy |
+| Tailscale | Local: command `npx`, arguments `--yes --package=@hexsleeves/tailscale-mcp-server@1.3.4 tailscale-mcp-server`; environment below | Manually obtain a suitable OAuth client ID and secret; Vaultwarden `operator-oauth` is a candidate but its scopes are unverified | Local stdio startup verified; OAuth API access and Cloud execution unverified |
+| Bitwarden | Keep the existing local laptop MCP configuration | No personal Cloud secret; retain local vault access | Official server is local-only; personal-vault Cloud migration is unsupported |
+| Cloudflare | Enable the Cloudflare Copilot connector | Connector sign-in; no MCP secret listed | Connector rather than a personal MCP server |
 
 ## Secrets
+
+Vaultwarden entries above were found in `kubernetes-secrets`; their current
+values have not been independently compared with the live service credentials.
+For Themarr and Subgen, the Login password is mapped to a Kubernetes Secret
+key by the `secret-key-password` field. Gateway ingress tokens are distinct
+from the Proxmox and TrueNAS backend credentials described below.
 
 GitHub does not return existing repository secret values, so they cannot be
 copied directly into personal secrets. The protected local session artifact
@@ -132,7 +138,9 @@ named `homelab-tailscale` using the command and separate arguments above, with:
 
 Create those two personal secrets from an existing suitable OAuth client, or
 create a dedicated client with read scopes covering the API operations you
-want. Do not assume a client used only to join Actions runners has inventory,
+want. Vaultwarden contains an `operator-oauth` Login with a `client_id` field
+and password, but its suitability and scopes for this MCP are unverified.
+Do not assume a client used for an operator or Actions runners has inventory,
 DNS or policy permissions. The command requires Node 20+ and npm registry access.
 
 API-backed tools call `https://api.tailscale.com` and do **not** require joining
