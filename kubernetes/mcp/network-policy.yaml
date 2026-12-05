@@ -1,0 +1,40 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mcp-ingress
+  labels:
+    app.kubernetes.io/component: network-policy
+    app.kubernetes.io/instance: mcp
+    app.kubernetes.io/name: mcp
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mcp-ingress-from-traefik
+  labels:
+    app.kubernetes.io/component: network-policy
+    app.kubernetes.io/instance: mcp
+    app.kubernetes.io/name: mcp
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values: [kubernetes-mcp, proxmox-mcp, talos-mcp, truenas-mcp, unifi-mcp]
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - protocol: TCP
+          port: 3000
+        - protocol: TCP
+          port: 8000

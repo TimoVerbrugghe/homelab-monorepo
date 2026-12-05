@@ -1,0 +1,34 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubernetes-mcp
+  labels:
+    app.kubernetes.io/component: mcp-server
+    app.kubernetes.io/instance: kubernetes-mcp
+    app.kubernetes.io/name: kubernetes-mcp
+spec:
+  selector:
+    app.kubernetes.io/name: kubernetes-mcp
+  ports:
+    - name: gateway
+      port: 8000
+      targetPort: gateway
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: kubernetes-mcp
+  labels:
+    app.kubernetes.io/component: mcp-server
+    app.kubernetes.io/instance: kubernetes-mcp
+    app.kubernetes.io/name: kubernetes-mcp
+spec:
+  ingressClassName: traefik
+  entryPoints: [websecure]
+  routes:
+    - kind: Rule
+      match: Host(`kubernetes-mcp.timo.be`) && Path(`/mcp`)
+      services:
+        - name: kubernetes-mcp
+          port: gateway
+  tls: {}

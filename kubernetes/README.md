@@ -4,6 +4,9 @@
 This folder contains the configuration and resources for managing my personal homelab's Kubernetes cluster, which is deployed on Talos Linux.
 Talos Linux is a secure, immutable, and minimal operating system designed specifically for running Kubernetes.
 
+See [Hosted MCP servers](mcp/README.md) for credential provisioning and
+Copilot Cloud registration.
+
 ## Installing Talos Linux
 
 Run the following from `kubernetes/talos/` when creating a **new** cluster.

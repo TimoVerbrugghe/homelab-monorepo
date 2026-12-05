@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: talos-mcp
+  labels:
+    app.kubernetes.io/component: mcp-server
+    app.kubernetes.io/instance: talos-mcp
+    app.kubernetes.io/name: talos-mcp
+    app.kubernetes.io/version: "0.2.0"
+data:
+  policy.yaml: |
+    rules:
+      - tools: [talos_get]
+        when: has(args.type) && args.type in ["members", "services", "service", "nodename", "links", "addresses", "routes", "resourcedefinitions", "rd"]
+        action: allow
+      - tools: [talos_version, talos_logs, talos_dmesg]
+        action: allow
+      - tools: [factory_info, factory_versions, factory_extensions, factory_schematic_get]
+        action: allow
