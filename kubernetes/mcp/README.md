@@ -60,7 +60,7 @@ The server permits read, write and admin tools, including destructive
 operations. Anyone with the bearer token can invoke the operations allowed by
 the OAuth client's scopes. API-backed tools do not require joining the
 tailnet; tools that depend on the local Tailscale CLI or daemon may not work
-in this deployment.
+in this deployment. Network lock management is a placeholder in version 1.3.4.
 
 ## Talos configuration and policy
 
