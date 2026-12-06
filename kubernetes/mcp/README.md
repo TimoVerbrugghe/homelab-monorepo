@@ -56,10 +56,11 @@ Use the password of the separate `tailscale-mcp-ingress` Login as the client
 bearer token. After both Secrets have synced and their mirrors are verified,
 restart `deployment/tailscale-mcp` if it is already running.
 
-The server permits tools classified as read and write, but not admin-only
-tools. The OAuth client must also have the read/write scopes needed by each
-operation. API-backed tools do not require joining the tailnet; tools that
-depend on the local Tailscale CLI or daemon may not work in this deployment.
+The server permits read, write and admin tools, including destructive
+operations. Anyone with the bearer token can invoke the operations allowed by
+the OAuth client's scopes. API-backed tools do not require joining the
+tailnet; tools that depend on the local Tailscale CLI or daemon may not work
+in this deployment.
 
 ## Talos configuration and policy
 

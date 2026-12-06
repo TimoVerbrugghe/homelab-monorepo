@@ -40,7 +40,7 @@ spec:
                   name: tailscale-mcp-ingress
                   key: token
             - name: TAILSCALE_ALLOWED_TOOL_RISK
-              value: write
+              value: admin
             - name: TAILSCALE_OAUTH_CLIENT_ID
               valueFrom:
                 secretKeyRef:
