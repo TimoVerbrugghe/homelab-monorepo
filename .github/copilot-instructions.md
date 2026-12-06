@@ -210,8 +210,7 @@ provide it before generating any manifests.
 
 ## YAML Conventions
 
-- Use the `.yaml` extension, except `.github/workflows/copilot-setup-steps.yml`,
-  which must use GitHub's documented special filename.
+- Use the `.yaml` extension.
 - Indent with **2 spaces** — never tabs.
 - Multi-line strings use `|` (literal block) or `>` (folded block) — never inline newlines.
 - All YAML files must pass `yamllint` as configured in `.github/workflows/lint-yaml-json.yaml`.
@@ -413,7 +412,6 @@ labels:
 | `build-nixos-isos.yaml` | tag push `v*`, release | Build NixOS ISOs and attach to release |
 | `dependabot-auto-merge.yaml` | `pull_request` from dependabot | Auto-approve and squash-merge Dependabot PRs |
 | `check-broken-links.yaml` | push/PR on `*.md` | Check markdown links |
-| `copilot-setup-steps.yml` | Actions-based Copilot startup, push/PR on the workflow, `workflow_dispatch` | Join Tailscale and provision tools/configs; not used by Cloud sandbox sessions |
 | `deploy-k8s-resource.yaml` | `workflow_dispatch` | Apply/delete a Kubernetes service |
 | `drawio-export.yaml` | push on `*.drawio` | Export draw.io diagrams to PNG |
 | `iscsi-kubernetes.yaml` | `workflow_dispatch` | iSCSI volume management |
