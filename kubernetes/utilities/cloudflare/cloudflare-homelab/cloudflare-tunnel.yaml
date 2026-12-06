@@ -61,7 +61,7 @@ spec:
             - tunnel
             - --no-autoupdate
             - --loglevel
-            - debug
+            - info
             - --metrics
             - 0.0.0.0:2000
             - run
