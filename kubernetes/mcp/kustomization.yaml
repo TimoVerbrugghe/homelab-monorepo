@@ -10,6 +10,8 @@ resources:
   - kubernetes-serviceaccount.yaml
   - proxmox-deployment.yaml
   - proxmox-network.yaml
+  - tailscale-deployment.yaml
+  - tailscale-network.yaml
   - talos-configmap.yaml
   - talos-deployment.yaml
   - talos-network.yaml

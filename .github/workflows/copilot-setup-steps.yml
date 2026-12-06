@@ -67,21 +67,8 @@ jobs:
       - name: Install uv
         run: curl -LsSf https://astral.sh/uv/install.sh | sh
 
-      - name: Install TrueNAS MCP
-        run: |
-          set -euo pipefail
-          workdir="$(mktemp -d)"
-          trap 'rm -rf "$workdir"' EXIT
-          archive=truenas-mcp-linux-amd64.tar.gz
-          curl --fail --silent --show-error --location --retry 3 \
-            "https://github.com/truenas/truenas-mcp/releases/latest/download/${archive}" \
-            --output "$workdir/$archive"
-          tar --extract --gzip --file "$workdir/$archive" --directory "$workdir" truenas-mcp-linux-amd64
-          sudo install -m 0755 "$workdir/truenas-mcp-linux-amd64" /usr/local/bin/truenas-mcp
-          truenas-mcp --version
-
       # Both configs are rotated by rotate-cluster-credentials.yaml.
-      - name: Provision kubeconfig for kubernetes MCP server
+      - name: Provision kubeconfig
         env:
           KUBECONFIG_CONTENT: ${{ secrets.KUBECONFIG_FILE }}
         run: |
@@ -117,5 +104,4 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/uv" --version
           "$HOME/.local/bin/uvx" --version
-          truenas-mcp --version
           tailscale status

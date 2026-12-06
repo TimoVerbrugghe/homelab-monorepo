@@ -1,0 +1,66 @@
+# Homelab MCP servers
+
+Configure these servers in your client, not in this repository. For hosted
+server operations and credential rotation, see the
+[Kubernetes MCP guide](../kubernetes/mcp/README.md).
+
+## Remote servers
+
+All endpoints use Streamable HTTP. Gateway tokens come from the password of
+the named Vaultwarden Login in `kubernetes-secrets`; they are distinct from
+backend credentials.
+
+| Server | URL | Authentication and source | Suggested Cloud secret |
+| --- | --- | --- | --- |
+| Shelly docs | `https://shelly-api-docs.mcp.shelly.link/mcp` | None | None |
+| SideroLabs docs | `https://docs.siderolabs.com/mcp` | None | None |
+| Tailscale docs | `https://tailscale.mcp.kapa.ai/` | None | None |
+| Themarr | `https://themarr.timo.be/mcp` | `X-Themarr-Api-Key`: `themarr-secrets` key `API_KEY` | `COPILOT_MCP_THEMARR_API_KEY` |
+| Subgen | `https://subgen.timo.be/mcp/` | `X-API-Key`: `subgen-secrets` key `AGENT_API_KEY` | `COPILOT_MCP_SUBGEN_API_KEY` |
+| Home Assistant | `https://hass.timo.be/<ha-mcp-webhook-path>` | Bearer: Home Assistant long-lived access token | `COPILOT_MCP_HA_TOKEN` |
+| UniFi | `https://unifi-mcp.timo.be/mcp` | Bearer: `unifi-mcp-ingress` | `COPILOT_MCP_UNIFI_HTTP_TOKEN` |
+| Proxmox | `https://proxmox-mcp.timo.be/mcp` | Bearer: `proxmox-mcp-ingress` | `COPILOT_MCP_PROXMOX_HTTP_TOKEN` |
+| Kubernetes | `https://kubernetes-mcp.timo.be/mcp` | Bearer: `kubernetes-mcp-ingress` | `COPILOT_MCP_KUBERNETES_TOKEN` |
+| TrueNAS | `https://truenas-mcp.timo.be/mcp` | Bearer: `truenas-mcp-ingress` | `COPILOT_MCP_TRUENAS_HTTP_TOKEN` |
+| Talos | `https://talos-mcp.timo.be/mcp` | Bearer: `talos-mcp-ingress` | `COPILOT_MCP_TALOS_HTTP_TOKEN` |
+| Tailscale | `https://tailscale-mcp.timo.be/mcp` | Bearer: `tailscale-mcp-ingress` | `COPILOT_MCP_TAILSCALE_HTTP_TOKEN` |
+
+Use the existing **ha-mcp custom-component** webhook path and keep it private.
+The Subgen trailing slash is required. The Kubernetes token grants cluster-admin
+access. Cloudflare security rules can block clients before they reach a server;
+test an authenticated tool call from each intended client.
+
+## Configure clients
+
+- **Copilot Cloud:** In [Copilot Customize](https://github.com/copilot/customize),
+  add each HTTP server with its URL and header. First add credentials in
+  [personal MCP secrets](https://github.com/settings/copilot/agent-secrets),
+  then reference them as `$COPILOT_MCP_<NAME>` in header values, for example
+  `Authorization: Bearer $COPILOT_MCP_PROXMOX_HTTP_TOKEN`. Enable the
+  Cloudflare connector separately.
+- **VS Code:** Select the Copilot harness, open **Chat: Open Customizations** >
+  **MCP Servers** > **Add Server**, and select **Global > Copilot Global**.
+  Add the URL and header; use `${VARIABLE}` references and provide the values
+  in the environment where the Copilot process runs. See the
+  [MCP configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration).
+- **GitHub Copilot app:** Open **Customize > MCP**, add a custom server, and
+  enter the same URL and header. Existing Copilot CLI global servers are also
+  available in the app. Manage installed servers under **Installed**.
+
+Personal configuration files are not secret stores. Do not commit credentials,
+webhook paths, or populated headers. Check that the selected client actually
+receives its secret and can call a read-only tool after setup.
+
+## Local servers and connector
+
+These are not hosted by the Kubernetes MCP gateway and require the indicated
+runtime where the client runs:
+
+| Server | Command and configuration |
+| --- | --- |
+| Bitwarden | `npx --yes --package=@bitwarden/mcp-server mcp-server-bitwarden`; unlock the local vault when prompted |
+| Portainer | `uvx --from mcp-portainer~=2.45.0 mcp-portainer`; set `PORTAINER_URL=https://portainer.timo.be` and `PORTAINER_API_KEY` |
+| Cloudflare | Use the Copilot connector and sign in |
+
+Portainer requires `uvx`; Bitwarden requires Node.js and `npx`. Local processes
+and credentials must be available on the execution host.
