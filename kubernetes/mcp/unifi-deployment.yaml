@@ -1,0 +1,107 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: unifi-mcp
+  labels:
+    app.kubernetes.io/component: mcp-server
+    app.kubernetes.io/instance: unifi-mcp
+    app.kubernetes.io/name: unifi-mcp
+    app.kubernetes.io/version: "0.53.0"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: unifi-mcp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: mcp-server
+        app.kubernetes.io/instance: unifi-mcp
+        app.kubernetes.io/name: unifi-mcp
+        app.kubernetes.io/version: "0.53.0"
+    spec:
+      automountServiceAccountToken: false
+      # Avoid the Service's UNIFI_MCP_PORT=tcp://... environment variable.
+      enableServiceLinks: false
+      securityContext:
+        # Upstream sets no USER. Its installed environment is readable by a numeric non-root UID.
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: unifi-mcp
+          image: ghcr.io/sirkirby/unifi-network-mcp:0.53.0
+          env:
+            - name: HOME
+              value: /tmp
+            - name: UNIFI_HOST
+              value: unifi.local.timo.be
+            - name: UNIFI_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: unifi-mcp-controller
+                  key: username
+            - name: UNIFI_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: unifi-mcp-controller
+                  key: password
+            - name: UNIFI_VERIFY_SSL
+              value: "true"
+            - name: UNIFI_MCP_HTTP_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: unifi-mcp-ingress
+                  key: token
+            - name: UNIFI_MCP_ALLOWED_HOSTS
+              value: unifi-mcp.timo.be,localhost:*,127.0.0.1:*
+            - name: UNIFI_MCP_HOST
+              value: 0.0.0.0
+            - name: UNIFI_MCP_HTTP_ENABLED
+              value: "true"
+            - name: UNIFI_MCP_HTTP_FORCE
+              value: "true"
+            - name: UNIFI_MCP_STDIO_ENABLED
+              value: "false"
+            - name: UNIFI_POLICY_CREATE
+              value: "false"
+            - name: UNIFI_POLICY_UPDATE
+              value: "false"
+            - name: UNIFI_POLICY_DELETE
+              value: "false"
+          ports:
+            - name: http
+              containerPort: 3000
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+          stdin: false
+          tty: false
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi

@@ -12,4 +12,9 @@ secretGenerator:
       - talosconfig=talosconfig
 
 generatorOptions:
+  annotations:
+    reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+    reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: mcp
+    reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+    reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: mcp
   disableNameSuffixHash: true

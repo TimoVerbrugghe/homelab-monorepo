@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kubernetes-mcp
+  labels:
+    app.kubernetes.io/component: mcp-server
+    app.kubernetes.io/instance: kubernetes-mcp
+    app.kubernetes.io/name: kubernetes-mcp
+    app.kubernetes.io/version: "0.1.3"
+data:
+  config.toml: |
+    port = "8080"
+    bind_address = "127.0.0.1"
+    require_oauth = true
+    skip_jwt_verification = true
+    cluster_auth_mode = "passthrough"
+    toolsets = ["core", "helm"]
+  gateway.json: |
+    {
+      "port": 8000,
+      "healthEndpoint": "/healthz",
+      "mcpServers": {
+        "kubernetes": {
+          "path": "/",
+          "url": "http://127.0.0.1:8080/mcp",
+          "type": "http",
+          "oauth2Bearer": "${KUBERNETES_CALLER_TOKEN}",
+          "outputTransport": "streamableHttp",
+          "stateful": true
+        }
+      }
+    }

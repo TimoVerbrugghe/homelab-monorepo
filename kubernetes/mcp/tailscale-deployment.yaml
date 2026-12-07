@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tailscale-mcp
+  labels:
+    app.kubernetes.io/component: mcp-server
+    app.kubernetes.io/instance: tailscale-mcp
+    app.kubernetes.io/name: tailscale-mcp
+    app.kubernetes.io/version: "1.3.4"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: tailscale-mcp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: mcp-server
+        app.kubernetes.io/instance: tailscale-mcp
+        app.kubernetes.io/name: tailscale-mcp
+        app.kubernetes.io/version: "1.3.4"
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: tailscale-mcp
+          # 1.3.4 is the verified upstream release; retest host validation on upgrade.
+          image: hexsleeves/tailscale-mcp-server:1.3.4
+          args: ["bun", "dist/index.js", "--http", "--host", "0.0.0.0", "--port", "3000"]
+          env:
+            - name: MCP_HTTP_BEARER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: tailscale-mcp-ingress
+                  key: token
+            - name: TAILSCALE_ALLOWED_TOOL_RISK
+              value: admin
+            - name: TAILSCALE_OAUTH_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: tailscale-mcp-backend
+                  key: client-id
+            - name: TAILSCALE_OAUTH_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: tailscale-mcp-backend
+                  key: client-secret
+            - name: TAILSCALE_TAILNET
+              value: "-"
+          ports:
+            - name: http
+              containerPort: 3000
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+              httpHeaders:
+                - name: Host
+                  value: localhost
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+              httpHeaders:
+                - name: Host
+                  value: localhost
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          stdin: false
+          tty: false

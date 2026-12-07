@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: mcp
+resources:
+  - namespace.yaml
+  - kubernetes-configmap.yaml
+  - kubernetes-caller.yaml
+  - kubernetes-deployment.yaml
+  - kubernetes-network.yaml
+  - kubernetes-serviceaccount.yaml
+  - proxmox-deployment.yaml
+  - proxmox-network.yaml
+  - tailscale-deployment.yaml
+  - tailscale-network.yaml
+  - talos-configmap.yaml
+  - talos-deployment.yaml
+  - talos-network.yaml
+  - truenas-deployment.yaml
+  - truenas-network.yaml
+  - unifi-deployment.yaml
+  - unifi-network.yaml
+  - network-policy.yaml
+labels:
+  - pairs:
+      app.kubernetes.io/managed-by: kustomize
+      app.kubernetes.io/part-of: homelab
+    includeTemplates: true
