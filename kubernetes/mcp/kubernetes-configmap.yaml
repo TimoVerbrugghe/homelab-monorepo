@@ -10,6 +10,7 @@ metadata:
 data:
   config.toml: |
     port = "8080"
+    bind_address = "127.0.0.1"
     require_oauth = true
     skip_jwt_verification = true
     cluster_auth_mode = "passthrough"

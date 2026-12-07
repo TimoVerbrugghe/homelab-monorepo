@@ -88,14 +88,14 @@ spec:
             - name: http
               containerPort: 8080
           livenessProbe:
-            httpGet:
-              path: /healthz
-              port: http
+            exec:
+              command: ["/usr/bin/curl", "-fsS", "--max-time", "2", "http://127.0.0.1:8080/healthz"]
+            timeoutSeconds: 3
             periodSeconds: 20
           readinessProbe:
-            httpGet:
-              path: /healthz
-              port: http
+            exec:
+              command: ["/usr/bin/curl", "-fsS", "--max-time", "2", "http://127.0.0.1:8080/healthz"]
+            timeoutSeconds: 3
             periodSeconds: 10
           resources:
             limits:

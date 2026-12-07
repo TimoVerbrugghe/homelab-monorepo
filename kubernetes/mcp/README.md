@@ -26,6 +26,13 @@ After rotating a Secret, restart the corresponding Deployment: environment
 variables do not update in running containers. TrueNAS gateway readiness only
 checks the listener, not whether its backend credentials work.
 
+## Network isolation
+
+The cluster's current Flannel setup does not enforce NetworkPolicies. The MCP
+policies describe intended restrictions, but other pods can reach gateway
+listeners and must still authenticate. The Kubernetes MCP backend binds to
+loopback so that only containers in its own pod can reach it.
+
 ## Kubernetes access
 
 The Kubernetes MCP caller has `cluster-admin`: anyone with its gateway token
@@ -73,9 +80,17 @@ The reused certificate grants `os:admin` and expires April 9, 2027.
 `talos-configmap.yaml` restricts the server to a read-oriented allowlist, but
 is not a replacement for Talos certificate RBAC.
 
-Rotate the talosconfig through its existing source workflow, verify the mirror
-and restart `deployment/talos-mcp`: its init-time copy does not refresh in
-running pods. Restart after policy changes too. For the ingress token, verify
-the Vaultwarden source and mirror before restarting the Deployment and updating
-the personal Copilot secret. To stop public access immediately, scale
+The GitHub credential rotation workflow updates GitHub secrets only; it does
+not update this Kubernetes Secret. When rotating, securely obtain a valid
+renewed talosconfig and replace the protected, untracked
+`kubernetes/talos/upgrade-notification/talosconfig` generator input. Verify the
+input before applying `kubectl apply -k kubernetes/talos/upgrade-notification/`.
+Confirm that the source Secret contains the renewed value and that the `mcp`
+mirror reflects it before restarting `deployment/talos-mcp`: its init-time
+copy does not refresh in running pods. Keep a protected recovery copy of the
+previous input.
+
+Restart after policy changes too. For the ingress token, verify the Vaultwarden
+source and mirror before restarting the Deployment and updating the personal
+Copilot secret. To stop public access immediately, scale
 `deployment/talos-mcp` to zero.
