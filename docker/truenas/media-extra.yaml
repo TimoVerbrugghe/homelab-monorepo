@@ -60,6 +60,8 @@ services:
     # and cron state outside /usr/app/config before starting the scheduler.
     read_only: false
     tmpfs:
+      # The root entrypoint needs a writable crontab directory with cap_drop: ALL.
+      - /home/node:rw,noexec,nosuid,nodev,size=1m,uid=0,gid=0,mode=0755
       - /tmp:rw,noexec,nosuid,nodev,size=512m
     restart: unless-stopped
     networks:
