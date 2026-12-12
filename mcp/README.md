@@ -4,7 +4,7 @@ Configure these servers in your client, not in this repository. For hosted
 server operations and credential rotation, see the
 [Kubernetes MCP guide](../kubernetes/mcp/README.md).
 
-For additional plugins, manual servers, and connectors to restore in the GitHub
+For additional plugin-provided and manually registered MCP servers in the GitHub
 Copilot app, see the [Copilot customization inventory](copilot-app-customizations.md).
 
 ## Remote servers
