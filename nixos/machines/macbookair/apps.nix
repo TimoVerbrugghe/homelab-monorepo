@@ -47,14 +47,12 @@
       "go"
       "markdownlint-cli"
       "mas"
-      "openjdk@17"
       "shellcheck"
       "unar"
     ];
     casks = [
       # "tailscale" -> THIS CAUSES SEVERAL DISCONNECT ISSUES WHEN YOU INSTALL THIS PACKAGE THROUGH NIX, DO NOT INSTALL THROUGH THIS WAY (either install via the mac app store or manually download from tailscale website)
       # "sony-ps-remote-play" - This still needs rosetta 
-      "android-commandlinetools"
       "vlc"
       "microsoft-edge"
       "intune-company-portal"
