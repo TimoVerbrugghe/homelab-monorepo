@@ -22,20 +22,6 @@ The following Microsoft Edge web apps were present under
 `~/Applications/Edge Apps.localized`: Microsoft Loop, Nebula, Outlook
 (Personal), Outlook (Work), and YouTube. Recreate them in Edge if wanted.
 
-## Additional development tools
-
-These were observed outside the Nix package lists:
-
-- `specify-cli` is installed as a `uv` tool. `uv` itself is in `apps.nix`;
-  install it separately if using this tool without Nix.
-- `gopls` and `wails3` are present in `~/go/bin`.
-- `/usr/local/bin` contains `container`, `container-apiserver`, `copilot`,
-  `portainer-mcp`, and `truenas-mcp`. Their installation sources
-  were not established; verify which are still needed and how to reinstall
-  them. `copilot` is distinct from the GitHub Copilot desktop app.
-- Xcode Command Line Tools are installed. `apps.nix` lists Xcode itself, but
-  the Xcode app was not observed in the application directories checked.
-
 ## Credential backup inventory
 
 Securely back up or confirm recovery of SSH keys, Kubernetes and Talos
@@ -63,7 +49,7 @@ Backup files contain credentials. Their protection depends on the secrets
 share's server-side permissions. After restoring SSH private keys, set their
 local permissions to `600`.
 
-This inventory covers application folders, Homebrew, App Store listings, a
-selection of developer tool locations, and credential file locations.
+This inventory covers application folders, Homebrew, App Store listings,
+and credential file locations.
 It does not prove that every installed app, package, setting, background
 service, or piece of data has been found.
