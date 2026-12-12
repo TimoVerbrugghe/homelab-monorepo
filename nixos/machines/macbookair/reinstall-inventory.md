@@ -16,17 +16,11 @@ These were present in `/Applications` but are not listed in `apps.nix`:
 
 | Application | Observed source or notes |
 | --- | --- |
-| Alertus Desktop | Enterprise software; check with your organization |
-| Azure VPN Client | Mac App Store, ID `1553936137` |
-| Finamp | App bundle present; installation source not verified |
-| GitHub Copilot | Separate from Microsoft Copilot, which is already in `apps.nix` |
-| Global Secure Access Client | Enterprise software; check with your organization |
+| Finamp | No Homebrew cask or Mac App Store listing found; install the macOS app from its [official release](https://github.com/finamp-app/finamp/releases/latest) |
 | Itsytv | App bundle present; installation source not verified |
-| Microsoft Defender | Enterprise software; check with your organization |
 | Mole | App bundle and command-line executable present |
 | msxi-snap | App bundle present; installation source not verified |
-| Neptune | Wrapped app bundle present; installation source not verified |
-| Steam | App bundle present; installation source not verified |
+| Neptune | iPhone/iPad app installed on this Mac; no Homebrew cask or Mac App Store listing found. Check the [App Store](https://apps.apple.com/us/app/neptune-media-player/id6756797773) or [installation guide](https://docs.neptuneplayer.com/getting-started/installation) for availability |
 
 The following Microsoft Edge web apps were present under
 `~/Applications/Edge Apps.localized`: Microsoft Loop, Nebula, Outlook
@@ -66,7 +60,7 @@ Kubernetes and Talos configurations were preserved.
 | `~/.kube/config` | `kubernetes/macbookair/config` | Copied |
 | `~/.talos/config` and `config.renewed` | `talos/macbookair/` | Both copied |
 | Exported certificates and VPN profiles | None copied | No matching exports found in the credential folders or Desktop, Documents and Downloads locations checked |
-| Azure VPN Client profiles | Not backed up | macOS denied access to the app's protected storage |
+| VPN app profiles in protected storage | Not backed up | macOS denied access to the app's protected storage |
 | Keychain certificates, passkeys, other authentication methods and app licenses | Not exported or inventoried | Confirm sync/recovery or export through the owning app before erasing |
 
 Backup files contain credentials. Their protection depends on the secrets

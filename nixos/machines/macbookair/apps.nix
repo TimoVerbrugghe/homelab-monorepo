@@ -63,8 +63,10 @@
       "visual-studio-code"
       "spotify"
       "google-chrome"
+      "github-copilot-app"
       "monitorcontrol"
       "moonlight"
+      "steam" # Requires Rosetta 2 on Apple Silicon
     ];
     masApps = {
       "Xcode" = 497799835;
