@@ -4,6 +4,9 @@ Configure these servers in your client, not in this repository. For hosted
 server operations and credential rotation, see the
 [Kubernetes MCP guide](../kubernetes/mcp/README.md).
 
+For additional plugin-provided and manually registered MCP servers in the GitHub
+Copilot app, see the [Copilot customization inventory](copilot-app-customizations.md).
+
 ## Remote servers
 
 All endpoints use Streamable HTTP. Gateway tokens come from the password of

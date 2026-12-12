@@ -5,10 +5,6 @@
   environment.shellAliases = {
     k = "kubectl";
     t = "talosctl --talosconfig talosconfig -e 10.10.10.33";
-    fzf = "fzf --preview 'bat --color=always {}'";
-    z = "zoxide";
-    ls = "eza --group-directories-first";
-    tailscale="/Applications/Tailscale.app/Contents/MacOS/Tailscale";
     
     # Collecting nix garbage both before and after to rebuild to avoid MDM errors that get triggered due to duplicate installations of applications
     # Darwin system rebuild command that:

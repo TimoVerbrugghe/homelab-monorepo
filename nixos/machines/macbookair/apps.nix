@@ -8,12 +8,7 @@
   environment.systemPackages = with pkgs; [ 
     ansible
     azure-cli
-    butane
-    cmatrix
     direnv
-    eza
-    fastfetch
-    fzf
     gh # GitHub CLI
     git
     iperf
@@ -27,11 +22,9 @@
     powershell
     sshpass
     talosctl
-    socat
     uv
     vim
     yamllint
-    zoxide
   ];
   
   # Create /etc/zshrc that loads the nix-darwin environment.
@@ -49,9 +42,14 @@
 
     # Install mas cli to get Mac App Store IDs for masApps
     brews = [
-      "bat"
-      "baobab"
+      "bitwarden-cli"
+      "ffmpeg"
+      "go"
+      "markdownlint-cli"
       "mas"
+      "mole"
+      "shellcheck"
+      "unar"
     ];
     casks = [
       # "tailscale" -> THIS CAUSES SEVERAL DISCONNECT ISSUES WHEN YOU INSTALL THIS PACKAGE THROUGH NIX, DO NOT INSTALL THROUGH THIS WAY (either install via the mac app store or manually download from tailscale website)
@@ -66,8 +64,12 @@
       "visual-studio-code"
       "spotify"
       "google-chrome"
+      "github-copilot-app"
+      "itsytv"
+      "mole-app"
       "monitorcontrol"
       "moonlight"
+      "steam" # Requires Rosetta 2 on Apple Silicon
     ];
     masApps = {
       "Xcode" = 497799835;
@@ -88,6 +90,7 @@
       "Hidden Bar" = 1452453066;
 
       # Mas does not support iOS/iPadOS apps, so these will not work
+      # "Neptune Media Player" = 6756797773;
       # "Plexamp" = 1500797510;
       # "Pushover" = 506088175;
     };
