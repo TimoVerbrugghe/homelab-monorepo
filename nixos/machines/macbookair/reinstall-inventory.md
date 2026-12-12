@@ -16,11 +16,7 @@ These were present in `/Applications` but are not listed in `apps.nix`:
 
 | Application | Observed source or notes |
 | --- | --- |
-| Finamp | No Homebrew cask or Mac App Store listing found; install the macOS app from its [official release](https://github.com/finamp-app/finamp/releases/latest) |
-| Itsytv | App bundle present; installation source not verified |
-| Mole | App bundle and command-line executable present |
 | msxi-snap | App bundle present; installation source not verified |
-| Neptune | iPhone/iPad app installed on this Mac; no Homebrew cask or Mac App Store listing found. Check the [App Store](https://apps.apple.com/us/app/neptune-media-player/id6756797773) or [installation guide](https://docs.neptuneplayer.com/getting-started/installation) for availability |
 
 The following Microsoft Edge web apps were present under
 `~/Applications/Edge Apps.localized`: Microsoft Loop, Nebula, Outlook
@@ -34,7 +30,7 @@ These were observed outside the Nix package lists:
   install it separately if using this tool without Nix.
 - `gopls` and `wails3` are present in `~/go/bin`.
 - `/usr/local/bin` contains `container`, `container-apiserver`, `copilot`,
-  `mo`, `mole`, `portainer-mcp`, and `truenas-mcp`. Their installation sources
+  `portainer-mcp`, and `truenas-mcp`. Their installation sources
   were not established; verify which are still needed and how to reinstall
   them. `copilot` is distinct from the GitHub Copilot desktop app.
 - Xcode Command Line Tools are installed. `apps.nix` lists Xcode itself, but

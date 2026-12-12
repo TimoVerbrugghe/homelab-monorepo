@@ -47,6 +47,7 @@
       "go"
       "markdownlint-cli"
       "mas"
+      "mole"
       "shellcheck"
       "unar"
     ];
@@ -64,6 +65,8 @@
       "spotify"
       "google-chrome"
       "github-copilot-app"
+      "itsytv"
+      "mole-app"
       "monitorcontrol"
       "moonlight"
       "steam" # Requires Rosetta 2 on Apple Silicon
@@ -87,6 +90,7 @@
       "Hidden Bar" = 1452453066;
 
       # Mas does not support iOS/iPadOS apps, so these will not work
+      # "Neptune Media Player" = 6756797773;
       # "Plexamp" = 1500797510;
       # "Pushover" = 506088175;
     };
