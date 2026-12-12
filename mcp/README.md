@@ -20,7 +20,7 @@ backend credentials.
 | Tailscale docs | `https://tailscale.mcp.kapa.ai/` | None | None |
 | Themarr | `https://themarr.timo.be/mcp` | `X-Themarr-Api-Key`: `themarr-secrets` key `API_KEY` | `COPILOT_MCP_THEMARR_API_KEY` |
 | Subgen | `https://subgen.timo.be/mcp/` | `X-API-Key`: `subgen-secrets` key `AGENT_API_KEY` | `COPILOT_MCP_SUBGEN_API_KEY` |
-| Home Assistant | `https://hass.timo.be/<ha-mcp-webhook-path>` | Bearer: Home Assistant long-lived access token | `COPILOT_MCP_HA_TOKEN` |
+| Home Assistant | `home-assistant-mcp-client` hidden field `mcp_webhook_url` | Bearer: password of that Login | `COPILOT_MCP_HA_TOKEN` |
 | UniFi | `https://unifi-mcp.timo.be/mcp` | Bearer: `unifi-mcp-ingress` | `COPILOT_MCP_UNIFI_HTTP_TOKEN` |
 | Proxmox | `https://proxmox-mcp.timo.be/mcp` | Bearer: `proxmox-mcp-ingress` | `COPILOT_MCP_PROXMOX_HTTP_TOKEN` |
 | Kubernetes | `https://kubernetes-mcp.timo.be/mcp` | Bearer: `kubernetes-mcp-ingress` | `COPILOT_MCP_KUBERNETES_TOKEN` |
@@ -62,8 +62,14 @@ runtime where the client runs:
 | Server | Command and configuration |
 | --- | --- |
 | Bitwarden | `npx --yes --package=@bitwarden/mcp-server mcp-server-bitwarden`; unlock the local vault when prompted |
-| Portainer | `uvx --from mcp-portainer~=2.45.0 mcp-portainer`; set `PORTAINER_URL=https://portainer.timo.be` and `PORTAINER_API_KEY` |
+| Portainer | `uvx --from mcp-portainer~=2.45.0 mcp-portainer`; set `PORTAINER_URL=https://portainer.timo.be` and use the `portainer-mcp-client` Login password for `PORTAINER_API_KEY` |
 | Cloudflare | Use the Copilot connector and sign in |
 
 Portainer requires `uvx`; Bitwarden requires Node.js and `npx`. Local processes
 and credentials must be available on the execution host.
+
+On a new machine, unlock Vaultwarden locally and look up `portainer-mcp-client`
+and `home-assistant-mcp-client` in the `homelab-mcp` folder. These Logins are for
+MCP clients only, not for the `kubernetes-secrets` sync. Transfer the values
+directly into the local client's configuration without printing them in chat
+or terminal output.
