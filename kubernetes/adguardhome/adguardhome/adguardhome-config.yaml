@@ -198,6 +198,8 @@ filters:
     id: 1721533480
 whitelist_filters: []
 user_rules:
+  # Defender for Endpoint uses these hosts for connectivity and diagnostics.
+  - '@@||events.data.microsoft.com^$important'
   - '@@||download.sys.truenas.net^$important'
   - '@@||gplinks.in^$important'
   - '@@||trk.klclick.com^$important'
