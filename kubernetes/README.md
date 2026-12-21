@@ -7,6 +7,9 @@ Talos Linux is a secure, immutable, and minimal operating system designed specif
 See [Hosted MCP servers](mcp/README.md) for credential provisioning and
 Copilot Cloud registration.
 
+For service maps, scoped deployment gates and safe before/after evidence, see
+[Verification-first Kubernetes changes](verification.md).
+
 ## Installing Talos Linux
 
 Run the following from `kubernetes/talos/` when creating a **new** cluster.
