@@ -1,6 +1,17 @@
 name: Deploy Kubernetes Resource
 
 on:
+  pull_request:
+    paths:
+      - '.github/scripts/**'
+      - '.github/workflows/deploy-k8s-resource.yaml'
+      - 'kubernetes/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/scripts/**'
+      - '.github/workflows/deploy-k8s-resource.yaml'
+      - 'kubernetes/**'
   workflow_dispatch:
     inputs:
       resource:
@@ -16,72 +27,130 @@ on:
           - delete
         default: apply
 
+permissions:
+  contents: read
+
 jobs:
-  deploy:
+  verification-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r .github/scripts/requirements.txt
+      - name: Test mapping and verification without credentials
+        run: python -m unittest discover -s .github/scripts/tests -v
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch'
+    needs: verification-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    # Apply/delete and overlapping parent/child selections must not race each other.
+    concurrency:
+      group: deploy-k8s-resource
+      cancel-in-progress: false
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Check for kustomization file
-        id: check-kustomization
-        run: |
-          if [ -f "kubernetes/${{ inputs.resource }}/kustomization.yaml" ]; then
-            echo "kustomization_file=kubernetes/${{ inputs.resource }}/kustomization.yaml" >> $GITHUB_OUTPUT
-            echo "Kustomization file found"
-          elif [ -f "kubernetes/${{ inputs.resource }}/kustomization.yml" ]; then
-            echo "kustomization_file=kubernetes/${{ inputs.resource }}/kustomization.yml" >> $GITHUB_OUTPUT
-            echo "Kustomization file found"
-          else
-            echo "Error: No kustomization.yaml or kustomization.yml found in kubernetes/${{ inputs.resource }}/"
-            exit 1
-          fi
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.13'
 
-      - name: Detect Helm usage
-        id: detect-helm
+      - run: python -m pip install -r .github/scripts/requirements.txt
+
+      - name: Prepare private deployment paths
         run: |
-          if grep -q "helmCharts:" "${{ steps.check-kustomization.outputs.kustomization_file }}"; then
-            echo "uses_helm=true" >> $GITHUB_OUTPUT
-            echo "Detected Helm charts in kustomization file"
-          else
-            echo "uses_helm=false" >> $GITHUB_OUTPUT
-            echo "No Helm charts detected in kustomization file"
-          fi
+          {
+            printf 'KUBECONFIG=%s/k8s-kubeconfig\n' "$RUNNER_TEMP"
+            printf 'MANIFEST=%s/k8s-rendered.yaml\n' "$RUNNER_TEMP"
+          } >> "$GITHUB_ENV"
+
+      - name: Render exact selection and generate verification map
+        env:
+          OPERATION: ${{ inputs.action }}
+          RESOURCE: ${{ inputs.resource }}
+        run: |
+          set -euo pipefail
+          umask 077
+          case "$OPERATION" in
+            apply|delete) ;;
+            *) echo "::error::Unsupported operation"; exit 1 ;;
+          esac
+          python .github/scripts/verify_k8s.py render --resource "$RESOURCE" --output "$MANIFEST"
+          python .github/scripts/verify_k8s.py map --manifest "$MANIFEST" > "$RUNNER_TEMP/k8s-map.json"
 
       - name: Connect to Tailscale
-        uses: tailscale/github-action@v4
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4
         with:
           oauth-client-id: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ secrets.TAILSCALE_OAUTH_CLIENT_SECRET }}
           tags: tag:github-cicd
 
       - name: Set up kubeconfig
+        env:
+          KUBECONFIG_FILE: ${{ secrets.KUBECONFIG_FILE }}
         run: |
-          mkdir -p $HOME/.kube
-          echo "${{ secrets.KUBECONFIG_FILE }}" > $HOME/.kube/config
-          chmod 600 $HOME/.kube/config
+          set -euo pipefail
+          umask 077
+          test -n "$KUBECONFIG_FILE"
+          printf '%s\n' "$KUBECONFIG_FILE" > "$KUBECONFIG"
 
-      - name: Apply with Kustomize (without Helm)
-        if: ${{ inputs.action == 'apply' && steps.detect-helm.outputs.uses_helm == 'false' }}
+      - name: Apply rendered selection
+        if: inputs.action == 'apply'
         run: |
-          kubectl apply -k kubernetes/${{ inputs.resource }}
+          set -euo pipefail
+          umask 077
+          if ! kubectl --request-timeout=60s apply -f "$MANIFEST" > "$RUNNER_TEMP/k8s-operation.log" 2>&1; then
+            echo "::error::Apply failed. Command output withheld because rendered resources can contain secrets."
+            exit 1
+          fi
 
-      - name: Apply with Kustomize and Helm
-        if: ${{ inputs.action == 'apply' && steps.detect-helm.outputs.uses_helm == 'true' }}
+      - name: Verify selected objects, workloads and fresh mapped health
+        if: inputs.action == 'apply'
         run: |
-          kubectl kustomize --enable-helm kubernetes/${{ inputs.resource }} | kubectl apply -f -
+          set -euo pipefail
+          python .github/scripts/verify_k8s.py verify --action apply --manifest "$MANIFEST" \
+            | tee "$RUNNER_TEMP/k8s-evidence.json"
 
-      - name: Delete with Kustomize (without Helm)
-        if: ${{ inputs.action == 'delete' && steps.detect-helm.outputs.uses_helm == 'false' }}
+      - name: Delete rendered selection
+        if: inputs.action == 'delete'
         run: |
-          kubectl delete -k kubernetes/${{ inputs.resource }}
+          set -euo pipefail
+          umask 077
+          if ! kubectl --request-timeout=60s delete --wait=false --ignore-not-found=true \
+            -f "$MANIFEST" > "$RUNNER_TEMP/k8s-operation.log" 2>&1; then
+            echo "::error::Delete failed. Command output withheld because rendered resources can contain secrets."
+            exit 1
+          fi
 
-      - name: Delete with Kustomize and Helm
-        if: ${{ inputs.action == 'delete' && steps.detect-helm.outputs.uses_helm == 'true' }}
+      - name: Verify selected objects are absent
+        if: inputs.action == 'delete'
         run: |
-          kubectl kustomize --enable-helm kubernetes/${{ inputs.resource }} | kubectl delete -f -
+          set -euo pipefail
+          python .github/scripts/verify_k8s.py verify --action delete --manifest "$MANIFEST" \
+            | tee "$RUNNER_TEMP/k8s-evidence.json"
 
-      - name: Verify operation
+      - name: Record sanitized evidence
+        if: always()
+        env:
+          OPERATION_STATUS: ${{ job.status }}
         run: |
-          echo "${{ inputs.action }} completed for resource: ${{ inputs.resource }}"
-          kubectl get pods --all-namespaces
+          {
+            printf 'Revision: %s\n\nOperation status: %s\n' "$GITHUB_SHA" "$OPERATION_STATUS"
+            for report in "$RUNNER_TEMP/k8s-map.json" "$RUNNER_TEMP/k8s-evidence.json"; do
+              if [ -f "$report" ]; then
+                printf '\n```json\n'
+                cat "$report"
+                printf '\n```\n'
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove private deployment files
+        if: always()
+        run: |
+          rm -f -- "$RUNNER_TEMP/k8s-rendered.yaml" "$RUNNER_TEMP/k8s-kubeconfig" "$RUNNER_TEMP/k8s-operation.log"
