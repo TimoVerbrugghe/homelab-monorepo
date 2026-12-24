@@ -4,6 +4,7 @@ This folder contains project skills and vendored external skills.
 
 ## Project skills
 
+- `revolut-crypto-sure` for reconciling Revolut crypto activity before importing it into Sure.
 - `update-za-recomp-steam-machine` for safe ZA Recomp updates on SteamMachine.
 - `vaultwarden-kubernetes-secrets` for Kubernetes Secret migrations and deployments.
 
