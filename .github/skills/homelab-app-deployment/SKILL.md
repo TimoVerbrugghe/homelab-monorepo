@@ -24,8 +24,20 @@ documentation before making changes.
   Match directory ownership and access to each image's runtime user. Retain
   databases, application files and other required state across redeployments.
 - Use a Git-managed Portainer stack and the existing feature-branch/PR workflow.
-  Keep secrets out of the repository and preserve long-lived encryption keys
-  and configuration independently of the application backups.
+  Keep secrets out of the repository.
+
+## Secrets and recovery
+
+- Store application credentials in Vaultwarden: use a Login for the
+  administrator and a secure note for deployment values such as database
+  passwords, API tokens and encryption keys. Reuse an existing item when
+  appropriate; do not overwrite or rotate a working key without a plan.
+- Preserve long-lived encryption keys and deployment configuration
+  independently of application backups. Verify the Vaultwarden recovery copy
+  exists before exposing or relying on the application.
+- For Kubernetes workloads, use the `vaultwarden-kubernetes-secrets` skill for
+  the controller's Login mapping, namespace reflection and verification. Do
+  not create competing Secret generators for the same values.
 
 ## Routing and verification
 
@@ -60,5 +72,4 @@ documentation before making changes.
 - **Do not connect financial accounts** without the user's direct consent and
   interactive authorization.
 
-For Portainer operations, also follow the `portainer-mcp-hygiene` skill. For
-Kubernetes application secrets, use `vaultwarden-kubernetes-secrets`.
+For Portainer operations, also follow the `portainer-mcp-hygiene` skill.
