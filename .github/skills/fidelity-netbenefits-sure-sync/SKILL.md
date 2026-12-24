@@ -1,7 +1,6 @@
 ---
 name: fidelity-netbenefits-sure-sync
 description: 'Capture new Fidelity NetBenefits brokerage activity with Browser and sync it safely to an existing Sure investment account. Use for incremental ESPP, dividends, share deposits, withdrawals, and reconciliation.'
-license: Apache-2.0
 ---
 
 # Sync Fidelity NetBenefits to Sure
