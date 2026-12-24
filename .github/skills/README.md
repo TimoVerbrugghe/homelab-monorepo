@@ -4,6 +4,8 @@ This folder contains project skills and vendored external skills.
 
 ## Project skills
 
+- `fidelity-netbenefits-sure-sync` for private, incremental Fidelity brokerage
+  capture and duplicate-safe synchronization to Sure.
 - `update-za-recomp-steam-machine` for safe ZA Recomp updates on SteamMachine.
 - `vaultwarden-kubernetes-secrets` for Kubernetes Secret migrations and deployments.
 
