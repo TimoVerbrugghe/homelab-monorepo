@@ -14,11 +14,21 @@ spec:
     - websecure
   ingressClassName: traefik
   routes:
+    # Sure validates these machine requests with its own OAuth or bearer auth.
+    - kind: Rule
+      match: >-
+        (Host(`sure.kubernetes.timo.be`) || Host(`sure.timo.be`)) &&
+        (PathPrefix(`/api/`) || Path(`/mcp`))
+      priority: 100
+      services:
+        - name: sure-svc
+          port: 14017
     - kind: Rule
       match: Host(`sure.kubernetes.timo.be`) || Host(`sure.timo.be`)
       middlewares:
         - name: auth
           namespace: traefik
+      priority: 10
       services:
         - name: sure-svc
           port: 14017
