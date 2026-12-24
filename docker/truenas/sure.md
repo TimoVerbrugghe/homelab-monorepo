@@ -19,8 +19,10 @@ The published host port is reachable directly from the LAN without Traefik's
 SSO and uses HTTP. Sure's own authentication remains necessary. The MCP token
 allows financial data to be read and modified; do not expose `/mcp` through a
 public route without a separately verified machine-authentication layer. The
-Traefik route bypasses its browser SSO middleware only for `/api/` and `/mcp`;
-both still require Sure's own API authentication or MCP OAuth/bearer token.
+Traefik route bypasses its browser SSO middleware only for `/api/`, `/mcp`,
+and the public OAuth discovery and exchange endpoints. Sure still authenticates
+API and MCP requests with its own token, while OAuth authorization continues
+through Sure's browser sign-in flow.
 
 Enable Banking uses `/enable_banking_items/callback`; register the exact callback
 URL shown by Sure and complete authorization in the same browser session.
