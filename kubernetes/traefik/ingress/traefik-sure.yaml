@@ -1,0 +1,101 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  labels:
+    app.kubernetes.io/component: ingress
+    app.kubernetes.io/instance: sure
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/name: sure
+    app.kubernetes.io/part-of: homelab
+  name: sure
+  namespace: traefik
+spec:
+  entryPoints:
+    - websecure
+  ingressClassName: traefik
+  routes:
+    # Some MCP clients request path-scoped authorization server metadata.
+    - kind: Rule
+      match: >-
+        (Host(`sure.kubernetes.timo.be`) || Host(`sure.timo.be`)) &&
+        Path(`/.well-known/oauth-authorization-server/mcp`)
+      middlewares:
+        - name: sure-mcp-oauth-discovery
+          namespace: traefik
+      priority: 110
+      services:
+        - name: sure-svc
+          port: 14017
+    # Sure validates these machine requests with its own OAuth or bearer auth.
+    - kind: Rule
+      match: >-
+        (Host(`sure.kubernetes.timo.be`) || Host(`sure.timo.be`)) &&
+        (PathPrefix(`/api/`) || Path(`/mcp`) ||
+        PathPrefix(`/.well-known/`) || PathPrefix(`/oauth/`) ||
+        Path(`/register`))
+      priority: 100
+      services:
+        - name: sure-svc
+          port: 14017
+    - kind: Rule
+      match: Host(`sure.kubernetes.timo.be`) || Host(`sure.timo.be`)
+      middlewares:
+        - name: auth
+          namespace: traefik
+      priority: 10
+      services:
+        - name: sure-svc
+          port: 14017
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  labels:
+    app.kubernetes.io/component: ingress
+    app.kubernetes.io/instance: sure
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/name: sure
+    app.kubernetes.io/part-of: homelab
+  name: sure-mcp-oauth-discovery
+  namespace: traefik
+spec:
+  replacePath:
+    path: /.well-known/oauth-authorization-server
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/component: ingress
+    app.kubernetes.io/instance: sure
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/name: sure
+    app.kubernetes.io/part-of: homelab
+  name: sure-svc
+  namespace: traefik
+spec:
+  clusterIP: None
+  ports:
+    - port: 14017
+      targetPort: 14017
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  labels:
+    app.kubernetes.io/component: ingress
+    app.kubernetes.io/instance: sure
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/name: sure
+    app.kubernetes.io/part-of: homelab
+    kubernetes.io/service-name: sure-svc
+  name: sure-svc-1
+  namespace: traefik
+addressType: IPv4
+endpoints:
+  - addresses:
+      - "10.10.10.2"
+    conditions:
+      ready: true
+ports:
+  - port: 14017
