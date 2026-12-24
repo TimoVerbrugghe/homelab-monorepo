@@ -1,7 +1,6 @@
 ---
 name: homelab-app-deployment
 description: 'Deploy homelab applications through Kubernetes or Portainer on The Factory, with TrueNAS appdata, existing Traefik authentication and Cloudflare routing. Use when adding, exposing or testing a self-hosted application.'
-license: 'Complete terms in LICENSE.txt'
 ---
 
 # Homelab application deployment

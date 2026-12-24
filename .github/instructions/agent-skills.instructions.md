@@ -41,7 +41,6 @@ Each skill **must** have its own subdirectory containing at minimum a `SKILL.md`
 ---
 name: webapp-testing
 description: 'Toolkit for testing local web applications using Playwright. Use when asked to verify frontend functionality, debug UI behavior, capture browser screenshots, check for visual regressions, or view browser console logs. Supports Chrome, Firefox, and WebKit browsers.'
-license: Complete terms in LICENSE.txt
 ---
 ```
 
@@ -49,7 +48,7 @@ license: Complete terms in LICENSE.txt
 | ------- | ---------- | ------------- |
 | `name` | Yes | Lowercase, hyphens for spaces, max 64 characters (e.g., `webapp-testing`) |
 | `description` | Yes | 10–1024 characters, clear capabilities AND use cases, wrapped in single quotes |
-| `license` | No | Reference to LICENSE.txt (e.g., `Complete terms in LICENSE.txt`) or SPDX identifier |
+| `license` | No | Omit for repository skills covered by the root license |
 
 ### Description Best Practices
 
@@ -197,9 +196,9 @@ Skills can include additional files that Copilot accesses on-demand:
     └── config.template   # Config template the AI agent fills in
 ```
 
-> **LICENSE.txt**: When creating a skill, download the Apache 2.0 license text from
-> <https://www.apache.org/licenses/LICENSE-2.0.txt> and save as `LICENSE.txt`.
-> Update the copyright year and owner in the appendix section.
+> **LICENSE.txt**: Do not add a skill-specific license file or `license`
+> frontmatter field in this repository. Repository skills are already covered
+> by the root MIT license.
 
 ### Assets vs Templates: Key Distinction
 
@@ -377,6 +376,7 @@ Before publishing a skill:
 - [ ] `name` is lowercase with hyphens, ≤64 characters
 - [ ] `description` clearly states **WHAT** it does, **WHEN** to use it, and relevant **KEYWORDS**
 - [ ] `description` is concise and keyword-dense (respects context budget)
+- [ ] No skill-specific license file or `license` frontmatter was added
 - [ ] Body focuses on information Copilot wouldn't know from training data
 - [ ] Body includes when to use, prerequisites (if applicable), and core instructions
 - [ ] `## Gotchas` section present if skill involves non-obvious behavior, API quirks, or common traps
