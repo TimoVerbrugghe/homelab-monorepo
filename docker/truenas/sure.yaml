@@ -1,0 +1,185 @@
+x-hardening-defaults: &hardening-defaults
+  cap_drop:
+    - ALL
+  logging:
+    driver: json-file
+    options:
+      max-file: "5"
+      max-size: "50m"
+  read_only: true
+  security_opt:
+    - no-new-privileges=true
+  stdin_open: false
+  tty: false
+
+x-limits: &limits
+  cpus: 1.0
+  mem_limit: 1g
+  pids_limit: 512
+
+x-rails-env: &rails-env
+  ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: ${SURE_ENCRYPTION_DETERMINISTIC_KEY:?Set SURE_ENCRYPTION_DETERMINISTIC_KEY}
+  ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: ${SURE_ENCRYPTION_KEY_DERIVATION_SALT:?Set SURE_ENCRYPTION_KEY_DERIVATION_SALT}
+  ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: ${SURE_ENCRYPTION_PRIMARY_KEY:?Set SURE_ENCRYPTION_PRIMARY_KEY}
+  DB_HOST: db
+  DB_PORT: "5432"
+  MCP_API_TOKEN: ${SURE_MCP_API_TOKEN:-}
+  MCP_USER_EMAIL: ${SURE_MCP_USER_EMAIL:-}
+  # Default for a new database; a saved onboarding setting takes precedence.
+  ONBOARDING_STATE: closed
+  POSTGRES_DB: sure_production
+  POSTGRES_PASSWORD: ${SURE_DB_PASSWORD:?Set SURE_DB_PASSWORD}
+  POSTGRES_USER: sure_user
+  RAILS_ASSUME_SSL: "true"
+  RAILS_FORCE_SSL: "true"
+  REDIS_URL: redis://redis:6379/1
+  SECRET_KEY_BASE: ${SURE_SECRET_KEY_BASE:?Set SURE_SECRET_KEY_BASE}
+  SELF_HOSTED: "true"
+
+services:
+  web:
+    <<: [*hardening-defaults, *limits]
+    image: ghcr.io/we-promise/sure:stable
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment: *rails-env
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_period: 120s
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/up"]
+      timeout: 10s
+    networks:
+      - backend
+      - outbound
+    ports:
+      - "${SURE_BIND_ADDRESS:-127.0.0.1}:14017:3000"
+    restart: unless-stopped
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=256m,uid=1000,gid=1000
+      - /rails/tmp:rw,nosuid,nodev,size=256m,uid=1000,gid=1000
+    user: "1000:1000"
+    volumes:
+      - sure_app:/rails/storage
+
+  worker:
+    <<: [*hardening-defaults, *limits]
+    image: ghcr.io/we-promise/sure:stable
+    command: ["bundle", "exec", "sidekiq"]
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment: *rails-env
+    networks:
+      - backend
+      - outbound
+    restart: unless-stopped
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=256m,uid=1000,gid=1000
+      - /rails/tmp:rw,nosuid,nodev,size=256m,uid=1000,gid=1000
+    user: "1000:1000"
+    volumes:
+      - sure_app:/rails/storage
+
+  db:
+    <<: [*hardening-defaults, *limits]
+    # Upstream release v2026.12.9 uses PostgreSQL 16; major upgrades need a migration.
+    image: postgres:16
+    environment:
+      POSTGRES_DB: sure_production
+      POSTGRES_PASSWORD: ${SURE_DB_PASSWORD:?Set SURE_DB_PASSWORD}
+      POSTGRES_USER: sure_user
+    healthcheck:
+      interval: 10s
+      retries: 10
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      timeout: 5s
+    networks:
+      - backend
+    restart: unless-stopped
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=64m,uid=999,gid=999
+      - /var/run/postgresql:rw,nosuid,nodev,size=16m,uid=999,gid=999
+    user: "999:999"
+    volumes:
+      - sure_postgres:/var/lib/postgresql/data
+
+  redis:
+    <<: [*hardening-defaults, *limits]
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      interval: 10s
+      retries: 10
+      test: ["CMD", "redis-cli", "ping"]
+      timeout: 5s
+    mem_limit: 256m
+    networks:
+      - backend
+    restart: unless-stopped
+    user: "999:999"
+    volumes:
+      - sure_redis:/data
+
+  backup:
+    <<: [*hardening-defaults, *limits]
+    image: ghcr.io/we-promise/sure:stable
+    entrypoint: ["bin/sure-backup"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      BACKUP_KEEP_DAYS: "7"
+      BACKUP_SCHEDULE: "0 2 * * *"
+      POSTGRES_DB: sure_production
+      POSTGRES_HOST: db
+      POSTGRES_PASSWORD: ${SURE_DB_PASSWORD:?Set SURE_DB_PASSWORD}
+      POSTGRES_USER: sure_user
+    networks:
+      - backend
+    restart: unless-stopped
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=256m,uid=1000,gid=1000
+    user: "1000:1000"
+    volumes:
+      # Restore requires a separate, writable storage mount; do not restore with this service.
+      - sure_app:/rails/storage:ro
+      - sure_backups:/backups
+
+networks:
+  backend:
+    driver: bridge
+    internal: true
+  outbound:
+    driver: bridge
+
+volumes:
+  sure_app:
+    driver: local
+    driver_opts:
+      device: /mnt/FranzHopper/appdata/sure/app
+      o: bind
+      type: none
+  sure_backups:
+    driver: local
+    driver_opts:
+      device: /mnt/FranzHopper/appdata/sure/backups
+      o: bind
+      type: none
+  sure_postgres:
+    driver: local
+    driver_opts:
+      device: /mnt/FranzHopper/appdata/sure/postgres
+      o: bind
+      type: none
+  sure_redis:
+    driver: local
+    driver_opts:
+      device: /mnt/FranzHopper/appdata/sure/redis
+      o: bind
+      type: none

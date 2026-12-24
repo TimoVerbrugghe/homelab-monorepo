@@ -7,6 +7,7 @@ resources:
   - traefik-dns.yaml
   - traefik-proxmox.yaml
   - traefik-dawarich.yaml
+  - traefik-sure.yaml
   - traefik-webtop.yaml
   - traefik-scrutiny.yaml
 

@@ -1,0 +1,62 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  labels:
+    app.kubernetes.io/component: ingress
+    app.kubernetes.io/instance: sure
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/name: sure
+    app.kubernetes.io/part-of: homelab
+  name: sure
+  namespace: traefik
+spec:
+  entryPoints:
+    - websecure
+  ingressClassName: traefik
+  routes:
+    - kind: Rule
+      match: Host(`sure.kubernetes.timo.be`) || Host(`sure.timo.be`)
+      middlewares:
+        - name: auth
+          namespace: traefik
+      services:
+        - name: sure-svc
+          port: 14017
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/component: ingress
+    app.kubernetes.io/instance: sure
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/name: sure
+    app.kubernetes.io/part-of: homelab
+  name: sure-svc
+  namespace: traefik
+spec:
+  clusterIP: None
+  ports:
+    - port: 14017
+      targetPort: 14017
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  labels:
+    app.kubernetes.io/component: ingress
+    app.kubernetes.io/instance: sure
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/name: sure
+    app.kubernetes.io/part-of: homelab
+    kubernetes.io/service-name: sure-svc
+  name: sure-svc-1
+  namespace: traefik
+addressType: IPv4
+endpoints:
+  - addresses:
+      - "10.10.10.2"
+    conditions:
+      ready: true
+ports:
+  - port: 14017
