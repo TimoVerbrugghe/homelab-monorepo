@@ -4,6 +4,7 @@ This folder contains project skills and vendored external skills.
 
 ## Project skills
 
+- `bolero-sure-import` for importing and reconciling Bolero activity in Sure.
 - `update-za-recomp-steam-machine` for safe ZA Recomp updates on SteamMachine.
 - `vaultwarden-kubernetes-secrets` for Kubernetes Secret migrations and deployments.
 
