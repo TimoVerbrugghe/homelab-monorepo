@@ -1,7 +1,6 @@
 ---
 name: bolero-sure-import
 description: 'Import Bolero brokerage history into Sure from the browser. Use for new ETF trades, cash activity, KBC funding transfers, reconciliation, or price tracking.'
-license: Complete terms in LICENSE.txt
 ---
 
 # Import Bolero activity into Sure
