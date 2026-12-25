@@ -24,21 +24,21 @@ suits another bank or language.
 
 | Category | Type | Patterns (case-insensitive) | Exclusions and notes |
 | --- | --- | --- | --- |
-| Groceries | any | `carrefour`, `colruyt`, `lidl`, `jumbo`, `albert heijn`, `delhaize`, `aldi`, `foodbag`, `too ?good ?to ?go`, `crf[ -]?(express\|mkt\|market\|hyper)` | Carrefour is often abbreviated `CRF`; `CRF Express` is Carrefour Express. Exclude notes that also describe a restaurant, pharmacy, parking or IKEA. |
-| Food & Drink | expense | `mc ?donald`, `kfc`, `pizza ?hut`, `domino`, `deliveroo`, `uber\s*\*?\s*eats`, `takeaway\.com`, `justeat`, `starbucks`, `burger king`, `exki`, plus words `restaurant`, `resto`, `bistro`, `brasserie`, `pizzeria`, `sushi`, `kebab`, `frituur`, `taverne`, `steakhouse` | Exclude notes naming a supermarket. IKEA food is Food & Drink; other IKEA is Shopping. Generic words need a preview: a single hit can be a bakery or a shop. |
-| Shopping | expense | `bol\.?com`, `amazon`, `amzn`, `zalando`, `coolblue`, `mediamarkt`, `fnac`, `alternate`, `hema`, `jysk`, `primark`, `uniqlo`, `decathlon`, `vanden ?borre`, `nike\.com`, `adidas`, `ikea` | IKEA rule excludes `FOOD`. |
+| Groceries | any | `carrefour`, `colruyt`, `lidl`, `jumbo`, `albert heijn`, `delhaize`, `aldi`, `foodbag`, `too ?good ?to ?go`, `crf[ -]?(express\|mkt\|market\|hyper)`, plus abroad `kaufland`, `mercadona`, `pingo doce`, `auchan`, `leclerc`, `intermarch`, `monoprix`, `franprix`, `supermaerkt` and the short words `penny`, `rewe`, `billa`, `hofer`, `edeka` | Carrefour is often abbreviated `CRF`; `CRF Express` is Carrefour Express. Exclude notes that also describe a restaurant, pharmacy, parking or IKEA. Match the short words on the name only, with word boundaries. |
+| Food & Drink | expense | `mc ?donald`, `kfc`, `pizza ?hut`, `domino`, `deliveroo`, `uber\s*\*?\s*eats`, `takeaway\.com`, `justeat`, `starbucks`, `burger king`, `exki`, `food\.bolt`, `shake shack`, `autogrill`, `serunion`, `eurest`, `pastelaria`, `caf[eé]`, plus words `restaurant`, `resto`, `bistro`, `brasserie`, `pizzeria`, `sushi`, `kebab`, `frituur`, `taverne`, `steakhouse` | Exclude notes naming a supermarket. IKEA food is Food & Drink; other IKEA is Shopping. Generic words need a preview: a single hit can be a bakery or a shop. Restaurant-looking names without a keyword stay uncategorized. |
+| Shopping | expense | `bol\.?com`, `amazon`, `amzn`, `zalando`, `coolblue`, `mediamarkt`, `fnac`, `alternate`, `hema`, `jysk`, `primark`, `uniqlo`, `decathlon`, `vanden ?borre`, `nike\.com`, `adidas`, `ikea`, `etsy`, `h&m`, `c&a`, `torfs`, `apple\.com/be`, `microsoft\*store` | IKEA rule excludes `FOOD`. Card exports abbreviate (`AMAZ*`, `HM BE<digits>`); preview each abbreviation. |
 | Home Improvement | expense | `brico`, `gamma`, `hornbach` | Use word boundaries for short names. |
 | Utilities | expense | `proximus`, `telenet`, `mobile vikings`, `luminus`, plus the owner's water and waste utilities | Exclude supermarket notes. Local utilities come from the policy. |
-| Subscriptions | expense | `icloud`, `spotify`, `netflix`, `disney\s*plus` | Fixed-price vendor subscriptions use a pinned amount, with the variable charges in a separate rule using `!=`. |
-| Transportation & Parking | expense | `parking`, `q[- ]park`, `be-mobile`, `nmbs`, `sncb`, `arrive belgium`, `uber\s*\*?\s*trip`, `bolt\.eu`, `carwash`, motorway operators such as `cofiroute` and `sanef`, EV charging | Exclude cash withdrawals and supermarket notes. |
-| Travel | expense | `brussels airlines`, `ryanair`, `easyjet`, `klm`, `eurostar`, `booking\.com`, `hilton`, `radisson`, `sheraton` | Exclude parking notes. |
-| Healthcare | expense | `apotheek`, `farmapunt`, `medisch`, `mondzorg`, `klinisch labo` | Exclude supermarket notes. Health-fund reimbursements are `income` rows named after the fund. |
+| Subscriptions | expense | `icloud`, `spotify`, `netflix`, `disney\s*plus`, `apple\.com/bill`, `aws emea`, `amazon web services` | Fixed-price vendor subscriptions use a pinned amount, with the variable charges in a separate rule using `!=`. |
+| Transportation & Parking | expense | `parking`, `q[- ]park`, `be-mobile`, `nmbs`, `sncb`, `arrive belgium`, `uber\s*\*?\s*trip`, `(^\|[^.])bolt\.eu`, `carwash`, motorway operators such as `cofiroute` and `sanef`, tolls (`asfinag`, `autocesta`), `parkhaus`, `parkplatz`, `parkomat`, `plugsurfing`, `allego`, car rental (`avis`, `europcar`, `hertz`, `sixt`), `taxi` | Exclude cash withdrawals and supermarket notes. `food.bolt.eu` is Food & Drink, hence the `bolt.eu` guard. Match `taxi` and similar generic words on the name only. Fuel stations and toilet fees are ambiguous: leave them uncategorized unless the owner decides. |
+| Travel | expense | `brussels airlines`, `ryanair`, `easyjet`, `klm`, `eurostar`, `booking\.com`, `hilton`, `radisson`, `sheraton`, `wizz ?air`, `tuifly`, `air france`, `finnair`, `lufthansa`, `vueling`, `transavia`, `alaska air`, `airbnb`, `marriott`, `expedia`, `hostelworld`, and a generic `hotel` word | Exclude parking notes. For the generic `hotel` word use a lookahead excluding rest, caf, bar and spa so hotel bars and spas stay unmatched. |
+| Healthcare | expense | `apotheek`, `farmapunt`, `medisch`, `mondzorg`, `klinisch labo`, `tandarts`, `huisarts`, `ziekenhuis`, `hospital` | Exclude supermarket notes. Health-fund reimbursements are `income` rows named after the fund. |
 | Insurance | expense | `ziekenfonds`, `zorgkas`, health fund names, insurer names | Health-fund contributions are `expense`; their reimbursements are Healthcare `income`. |
 | Taxes | expense | `fod financi`, `vlaamse belastingdienst`, `onroerende voorheffing`, `verkeersbelasting` | Explicit tax payments only. |
 | Mortgage / Rent | expense | `woningkrediet`, `home loan repayment` | Outflows only. |
-| Cash | expense | `geldopneming`, `geldafhaling`, `geldopname`, `cash withdrawal`, `atm withdrawal` | Excluded from every transport or merchant rule that could match an ATM location. |
-| Fees | expense | bank package names (`kbc[- ]plusrekening`, `kbc[- ]basisrekening`), `extra revolut card` | Bank-specific. |
-| Entertainment | expense | `kinepolis`, `sportpaleis` | Exclude restaurant notes. |
+| Cash | expense | `geldopneming`, `geldafhaling`, `geldopname`, `cash withdrawal`, `atm withdrawal`, and card-export cash-advance principals (`^(cash\|atm) [a-z]`, `^belfius[0-9]{6,}$`) | Excluded from every transport or merchant rule that could match an ATM location. Anchor card-export patterns so merchants starting with these words do not match. |
+| Fees | expense | bank package names (`kbc[- ]plusrekening`, `kbc[- ]basisrekening`), `extra revolut card`, `^kbc card fee` | Bank-specific. The card fee row accompanying a cash advance is Fees while its principal is Cash. |
+| Entertainment | expense | `kinepolis`, `sportpaleis`, `steam ?games`, `ticketmaster`, `viator`, `cdkeys`, `eneba` | Exclude restaurant notes. |
 | Sports & Fitness | expense | `basic[- ]?fit`, `fitness`, `fitcenter` | |
 | Cleaning | expense | `dienstencheques` (service vouchers) | Exclude mixed charging-card reimbursements. |
 | Gifts & Donations | expense | explicit words only: `cadeau`, `happy birthday` | Never from an amount or a person's name. |
@@ -61,3 +61,9 @@ suits another bank or language.
 - Card settlements, currency exchanges, prepaid top-ups and Revolut balance
   moves are movements. Do not categorize them as spending; see
   [review and reporting](./review-and-reporting.md).
+- A new, manually created credit-card account arrived with hundreds of
+  classifier-guessed categories, many of them a Shopping fallback on
+  restaurants and fuel stations. Rules fixed about two thirds of the rows;
+  the rest needed individual review and, when unclear, clearing.
+- Per-condition values are limited to 200 characters, so long merchant
+  alternations must be split into several conditions (see `SKILL.md`).

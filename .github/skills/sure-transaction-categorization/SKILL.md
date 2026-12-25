@@ -81,6 +81,9 @@ private local policy, never in Git.
    its preview. Compare the match count with an independent
    `get_transactions` search. Review current categories, directions and
    kinds of all matches, and look for rows an existing rule would overwrite.
+   Rules run ledger-wide, so also simulate the new conditions locally against
+   the whole snapshot: confirm there are no conflicts between rules and review
+   matches outside the scoped accounts before applying.
 5. **Show the owner when asked.** Present counts, current-to-new category
    counts and a row table (date, account, amount, current category) before
    applying; apply only after approval.
@@ -90,7 +93,10 @@ private local policy, never in Git.
    owner explicitly wants hand-set categories replaced.
 7. **Verify.** Wait, read `get_rules` with `rule_id` for the last run, then
    read the affected transactions again. The run counter can be overwritten
-   by later runs; use fresh transaction reads as the evidence.
+   by later runs; use fresh transaction reads as the evidence. Then list the
+   rows that have a category but match no rule: manually created accounts
+   often carry Sure's own classifier guesses. Keep a guess only when the
+   merchant is clear; set confident one-offs and clear the rest (see Gotchas).
 8. **Consolidate.** Merge overlapping rules for one category. Deactivate a
    redundant rule only after its consolidated replacement ran successfully.
 9. **Final audit and report.** Re-read category totals, confirm protected
@@ -104,6 +110,31 @@ private local policy, never in Git.
   `update_rule` and `active: false`; changes already made are not reverted.
 - **Tokens expire.** A `preview_token` expires after 30 minutes and becomes
   invalid if the rule or its matches change.
+- **`update_rule` replaces the whole condition list and deactivates the
+  rule.** Re-read the live conditions first, send them all back with your
+  additions, then `apply_rule` with the new preview token.
+- **Condition values are capped at 200 characters.** Split long alternations
+  into several `matches_regex` sub-conditions inside one `or` compound (only
+  one nesting level is allowed). Check lengths before sending.
+- **Regexes use Postgres semantics.** Use `(?i)`; avoid `\b` and lookbehind
+  and use `(^|[^a-z])word([^a-z]|$)` instead.
+- **Run applies one at a time.** Concurrent `apply_rule` calls can fail with
+  `regex_timeout` and leave the rule inactive. Wait for the queue to settle,
+  take a fresh preview and apply again.
+- **Classifier guesses fill blanks.** After rule runs Sure's own classifier
+  may label rows that no rule matches, often with a low-confidence Shopping
+  or Food & Drink fallback, including expense rows labelled Income. Review
+  them, set confident one-offs with `update_transaction` (the argument is
+  `id`) and clear the rest with `category_id: null`. Do not re-apply rules
+  afterwards; hand-set values stay as long as you do not pass
+  `override_locked`.
+- **Credit-card exports have their own shapes.** Refund rows are income rows
+  named `Refund: <label>`, so anchored patterns need an optional
+  `(refund: )?` prefix. A cash advance is a principal row plus a separate
+  fee row on the same date: principal Cash, fee Fees. Statement repayments and
+  wallet top-ups are movements: clear any category and leave matching to the
+  transfer review. Rows whose export key ends in `:2` or `:3` may be
+  duplicate imports; report them, do not delete them.
 - **Overlapping rules overwrite each other.** Add explicit exclusions rather
   than relying on order, for example excluding cash withdrawals from a
   transport rule because ATM locations can contain station names.

@@ -19,6 +19,12 @@ the question to ask and a possible treatment.
 | Truncated or opaque merchants | Receipt or full merchant identity | Merchant-specific rule only after confirmation |
 | Payments to a third party's savings account | Gift, reimbursement, loan or other purpose | Not the owner's Savings category |
 | Fund subscriptions and redemptions | Contribution, rebalance or earnings | Redemptions are not automatically earnings or new contributions |
+| Restaurant-like names without a keyword | Whether the venue is a restaurant, hotel or shop, especially large amounts | Food & Drink only once confirmed; never a Shopping fallback |
+| Airport spend | Parking, food, retail or lounge | Airport name alone is not enough |
+| Toilet fees and fuel-station micro-charges | Whether they belong to Transportation & Parking or Food & Drink | One owner decision, then a rule |
+| Spa, attraction and package-holiday labels | Entertainment, Healthcare or Travel | Per-merchant decision |
+| Foreign utilities, eSIMs, exam fees and one-off services | What the service is | Utilities, Subscriptions or another category once known |
+| Possible duplicate imports (export key suffix `:2` or `:3`) | Whether the same payment was imported twice | Report only; never delete from this skill |
 
 ## Review queues for a remaining broad category
 
@@ -57,6 +63,9 @@ include:
 5. An income audit: confirm every Income row is income-direction and list any
    unverified inflows.
 6. Uncertain transaction types and the information needed (table above).
+   For a newly added account also list rows cleared back to uncategorized,
+   rows matched by the new rules outside the scoped accounts, and the
+   movement rows (statement repayments, top-ups) left for transfer review.
 7. Limits and coordination: which other reviews ran, whether category writes
    or queued jobs were in flight, and that transfer matching can clear
    categories on affected rows.
