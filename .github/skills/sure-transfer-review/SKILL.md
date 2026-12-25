@@ -77,6 +77,17 @@ reject that proven wrong proposal and match the independently verified pair.
 Missing timestamps or ambiguous duplicates still require withholding.
 Same-day note-backed matching retains its existing evidence requirements.
 
+### Standing orders without timestamps
+
+Recurring savings transfers may have reciprocal own-account IBANs, matching
+amounts and descriptions, and a unique counterpart but no bank time on either
+leg. Present these as candidates for individual approval, not automatic
+matches. Show both stored dates, the bank's operation or value date where
+available, and any competing or already-matched transactions. A bank date may
+help explain a gap but does not change it or extend the configured limit.
+Record any broader exception in the private policy only after the user
+explicitly approves its scope and evidence requirements.
+
 ## Note-backed ledger audit
 
 When explicitly authorized to find or correct matches using bank notes:
@@ -182,6 +193,10 @@ investment/crypto transfers. Do not change account types during this audit.
   same account, date, amount, IBAN, and time. Do not pair leftover duplicates
   just because their originals are already matched, or delete them as part
   of a transfer review.
+- An equal-amount card purchase, prepaid unloading, third-party receipt, or
+  investment outflow can be proposed as a transfer. Compare each leg's rail,
+  counterparty IBAN, and description; explain mismatches before recommending
+  rejection. Do not reject merely because timestamps are missing.
 - A transaction whose name matches a configured `from` can be the inflow side.
   Use the actual direction, not which transaction was used for lookup. Accept
   aliases only where explicitly listed in that pair; do not infer other names.
