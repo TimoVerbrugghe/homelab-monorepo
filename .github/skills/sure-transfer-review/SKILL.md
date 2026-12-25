@@ -63,6 +63,9 @@ When explicitly authorized to find or correct matches using bank notes:
    Normalize spaces and case, validate them, and map them to known accounts.
    Interpret the bank's directional wording, such as outbound `NAAR` or
    inbound `VAN`, rather than treating any incidental IBAN as the destination.
+   Recognize provider wording such as credit transfers and standing orders.
+   A recognized transfer description without an explicit direction can use
+   the ledger classification, but a card-payment note cannot.
    Reciprocal evidence must agree; an unknown or contradictory account is not
    permission to infer ownership.
 3. Require opposite ledger classifications, identical stored dates, exact
