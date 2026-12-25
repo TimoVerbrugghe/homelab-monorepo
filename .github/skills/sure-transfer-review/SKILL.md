@@ -1,6 +1,6 @@
 ---
 name: sure-transfer-review
-description: 'Review Sure Auto Matches using a private local transfer policy. Use when asked to check, confirm, reject, or withhold proposed automatic transfer matches.'
+description: 'Review Sure Auto Matches and audit IBAN-backed internal transfers using a private local policy. Use when asked to confirm, reject, withhold, or correct transfer matches, including misleading investment categories.'
 ---
 
 # Review Sure transfer proposals
@@ -24,6 +24,10 @@ description: 'Review Sure Auto Matches using a private local transfer policy. Us
   missing or invalid, stop before writes.
 - Coordinate a pause in overlapping categorization, transfer reviews, and
   queued jobs before writing. Recheck current state after the pause.
+- For a note-backed audit, require a private `bank_accounts` mapping from
+  normalized IBANs to exact Sure account names and `allow_note_matching: true`.
+  Validate country-specific length and the mod-97 checksum. Never commit this
+  mapping or the ledger snapshot.
 
 ## Decision rules
 
@@ -47,6 +51,60 @@ details or bank account identifiers connect both legs to the specified
 accounts, and that each leg has a unique plausible same-date, same-amount
 counterpart. A shared generic label, date, and amount alone is insufficient.
 If the evidence or uniqueness cannot be verified, withhold.
+
+## Note-backed ledger audit
+
+When explicitly authorized to find or correct matches using bank notes:
+
+1. Read every page of each scoped account, not just the proposal queue.
+   `search` searches names, not notes. Validate page coverage, advertised
+   totals, and unique transaction IDs; save the sources and snapshot privately.
+2. Extract complete IBANs from bank descriptions and counterparty fields.
+   Normalize spaces and case, validate them, and map them to known accounts.
+   Interpret the bank's directional wording, such as outbound `NAAR` or
+   inbound `VAN`, rather than treating any incidental IBAN as the destination.
+   Reciprocal evidence must agree; an unknown or contradictory account is not
+   permission to infer ownership.
+3. Require opposite ledger classifications, identical stored dates, exact
+   decimal amounts and currency, and a unique corroborated counterpart.
+   Reciprocal IBANs can distinguish unrelated equal-amount entries. For
+   repeated transfers between the same accounts, compare exact bank times,
+   references, and payment descriptions. Do not choose by row order or
+   assume the currently occupied counterpart is correct.
+4. Apply recipient rejection rules and individual exclusions before matching.
+   If correcting a different pair would consume an entry in an explicitly
+   withheld proposal, leave it untouched until the exception is clarified.
+   A value date, operation date, or description date does not override the
+   user's same-stored-date requirement. Report discrepancies without editing
+   dates or matching across a gap.
+5. Read `get_transfer_match_candidates` afresh for both the intended pair and
+   any blocking transfer. An optional `transfer_account` hint with
+   `is_transfer: false` can describe a wrong pending proposal. It does not
+   establish a confirmed transfer. Respect `previously_rejected` for the
+   intended pair; do not silently reverse that rejection.
+6. For an independently proven wrong pairing, inspect `unmatch_transfer`
+   with `dry_run: true`, preserve both original legs and transfer IDs, and
+   check attached fee deletion. Stop if destructive side effects are not
+   authorized. Reject a wrong pending proposal with `review_transfer`; undo
+   a confirmed pairing only when correction was explicitly requested.
+   Keep rejection enabled for a proven wrong pair.
+7. Refresh again, then use `match_transfer` with an existing counterpart ID;
+   never synthesize a leg already present in the imported ledger. If Sure
+   returns `pending_match` or `already_linked`, re-read the actual transfer.
+   Confirm only if it is the intended pair. Automatic matching can create
+   new proposals after writes, so do not blindly retry or trust a stale list.
+8. Verify each changed transfer's confirmed status, exact counterpart, dates,
+   amounts, and movement kinds. Separately verify rejected pairs and the
+   remaining queue. Report new matches, repaired existing matches, rejected
+   proposals, ambiguous duplicates, date gaps, and coverage limits separately.
+
+The **Investment Contributions category is not the
+`investment_contribution` movement kind**. Confirmed cash-to-cash transfers
+use `funds_movement`; matching may clear their old categories automatically.
+Do not bulk-recategorize genuine fund subscriptions/redemptions or transfers
+to unknown investment accounts. `update_transfer(investment_contribution:
+false)` is not a category cleanup tool and applies only to supported
+investment/crypto transfers. Do not change account types during this audit.
 
 ## Workflow
 
@@ -85,8 +143,14 @@ If the evidence or uniqueness cannot be verified, withhold.
 
 ## Gotchas
 
-- Rejecting suppresses that pairing; withholding does not. Never create a
-  new pairing, undo a confirmed transfer, or run unrelated rules.
+- Rejecting suppresses that pairing; withholding does not. In proposal-only
+  review, never create a new pairing or undo a confirmed transfer. The
+  explicitly authorized note-backed audit above is a separate scope. Never
+  run unrelated rules.
+- Overlapping provider and statement imports can duplicate both legs with the
+  same account, date, amount, IBAN, and time. Do not pair leftover duplicates
+  just because their originals are already matched, or delete them as part
+  of a transfer review.
 - A transaction whose name matches a configured `from` can be the inflow side.
   Use the actual direction, not which transaction was used for lookup. Accept
   aliases only where explicitly listed in that pair; do not infer other names.
