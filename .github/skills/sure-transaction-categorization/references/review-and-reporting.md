@@ -26,6 +26,17 @@ the question to ask and a possible treatment.
 | Foreign utilities, eSIMs, exam fees and one-off services | What the service is | Utilities, Subscriptions or another category once known |
 | Possible duplicate imports (export key suffix `:2` or `:3`) | Whether the same payment was imported twice | Report only; never delete from this skill |
 
+## Researching opaque merchants
+
+After the owner says to check the internet, search for the public business
+name only. Never put amounts, dates, account numbers or the owner's name in a
+query. Treat a match as confident only when the business type and place are
+plausible for the transaction; when several businesses share a name, or
+the descriptor is a short code or an individual's PayPal handle, leave the row
+uncategorized and ask. Public search tools can be rate limited (about 20
+requests per minute): send at most 8 per minute and wait after a limit error.
+Record the public source for each confident match in the private report.
+
 ## Review queues for a remaining broad category
 
 When a legacy category still holds many rows, split it into mutually exclusive

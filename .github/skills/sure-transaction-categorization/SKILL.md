@@ -135,6 +135,10 @@ private local policy, never in Git.
   wallet top-ups are movements: clear any category and leave matching to the
   transfer review. Rows whose export key ends in `:2` or `:3` may be
   duplicate imports; report them, do not delete them.
+- **Simulate before you preview.** Replicate the rule locally against a full
+  export (including every account) and list rows that newly match, rows that
+  would match two categories, and rows outside the target account. Then use
+  `preview_rule` or the `update_rule` preview to confirm.
 - **Overlapping rules overwrite each other.** Add explicit exclusions rather
   than relying on order, for example excluding cash withdrawals from a
   transport rule because ATM locations can contain station names.
