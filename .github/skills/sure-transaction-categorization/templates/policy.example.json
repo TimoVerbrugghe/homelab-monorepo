@@ -1,0 +1,28 @@
+{
+  "protected_note_phrases": [
+    "<exact phrase in the note of an owner-confirmed household contribution>"
+  ],
+  "income_payers": [
+    "<exact payee name whose positive receipts are always Income>"
+  ],
+  "owned_savings_destinations": [
+    {
+      "label": "<savings account name in Sure>",
+      "iban": "<IBAN as it appears in bank notes>"
+    }
+  ],
+  "merchant_mappings": [
+    {
+      "category": "<category name>",
+      "pattern": "<case-insensitive regex for a local merchant the owner confirmed>"
+    }
+  ],
+  "pinned_amount_rules": [
+    {
+      "category": "<category name>",
+      "amount": "0.00",
+      "description_regex": "<explicit description the owner confirmed together with the amount>",
+      "types": ["expense", "transfer"]
+    }
+  ]
+}
