@@ -127,7 +127,10 @@ private local policy, never in Git.
   them, set confident one-offs with `update_transaction` (the argument is
   `id`) and clear the rest with `category_id: null`. Do not re-apply rules
   afterwards; hand-set values stay as long as you do not pass
-  `override_locked`.
+  `override_locked`. A guess on a row that resembles a confirmed merchant but
+  has a different shape (for example a fast-food-like code that does not match
+  the confirmed store-code format) is a question for the owner, not a change
+  or a new pattern.
 - **Credit-card exports have their own shapes.** Refund rows are income rows
   named `Refund: <label>`, so anchored patterns need an optional
   `(refund: )?` prefix. A cash advance is a principal row plus a separate
@@ -137,6 +140,18 @@ private local policy, never in Git.
   from the original import, is a stale guess too: clear it so the row matches
   its siblings. Rows whose export key ends in `:2` or `:3` may be
   duplicate imports; report them, do not delete them.
+- **Link wallet top-ups only to a real counterpart.** For each top-up row call
+  `get_transfer_match_candidates`: Sure often already proposes a pending
+  match, visible as `transfer_account` set while `is_transfer` is false.
+  Confirm it with `review_transfer` only when the amounts are equal, the dates
+  are at most a day or two apart, the descriptors fit (card top-up outflow,
+  wallet top-up inflow) and no other candidate competes. Top-ups older than
+  the wallet account's synced history have no inflow to pair with. Do not
+  create synthetic counterparts with `match_transfer` and `target_account_id`
+  on a bank-synced account without the owner's approval: a dry run shows it
+  adds rows dated before the history starts, which distorts that account's
+  historical balance. Report the unlinked rows and the option instead. After
+  linking, clear any spending label left on the inflow side.
 - **Simulate before you preview.** Replicate the rule locally against a full
   export (including every account) and list rows that newly match, rows that
   would match two categories, and rows outside the target account. Then use
@@ -162,6 +177,11 @@ private local policy, never in Git.
   `Mol*`, vending and pay-toilet operators): one prefix covers unrelated
   merchants in different categories. Use exact descriptors the owner
   confirmed, or leave the rows hand-set.
+- **Siblings on another rail.** When the owner decides one card row and the
+  confirmed pattern is anchored to the card label, search the whole ledger for
+  the same merchant on bank accounts. If a sibling carries a wrong legacy
+  label, hand-set that row instead of loosening the anchored pattern, and say
+  so in the report.
 - **Overlapping rules overwrite each other.** Add explicit exclusions rather
   than relying on order, for example excluding cash withdrawals from a
   transport rule because ATM locations can contain station names.

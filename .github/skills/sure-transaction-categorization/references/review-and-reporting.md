@@ -25,7 +25,8 @@ the question to ask and a possible treatment.
 | Spa, attraction and package-holiday labels | Entertainment, Healthcare or Travel | Per-merchant decision |
 | Foreign utilities, eSIMs, exam fees and one-off services | What the service is | Utilities, Subscriptions, Services (exam and certification fees) or another category once known |
 | Government, court or justice-service payments | Fee, tax or service | Owner decision per body, then one rule; the body also appears on bank accounts and old rows can be mislabelled |
-| Venue-named small charges (exhibition centres, malls, airports) | Parking, tickets or catering | One owner decision per venue; never from the venue name alone |
+| Venue-named small charges (exhibition centres, malls, airports, hotels) | Parking, tickets, catering or a drink | One owner decision per venue; never from the venue name alone |
+| Foreign utility descriptors on a trip | EV charging or another service | Transportation & Parking only after the owner confirms; exact descriptor |
 | Possible duplicate imports (export key suffix `:2` or `:3`) | Whether the same payment was imported twice | Report only; never delete from this skill |
 
 ## Researching opaque merchants
@@ -83,7 +84,8 @@ include:
 6. Uncertain transaction types and the information needed (table above).
    For a newly added account also list rows cleared back to uncategorized,
    rows matched by the new rules outside the scoped accounts, and the
-   movement rows (statement repayments, top-ups) left for transfer review.
+   movement rows (statement repayments, top-ups) left for transfer review,
+   split into top-ups linked to a counterpart and top-ups without one.
 7. Limits and coordination: which other reviews ran, whether category writes
    or queued jobs were in flight, and that transfer matching can clear
    categories on affected rows.
