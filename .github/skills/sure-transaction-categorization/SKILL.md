@@ -160,6 +160,30 @@ private local policy, never in Git.
   owner is importing the wallet's older statements, defer matching until that
   import is done and then re-run the candidate search for the unlinked rows.
   After linking, clear any spending label left on the inflow side.
+- **Historical statement imports: split by row type.** A wallet export mixes
+  card payments, ATM and fee rows with exchange, deposit and transfer rows
+  (crypto funding, card top-ups, balance migrations). Categorize the spending
+  rows; leave the movement rows to the transfer review even when Sure's
+  classifier labelled them (it often puts Travel or Transportation & Parking
+  on them). Simulate the active rules locally first to see which blank rows a
+  rule would fill, set merchants by row-level edits, and keep a plan file so a
+  live re-read can be diffed row by row (planned, changed, unexpectedly
+  changed). Truncated card labels (a 30-character merchant) need a public
+  identity check before you pick the category.
+- **A rule edit is a ledger-wide re-run.** `update_rule` deactivates the rule
+  and `update_rule` with `active: true` is refused, so only `apply_rule`
+  brings it back, and that run reaches every account, including rows another
+  review still holds back (a second source imported alongside, rows awaiting a
+  duplicate-spend decision). Before editing, run an unsaved `preview_rule` with
+  the whole new definition plus `transaction_account =` the held account.
+  Drop merchants that match there, and expect the old patterns to fill blank
+  rows on that account too. If no row may move, use row-level
+  `update_transaction` edits and leave the rule alone. Report every held row
+  the run changed, by ID.
+- **The classifier refills cleared rows.** Sure's own classifier can put a
+  guess back on a row you cleared minutes earlier, mostly on a freshly
+  imported account. Re-read the account after your last write and clear the
+  held rows again; judge the final state, not the intermediate one.
 - **Simulate before you preview.** Replicate the rule locally against a full
   export (including every account) and list rows that newly match, rows that
   would match two categories, and rows outside the target account. Then use
