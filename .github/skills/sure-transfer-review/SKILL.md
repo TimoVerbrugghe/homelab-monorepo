@@ -33,6 +33,10 @@ description: 'Review Sure Auto Matches and audit IBAN-backed internal transfers 
   each has `accounts` (two distinct mapped account names, either direction)
   and `max_days_apart` (an integer from 1 through 3). Reject invalid scopes.
   This does not authorize date gaps for other accounts or weaker evidence.
+- Optional `allow_payment_evidence_date_gaps` must be a boolean and defaults
+  to false. Enable it privately only after explicit user approval of the
+  payment-evidence exception below. It does not override recipient exclusions,
+  pair-specific decisions, currency requirements, or confirmed links.
 
 ## Decision rules
 
@@ -50,7 +54,8 @@ counterparty text shown after an account name.
 | `To` matches a `reject_to` entry and no approval rule also applies | Reject, even if the dates differ. |
 | Labels and any specified account direction match a configured confirmation pair, both legs have the same date, amount, and currency, and any required corroboration succeeds | Confirm. This includes any configured fixed amount and currency. |
 | A configured note-backed date-gap exception applies and every requirement below succeeds | Confirm the independently verified pair, not an incorrect proposed counterpart. |
-| A confirmation pair and its configured fixed amount match, but the dates differ and no approved note-backed exception applies | Withhold: the date rule and fixed-amount rule conflict. |
+| The payment-evidence date-gap exception is enabled and every requirement below succeeds | Confirm that uniquely verified pending pair without changing either ledger date. |
+| A confirmation pair and its configured fixed amount match, but the dates differ and neither approved exception applies | Withhold: the date rule and fixed-amount rule conflict. |
 | Any other mismatch, conflicting decision, or insufficient evidence | Withhold; leave pending. |
 
 For a rule requiring corroboration, independently verify that transaction
@@ -77,11 +82,50 @@ reject that proven wrong proposal and match the independently verified pair.
 Missing timestamps or ambiguous duplicates still require withholding.
 Same-day note-backed matching retains its existing evidence requirements.
 
+### Approved payment-evidence date gaps
+
+When `allow_payment_evidence_date_gaps` is true, differing stored dates do not
+prevent confirmation if all of these independently agree:
+
+- Exact decimal amount and currency, opposite ledger directions, and two
+  identified own accounts.
+- Compatible payment rails: for example, a card-funded deposit and the actual
+  funding-card debit, or a statement repayment and its card-account credit.
+  A merchant purchase or refund is not interchangeable with a funding transfer.
+- Account or card identifiers that connect the legs, supported by complete
+  notes, provider records, or statement details, not merely generic labels.
+- Evidence of the same underlying payment: reconcile bank operation/value
+  dates with the payment description and identifiers, an identifying payment
+  reference, or the actual statement-repayment cycle. When comparing clocks,
+  establish their timezone basis independently. A settlement delay can explain
+  stored dates; an unrelated operation date cannot. A reciprocal standing-order
+  description and IBANs can identify a unique bank-dated cycle without clocks;
+  a generic recurring description or nearby dates alone cannot.
+- One unique counterpart after inspecting every plausible equal-amount
+  candidate in the relevant accounts, including already-linked transactions,
+  rejected pairs, and duplicate imports. A unique pending proposal is not
+  proof that the underlying counterpart is unique.
+
+For statement repayments without a shared reference, verify the original
+repayment labels on both legs, source provenance identifying the card account,
+the funding bank's card/statement details, and a unique exact-amount repayment
+cycle. An import plan inferred from amounts and dates is supporting provenance,
+not an independent shared payment reference.
+
+Do not assume timezone offsets merely because shifting a clock makes it fit.
+Without a verified timezone basis or other identifying payment evidence,
+withhold. There is no new blanket day-gap limit or permission to ignore
+contradictory dates: the exception is evidence-based. FX exchanges still need
+separate approval and conversion evidence. Do not edit dates, synthesize
+counterparts, undo confirmed links, or reject alternative proposals as part
+of a confirmation-only pass.
+
 ### Standing orders without timestamps
 
 Recurring savings transfers may have reciprocal own-account IBANs, matching
 amounts and descriptions, and a unique counterpart but no bank time on either
-leg. Present these as candidates for individual approval, not automatic
+leg. Unless identifying payment evidence satisfies the enabled exception
+above, present these as candidates for individual approval, not automatic
 matches. Show both stored dates, the bank's operation or value date where
 available, and any competing or already-matched transactions. A bank date may
 help explain a gap but does not change it or extend the configured limit.
@@ -105,7 +149,7 @@ When explicitly authorized to find or correct matches using bank notes:
    Reciprocal evidence must agree; an unknown or contradictory account is not
    permission to infer ownership.
 3. Require opposite ledger classifications, identical stored dates unless an
-   approved note-backed date-gap exception applies, exact decimal amounts and
+   approved date-gap exception applies, exact decimal amounts and
    currency, and a unique corroborated counterpart.
    Reciprocal IBANs can distinguish unrelated equal-amount entries. For
    repeated transfers between the same accounts, compare exact bank times,
@@ -115,7 +159,7 @@ When explicitly authorized to find or correct matches using bank notes:
    If correcting a different pair would consume an entry in an explicitly
    withheld proposal, leave it untouched until the exception is clarified.
    A value date, operation date, or description date alone does not override
-   the same-stored-date requirement. Use only the approved exception above;
+   the same-stored-date requirement. Use only an enabled exception above;
    report discrepancies without editing dates. When the user explicitly
    approves a replacement for an excluded wrong proposal, preserve the
    original pair-specific rejection without excluding the correct pair.
@@ -193,6 +237,12 @@ investment/crypto transfers. Do not change account types during this audit.
   same account, date, amount, IBAN, and time. Do not pair leftover duplicates
   just because their originals are already matched, or delete them as part
   of a transfer review.
+- A date-gap reason can be only the first failed check. Reassess all other
+  evidence before using a newly approved exception; do not bulk-confirm that
+  group or assume its currencies, rails, references, and counterparts agree.
+- The MCP `amount_operator: "equal"` filter can include adjacent-cent amounts.
+  Recheck every returned amount with exact decimal arithmetic before treating
+  it as a match or a competing counterpart.
 - An equal-amount card purchase, prepaid unloading, third-party receipt, or
   investment outflow can be proposed as a transfer. Compare each leg's rail,
   counterparty IBAN, and description; explain mismatches before recommending
