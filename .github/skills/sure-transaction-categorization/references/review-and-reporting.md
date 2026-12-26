@@ -67,10 +67,13 @@ Separate the payment provider, underlying seller and actual product:
 - Treat an explicitly identified refund like the underlying purchase, not
   earned Income. Distinguish it from wallet funding, currency exchange or a
   broker's gross receipt, whose purpose still needs review.
-- Reconcile newly confirmed links before category writes. A wallet CSV
+- Reconcile transfer-state differences before category writes. `is_transfer`
+  reflects transaction kind, not confirmed-link status, and imports can restore
+  movement kinds on existing links. Inspect actual saved status and counterpart
+  evidence; flag changes do not establish confirmation time or actor. A wallet CSV
   Exchange row can share an amount and timestamps with a separate Card
   Payment row; that does not establish a PayPal funding transfer. If a retail
-  PayPal row is newly marked as a movement, do not restore its spending
+  PayPal row appears as a movement, do not restore its spending
   category solely from the merchant name. Hold both linked legs and any
   associated card-debit candidate while the transfer reviewer checks source
   semantics. Preserve links, notes and balances; never automatically unlink
@@ -92,8 +95,8 @@ review queues so the owner can work through it. Assign each row once, using
 the first matching test in this order, and use the combined, lowercased text
 of the name, notes, payment rail and transfer account:
 
-1. A transfer-account hint exists. A hint on a standard, unconfirmed row is a
-   proposal, not proof of a match.
+1. A transfer-account hint exists. Verify actual saved-transfer status
+   independently of kind; a hint alone does not prove a confirmed match.
 2. Payment rail is direct debit.
 3. Text contains `paypal`.
 4. Text matches `prepaid|pre-paid|lading|ontlading`.
@@ -116,7 +119,9 @@ include:
 
 1. Scope and snapshot times. Quote the read time of every count.
 2. Distinct category corrections by confirmed mapping. Do not sum rule-run
-   counters or operation counts.
+   counters or operation counts. Separate native acknowledgments, fresh
+   category readback and unresolved non-category differences; an acknowledgment
+   does not verify metadata preservation.
 3. Active rules table with the match count of the latest completed run.
 4. Remaining broad-category review queues with direction counts.
 5. An income audit: confirm every Income row is income-direction and list any

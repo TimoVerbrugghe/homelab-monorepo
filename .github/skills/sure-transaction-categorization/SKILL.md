@@ -102,8 +102,10 @@ private local policy, never in Git.
 8. **Consolidate.** Merge overlapping rules for one category. Deactivate a
    redundant rule only after its consolidated replacement ran successfully.
 9. **Final audit and report.** Re-read category totals, confirm protected
-   rows and matched-transfer kinds are unchanged, and write the private
-   report.
+   rows remain unchanged, and verify each planned ID against fresh categories
+   and non-category fields. Distinguish successful acknowledgments from
+   verified writes, reconcile transfer-metadata differences, and write the
+   private report.
 
 ## Gotchas
 
@@ -149,9 +151,10 @@ private local policy, never in Git.
   its siblings. Rows whose export key ends in `:2` or `:3` may be
   duplicate imports; report them, do not delete them.
 - **Link wallet top-ups only to a real counterpart.** For each top-up row call
-  `get_transfer_match_candidates`: Sure often already proposes a pending
-  match, visible as `transfer_account` set while `is_transfer` is false.
-  Confirm it with `review_transfer` only when the amounts are equal, the dates
+  `get_transfer_match_candidates` and inspect the actual saved-transfer status.
+  A `transfer_account` value or `is_transfer: false` does not establish whether
+  a link is pending or confirmed. Confirm a pending proposal with
+  `review_transfer` only when the amounts are equal, the dates
   are at most a day or two apart, the descriptors fit (card top-up outflow,
   wallet top-up inflow) and no other candidate competes. Top-ups older than
   the wallet account's synced history have no inflow to pair with. Do not
@@ -172,11 +175,14 @@ private local policy, never in Git.
   live re-read can be diffed row by row (planned, changed, unexpectedly
   changed). Truncated card labels (a 30-character merchant) need a public
   identity check before you pick the category.
-- **Fresh links invalidate category plans.** After a transfer pass, compare
-  `kind`, `is_transfer` and `transfer_account` with the snapshot. Withdraw
-  ordinary merchant-spending assignments on newly matched movements, while
-  preserving owner-confirmed savings and loan treatment. If source semantics
-  are questionable, hold related rows for the transfer reviewer; do not unlink
+- **Transfer flags are not confirmation history.** `is_transfer` is derived
+  from `kind`, not the saved transfer's status; a standard-looking row can
+  already have a confirmed link. `transfer_account` also does not establish
+  that status. An import sync can restore movement kinds on existing links.
+  Compare these fields after a transfer pass, but inspect actual status and
+  counterpart evidence before attributing a change or restoring spending
+  categories. Preserve owner-confirmed savings and loan treatment. Pause and
+  hold questionable source semantics for the transfer reviewer; never unlink
   them from categorization. See the
   [statement-review guidance](./references/review-and-reporting.md#paypal-statement-review).
 - **A rule edit is a ledger-wide re-run.** `update_rule` deactivates the rule
