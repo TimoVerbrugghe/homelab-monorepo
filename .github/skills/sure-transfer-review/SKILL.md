@@ -112,6 +112,29 @@ the funding bank's card/statement details, and a unique exact-amount repayment
 cycle. An import plan inferred from amounts and dates is supporting provenance,
 not an independent shared payment reference.
 
+#### Observed payment-evidence patterns
+
+- **Revolut Apple Pay funding:** A Revolut entry named `Apple Pay deposit by
+  *NNNN` can be corroborated by an opposite-direction bank card charge whose
+  full note independently identifies Revolut and Apple Pay and whose
+  contactless-payment card identifier ends in the same digits. Use the
+  contactless-payment identifier, not a separate virtual-card number or a
+  `REVOLUT**...` merchant reference. Still require exact amount and currency,
+  inspect every plausible deposit and charge, and establish a unique
+  one-to-one payment. Card suffixes can recur and equal amounts can have
+  competing entries; the suffix alone is not unique payment evidence.
+- **Provider-recorded FX exchange:** Two entries can support a manually
+  reviewed exchange when both provider records explicitly identify the same
+  `Exchange` operation, their source start/completion timestamps agree, their
+  directions and currencies are complementary, and the recorded gross
+  conversion amount and fee reconcile to the net leg. Verify uniqueness.
+  This is not ordinary exact-amount matching and does not enable automatic
+  FX matching; each exchange still requires separate approval.
+
+These are corroboration patterns from individually reviewed cases, not
+standing approval for future pairs. If timestamps, operation dates, identifiers,
+or candidate uniqueness do not reconcile, withhold for individual review.
+
 Do not assume timezone offsets merely because shifting a clock makes it fit.
 Without a verified timezone basis or other identifying payment evidence,
 withhold. There is no new blanket day-gap limit or permission to ignore
@@ -243,6 +266,10 @@ investment/crypto transfers. Do not change account types during this audit.
 - The MCP `amount_operator: "equal"` filter can include adjacent-cent amounts.
   Recheck every returned amount with exact decimal arithmetic before treating
   it as a match or a competing counterpart.
+- In `get_transactions`, `is_transfer` reflects the transaction's movement
+  kind, not whether a transfer record is confirmed. Use
+  `get_transfer_match_candidates` to read the current transfer status and
+  counterpart; do not infer when a match was confirmed from a changed kind.
 - An equal-amount card purchase, prepaid unloading, third-party receipt, or
   investment outflow can be proposed as a transfer. Compare each leg's rail,
   counterparty IBAN, and description; explain mismatches before recommending
