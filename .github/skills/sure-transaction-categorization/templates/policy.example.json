@@ -5,6 +5,9 @@
   "income_payers": [
     "<exact payee name whose positive receipts are always Income>"
   ],
+  "category_aliases": {
+    "<owner's wording>": "<validated existing category name>"
+  },
   "owned_savings_destinations": [
     {
       "label": "<savings account name in Sure>",
@@ -14,7 +17,10 @@
   "merchant_mappings": [
     {
       "category": "<category name>",
-      "pattern": "<case-insensitive regex for a local merchant the owner confirmed>"
+      "pattern": "<anchored case-insensitive regex for an exact confirmed descriptor>",
+      "field": "name",
+      "types": ["expense"],
+      "owner_confirmed": true
     }
   ],
   "pinned_amount_rules": [
@@ -22,7 +28,20 @@
       "category": "<category name>",
       "amount": "0.00",
       "description_regex": "<explicit description the owner confirmed together with the amount>",
+      "currency": "<ISO 4217 currency>",
+      "currency_evidence_regex": "<export-note evidence establishing that currency>",
       "types": ["expense", "transfer"]
+    }
+  ],
+  "reporting_category_rules": [
+    {
+      "category": "<owner-approved reporting category>",
+      "name_regex": "<anchored exact source descriptor>",
+      "classification": "income",
+      "types": ["income", "transfer"],
+      "category_only": true,
+      "owner_confirmed": true,
+      "note": "Gross cash movements are not a realized or taxable gains calculation."
     }
   ]
 }

@@ -1,6 +1,6 @@
 ---
 name: sure-transaction-categorization
-description: 'Categorize Sure (self-hosted finance app) transactions through the Sure MCP: audit legacy categories, fix wrong Family Account / Investment Contributions / Income labels, create previewed account-independent rules, and report uncertain transaction types. Use when asked to categorize or recategorize transactions, build, consolidate or apply Sure rules, or audit categories. For transfer matching use sure-transfer-review.'
+description: 'Categorize Sure (self-hosted finance app) transactions through the Sure MCP: audit legacy categories, fix wrong Family Account / Investment Contributions / Income labels, categorize owner-approved crypto-source receipts, create previewed account-independent rules, and report uncertain transaction types. Use when asked to categorize or recategorize transactions, build, consolidate or apply Sure rules, or audit categories. For transfer matching use sure-transfer-review.'
 ---
 
 # Categorize Sure transactions
@@ -15,6 +15,7 @@ private local policy, never in Git.
 - Audit a category that looks too large (legacy imports often dump most rows
   into one broad label such as Investment Contributions or Family Account).
 - Create, consolidate, preview or apply Sure rules.
+- Apply owner-approved reporting categories to exact crypto cash sources.
 - Produce a report of transaction types that need owner input.
 
 ## Prerequisites
@@ -50,6 +51,9 @@ private local policy, never in Git.
    rules the owner already made, then merchant identity in the name or notes,
    then the payment rail. Never classify from an amount alone; an amount may
    only narrow an explicit owner-confirmed description (see pinned amounts).
+   An owner-selected purpose can override a merchant's usual business type
+   without changing that merchant's identity. Keep ambiguous exact descriptors
+   and processor-specific defaults in the private policy, not the shared catalog.
 5. **Protect owner-confirmed contributions.** Add `not_like` conditions for
    every protected note phrase to each broad rule so confirmed rows can never
    be re-labelled.
@@ -63,6 +67,9 @@ private local policy, never in Git.
    the destination-side deposits as extra contributions. The **Investment
    Contributions category is not the `investment_contribution` movement
    kind.**
+   An explicitly approved reporting category for an exact crypto cash source
+   is a category-only exception: verify incoming direction, preserve movement
+   kinds and saved links, and never call gross receipts realized or taxable gains.
 9. **Uncertain means uncategorized.** Clear a clearly wrong label rather than
    substitute a guess, and report it. See [review and reporting](./references/review-and-reporting.md).
 
@@ -71,6 +78,10 @@ private local policy, never in Git.
 1. **Inventory.** Read categories (`get_categories`), existing rules
    (`get_rules`), accounts (`get_accounts`) and `get_rule_options`. Reuse
    existing categories and extend existing rules before adding new ones.
+   Resolve the owner's wording against the live category hierarchy and private
+   policy aliases. Prefer an exact live category and revalidate aliases on every
+   pass. Report any alias used; do not silently substitute a category or create
+   one because a purpose description resembles a category name.
 2. **Snapshot and audit.** Read every page of each scoped account. Large
    responses are saved to files; validate page coverage, advertised totals and
    unique IDs with [audit_transactions.py](./scripts/audit_transactions.py),
@@ -224,6 +235,18 @@ private local policy, never in Git.
   export (including every account) and list rows that newly match, rows that
   would match two categories, and rows outside the target account. Then use
   `preview_rule` or the `update_rule` preview to confirm.
+- **Apply owner answers without widening holds.** A purpose answer resolves
+  that purpose question, not a duplicate or transfer-semantic hold. An explicit
+  category-only release may cover a held leg; record its exact scope, inspect
+  saved status, and preserve the link and other fields. When a narrow rule's
+  entire live match set is approved, apply that rule rather than counting
+  manual edits and a subsequent rule run as separate corrections.
+- **Pin hardware, not a gaming vendor.** A confirmed hardware purchase is
+  Shopping, but the same seller also supplies games. Require the exact
+  descriptor, confirmed amount and currency evidence. Sure has no currency
+  condition: use explicit export-note currency evidence when available;
+  otherwise keep the currency-specific case hand-set rather than matching an
+  equal number in another currency.
 - **Search the whole ledger with an unsaved preview.** `preview_rule` also
   accepts an unsaved `conditions` plus `actions` definition and searches every
   account live. Use it for "does this merchant appear on other accounts?" and

@@ -45,6 +45,7 @@ suits another bank or language.
 | Cleaning | expense | `dienstencheques` (service vouchers) | Exclude mixed charging-card reimbursements. |
 | Gifts & Donations | expense | explicit words only: `cadeau`, `happy birthday` | Never from an amount or a person's name. |
 | Income | **income only** | exact payer names from the policy's `income_payers` | Employer, payroll and staffing payees. A positive receipt from a person, exchange or unknown sender is not Income by default. |
+| Crypto (owner-approved reporting category) | income, transfer | exact source name, for example `^transfer from revolut digital assets europe ltd$` | Only after the owner chooses this reporting treatment. Independently verify `classification = income` on every current match; a transfer type does not prove direction. Set the category only, preserve saved links and movement kinds, and do not interpret gross movements as realized or taxable gains. |
 | Investment Contributions | expense | `bolero`, `degiro` as whole words | Outflows only. Confirmed broker transfers have the `investment_contribution` movement kind; the category alone proves nothing. |
 | Savings | expense, transfer | `naar`, `automatisch sparen`, `transfer to` followed on the same line by an owned savings IBAN from the policy | The name of a third party's savings account is not an owned account. |
 | Loan Payments | expense, transfer | policy `pinned_amount_rules`: standing-order wording plus an explicit loan description plus the confirmed amount | Never from the amount alone. |
@@ -80,3 +81,13 @@ suits another bank or language.
 - A payment-processor prefix (`Mol*`, `NYX*`, `PayPal *`) looked like a
   merchant family but covers unrelated merchants and categories. Generalizing
   a hand-set row means exact descriptors, not the prefix.
+- An owner's choice to file a pharmacy or mixed retailer under Groceries, or
+  a venue charge under dining, parking or Travel, is a private reporting
+  preference. Do not turn it into a universal business classification. Keep
+  short codes and processor labels exact and recheck conflicting new context.
+- A gaming seller supplied hardware as well as games. Keep confirmed physical
+  purchases separate with descriptor, amount and currency evidence; never
+  change every transaction from that seller to Shopping.
+- A one-off desktop utility purchase is not a subscription merely because
+  the seller also offers recurring products. Use the confirmed product and
+  billing purpose, not the processor prefix.

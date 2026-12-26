@@ -48,6 +48,25 @@ accounts under longer descriptors and sometimes under a wrong legacy label.
 Apply only the proposals the owner approved; leave the rest uncategorized and
 mark them as awaiting approval in the report.
 
+## Applying owner confirmations
+
+Preserve the owner's answer and its source in the private policy. Distinguish
+business identity from the owner's reporting preference, and resolve category
+names against the live hierarchy. Record any validated alias, such as a purpose
+description mapped to an existing category, rather than silently inventing one.
+
+Search and preview across every account. For short codes and general payment
+processors, use exact confirmed descriptors, never a processor-wide prefix.
+Physical hardware requires the confirmed descriptor, amount and currency;
+keep it separate from games and subscriptions sold by the same vendor.
+
+Remove answered purpose questions from the uncertainty queue, but retain
+independent duplicate, overlap and transfer-semantic holds. A confirmed purpose
+with an explicit execution hold belongs in a separate held table, not in the
+unanswered-purpose count. If the owner explicitly releases category-only changes
+on a linked movement, preserve its saved status, counterpart, kind and balances.
+An owner-selected Crypto reporting bucket does not calculate earnings or gains.
+
 ## PayPal statement review
 
 Separate the payment provider, underlying seller and actual product:
@@ -77,7 +96,8 @@ Separate the payment provider, underlying seller and actual product:
   category solely from the merchant name. Hold both linked legs and any
   associated card-debit candidate while the transfer reviewer checks source
   semantics. Preserve links, notes and balances; never automatically unlink
-  or recategorize those cases from this skill.
+  those cases from this skill. Recategorize a held leg only under an explicit
+  category-only release, with fresh saved-state checks and unchanged other fields.
 - Historical overlap lists are candidates, not confirmed duplicate purchases
   or transfers. Revalidate them against current rows; do not delete, exclude,
   synthesize counterparts or approve links from a stale list. If coordination
@@ -122,11 +142,17 @@ include:
    counters or operation counts. Separate native acknowledgments, fresh
    category readback and unresolved non-category differences; an acknowledgment
    does not verify metadata preservation.
+   Separate already-correct matches from changed categories. Later owner
+   decisions can supersede earlier clears: retain historical evidence and
+   calculate final net changes from the baseline without double counting IDs.
 3. Active rules table with the match count of the latest completed run.
 4. Remaining broad-category review queues with direction counts.
 5. An income audit: confirm every Income row is income-direction and list any
    unverified inflows.
 6. Uncertain transaction types and the information needed (table above).
+   Separate unanswered purposes from approved purposes still held for execution.
+   Report gross crypto-source movements as the owner's reporting bucket, not
+   realized profit, taxable income or a capital-gains calculation.
    For a newly added account also list rows cleared back to uncategorized,
    rows matched by the new rules outside the scoped accounts, and the
    movement rows (statement repayments, top-ups) left for transfer review,
