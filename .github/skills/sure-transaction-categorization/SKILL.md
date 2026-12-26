@@ -130,7 +130,13 @@ private local policy, never in Git.
   `override_locked`. A guess on a row that resembles a confirmed merchant but
   has a different shape (for example a fast-food-like code that does not match
   the confirmed store-code format) is a question for the owner, not a change
-  or a new pattern.
+  or a new pattern. When the owner asks you to check it online, look for hard
+  evidence: a chain's public store locator that resolves the store number
+  (and rejects made-up numbers), the same descriptor shape as a confirmed row,
+  and the surrounding context. Search only the public descriptor, never
+  amounts, dates or names. If it is confirmed, set the row and widen the
+  anchored pattern to the verified shape; if it is not, leave it as a
+  question.
 - **Credit-card exports have their own shapes.** Refund rows are income rows
   named `Refund: <label>`, so anchored patterns need an optional
   `(refund: )?` prefix. A cash advance is a principal row plus a separate
@@ -150,8 +156,10 @@ private local policy, never in Git.
   create synthetic counterparts with `match_transfer` and `target_account_id`
   on a bank-synced account without the owner's approval: a dry run shows it
   adds rows dated before the history starts, which distorts that account's
-  historical balance. Report the unlinked rows and the option instead. After
-  linking, clear any spending label left on the inflow side.
+  historical balance. Report the unlinked rows and the option instead. If the
+  owner is importing the wallet's older statements, defer matching until that
+  import is done and then re-run the candidate search for the unlinked rows.
+  After linking, clear any spending label left on the inflow side.
 - **Simulate before you preview.** Replicate the rule locally against a full
   export (including every account) and list rows that newly match, rows that
   would match two categories, and rows outside the target account. Then use

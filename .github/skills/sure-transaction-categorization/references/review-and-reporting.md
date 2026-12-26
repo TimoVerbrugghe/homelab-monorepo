@@ -39,6 +39,9 @@ the descriptor is a short code or an individual's PayPal handle, leave the row
 uncategorized and ask. Public search tools can be rate limited (about 20
 requests per minute): send at most 8 per minute and wait after a limit error.
 Record the public source for each confident match in the private report.
+For chain descriptors that carry a store number, check that the number resolves
+in the chain's public store locator and that made-up numbers do not; that is
+stronger evidence than a look-alike descriptor.
 When the owner answers a question about a merchant, search the whole ledger
 for it before writing the rule: the same business often appears on other
 accounts under longer descriptors and sometimes under a wrong legacy label.
