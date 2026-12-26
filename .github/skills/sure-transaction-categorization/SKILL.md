@@ -133,12 +133,35 @@ private local policy, never in Git.
   `(refund: )?` prefix. A cash advance is a principal row plus a separate
   fee row on the same date: principal Cash, fee Fees. Statement repayments and
   wallet top-ups are movements: clear any category and leave matching to the
-  transfer review. Rows whose export key ends in `:2` or `:3` may be
+  transfer review. A leftover label on a top-up row, often a Shopping guess
+  from the original import, is a stale guess too: clear it so the row matches
+  its siblings. Rows whose export key ends in `:2` or `:3` may be
   duplicate imports; report them, do not delete them.
 - **Simulate before you preview.** Replicate the rule locally against a full
   export (including every account) and list rows that newly match, rows that
   would match two categories, and rows outside the target account. Then use
   `preview_rule` or the `update_rule` preview to confirm.
+- **Search the whole ledger with an unsaved preview.** `preview_rule` also
+  accepts an unsaved `conditions` plus `actions` definition and searches every
+  account live. Use it for "does this merchant appear on other accounts?" and
+  to test a pattern's reach before editing a rule; a local snapshot goes stale
+  as soon as the owner adds rows.
+- **Anchor differently per rail.** Card-export names start with the merchant,
+  but domestic debit-card lines bury it in a long descriptor
+  (`... <time> UUR <merchant> <city> MET ...`). A `^`-anchored pattern written
+  for the card export silently misses the same merchant on a bank account,
+  which may leave a wrong legacy label in place. Anchor short, ambiguous or
+  opaque descriptors; leave distinctive business names unanchored, and match
+  them on the name only when notes can mention the same words.
+- **Back hand-set rows with rules.** After setting one-offs by hand, replay
+  every categorized row through the local simulation and list the rows no rule
+  matches, and the rows where a rule disagrees with the hand-set value. Add
+  account-independent patterns for the public merchants so the same descriptor
+  gets the same category on other accounts and future imports. Do not add
+  patterns for payment-processor, wallet or terminal prefixes (`PayPal *`,
+  `Mol*`, vending and pay-toilet operators): one prefix covers unrelated
+  merchants in different categories. Use exact descriptors the owner
+  confirmed, or leave the rows hand-set.
 - **Overlapping rules overwrite each other.** Add explicit exclusions rather
   than relying on order, for example excluding cash withdrawals from a
   transport rule because ATM locations can contain station names.

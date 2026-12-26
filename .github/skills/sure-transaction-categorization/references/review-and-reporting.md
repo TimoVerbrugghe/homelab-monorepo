@@ -23,7 +23,9 @@ the question to ask and a possible treatment.
 | Airport spend | Parking, food, retail or lounge | Airport name alone is not enough |
 | Toilet fees and fuel-station micro-charges | Whether they belong to Transportation & Parking or Food & Drink | One owner decision, then a rule |
 | Spa, attraction and package-holiday labels | Entertainment, Healthcare or Travel | Per-merchant decision |
-| Foreign utilities, eSIMs, exam fees and one-off services | What the service is | Utilities, Subscriptions or another category once known |
+| Foreign utilities, eSIMs, exam fees and one-off services | What the service is | Utilities, Subscriptions, Services (exam and certification fees) or another category once known |
+| Government, court or justice-service payments | Fee, tax or service | Owner decision per body, then one rule; the body also appears on bank accounts and old rows can be mislabelled |
+| Venue-named small charges (exhibition centres, malls, airports) | Parking, tickets or catering | One owner decision per venue; never from the venue name alone |
 | Possible duplicate imports (export key suffix `:2` or `:3`) | Whether the same payment was imported twice | Report only; never delete from this skill |
 
 ## Researching opaque merchants
@@ -36,6 +38,11 @@ the descriptor is a short code or an individual's PayPal handle, leave the row
 uncategorized and ask. Public search tools can be rate limited (about 20
 requests per minute): send at most 8 per minute and wait after a limit error.
 Record the public source for each confident match in the private report.
+When the owner answers a question about a merchant, search the whole ledger
+for it before writing the rule: the same business often appears on other
+accounts under longer descriptors and sometimes under a wrong legacy label.
+Apply only the proposals the owner approved; leave the rest uncategorized and
+mark them as awaiting approval in the report.
 
 ## Review queues for a remaining broad category
 
