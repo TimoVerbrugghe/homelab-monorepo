@@ -67,6 +67,14 @@ Separate the payment provider, underlying seller and actual product:
 - Treat an explicitly identified refund like the underlying purchase, not
   earned Income. Distinguish it from wallet funding, currency exchange or a
   broker's gross receipt, whose purpose still needs review.
+- Reconcile newly confirmed links before category writes. A wallet CSV
+  Exchange row can share an amount and timestamps with a separate Card
+  Payment row; that does not establish a PayPal funding transfer. If a retail
+  PayPal row is newly marked as a movement, do not restore its spending
+  category solely from the merchant name. Hold both linked legs and any
+  associated card-debit candidate while the transfer reviewer checks source
+  semantics. Preserve links, notes and balances; never automatically unlink
+  or recategorize those cases from this skill.
 - Historical overlap lists are candidates, not confirmed duplicate purchases
   or transfers. Revalidate them against current rows; do not delete, exclude,
   synthesize counterparts or approve links from a stale list. If coordination

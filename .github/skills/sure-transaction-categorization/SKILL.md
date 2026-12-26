@@ -172,6 +172,13 @@ private local policy, never in Git.
   live re-read can be diffed row by row (planned, changed, unexpectedly
   changed). Truncated card labels (a 30-character merchant) need a public
   identity check before you pick the category.
+- **Fresh links invalidate category plans.** After a transfer pass, compare
+  `kind`, `is_transfer` and `transfer_account` with the snapshot. Withdraw
+  ordinary merchant-spending assignments on newly matched movements, while
+  preserving owner-confirmed savings and loan treatment. If source semantics
+  are questionable, hold related rows for the transfer reviewer; do not unlink
+  them from categorization. See the
+  [statement-review guidance](./references/review-and-reporting.md#paypal-statement-review).
 - **A rule edit is a ledger-wide re-run.** `update_rule` deactivates the rule
   and `update_rule` with `active: true` is refused, so only `apply_rule`
   brings it back, and that run reaches every account, including rows another
