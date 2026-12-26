@@ -31,7 +31,9 @@ private local policy, never in Git.
   gaps in the report instead of guessing.
 - Pause overlapping work first. Transfer matching clears categories, and rule
   runs are asynchronous; never run categorization and transfer review at the
-  same time. Recheck state after the pause.
+  same time. Await the coordinated release, re-read state before writing, and
+  pause again if another transfer pass starts. Report actual in-flight or
+  queued writes; a released hold is not approval for blanket category resets.
 - Keep snapshots, reports and policy values outside the repository.
 
 ## Decision principles
@@ -184,6 +186,27 @@ private local policy, never in Git.
   guess back on a row you cleared minutes earlier, mostly on a freshly
   imported account. Re-read the account after your last write and clear the
   held rows again; judge the final state, not the intermediate one.
+- **Dining guards do not constrain the classifier.** Inspect the separate
+  category-classifier rule and its conditions. An unconditional classifier
+  can reach movement inflows even when merchant rules require `expense`.
+  Changing it can re-run classification across unrelated accounts: preview
+  its full reach, respect other reviews' holds, and do not use a broad
+  application to repair a scoped account. Changing counts without local
+  writes does not identify the responsible server job or prove all writers
+  have stopped.
+- **Refund direction is not earned income.** A genuine refund can retain
+  the original purchase category, including Food & Drink. Require explicit
+  refund evidence in the rail, name or notes; an income-direction deposit or
+  exchange is not a refund. Correct identified refunds individually or use a
+  separately previewed refund rule, rather than allowing every inflow from a
+  merchant into a spending rule.
+- **PayPal evidence belongs to the product, not the processor.** Strip import
+  metadata before mining notes: timestamps, gross/fee/net amounts, transaction
+  IDs and references are not merchant or purpose evidence. An explicit
+  subscription or game title is stronger than a recurring amount or an Apple,
+  Google or Microsoft descriptor. A gaming marketplace can also sell utilities
+  or physical accessories. Follow the
+  [statement-review guidance](./references/review-and-reporting.md#paypal-statement-review).
 - **Simulate before you preview.** Replicate the rule locally against a full
   export (including every account) and list rows that newly match, rows that
   would match two categories, and rows outside the target account. Then use

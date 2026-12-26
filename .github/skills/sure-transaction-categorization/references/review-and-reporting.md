@@ -48,6 +48,35 @@ accounts under longer descriptors and sometimes under a wrong legacy label.
 Apply only the proposals the owner approved; leave the rest uncategorized and
 mark them as awaiting approval in the report.
 
+## PayPal statement review
+
+Separate the payment provider, underlying seller and actual product:
+
+- Mine product-description tails after removing import metadata such as
+  timestamps, gross/fee/net values, transaction IDs and references. Simulate
+  notes-based rules against both the raw and sanitized notes; report matches
+  that exist only in metadata rather than trusting them.
+- Use explicit subscription names or billing-period descriptions for
+  Subscriptions. A repeated amount, preapproved-payment type, or Apple,
+  Google, Microsoft or Digital River name alone does not identify the product.
+- Keep games, desktop utilities and physical gaming accessories distinct.
+  A marketplace's general business does not establish what a particular
+  purchase was. Verify the product when the notes identify it.
+- Distinguish Uber rides from food delivery using product or trip evidence;
+  an Uber Payments descriptor alone is insufficient.
+- Treat an explicitly identified refund like the underlying purchase, not
+  earned Income. Distinguish it from wallet funding, currency exchange or a
+  broker's gross receipt, whose purpose still needs review.
+- Historical overlap lists are candidates, not confirmed duplicate purchases
+  or transfers. Revalidate them against current rows; do not delete, exclude,
+  synthesize counterparts or approve links from a stale list. If coordination
+  holds category edits on candidates too, retain those rows until released.
+  Separately count rows held for overlap and rows needing product evidence;
+  the two groups can intersect.
+- Audit all rows, but apply only individually supported changes within the
+  authorized scope. Record held current labels as unverified, not accepted
+  classifications, and never present an unapplied plan as completed work.
+
 ## Review queues for a remaining broad category
 
 When a legacy category still holds many rows, split it into mutually exclusive
