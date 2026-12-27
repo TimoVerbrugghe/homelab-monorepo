@@ -4,6 +4,7 @@ This folder contains project skills and vendored external skills.
 
 ## Project skills
 
+- `sure-transaction-categorization` for evidence-based Sure categories and rules, with a private local policy.
 - `update-za-recomp-steam-machine` for safe ZA Recomp updates on SteamMachine.
 - `vaultwarden-kubernetes-secrets` for Kubernetes Secret migrations and deployments.
 
