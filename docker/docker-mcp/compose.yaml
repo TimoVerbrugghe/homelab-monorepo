@@ -27,9 +27,7 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ${COMPOSE_PROJECT_ROOT:?Set an absolute project root}:${COMPOSE_PROJECT_ROOT:?Set an absolute project root}
-    ports:
-      - "${MCP_BIND_ADDRESS:?Set a host address}:8443:8443"
-      - "${MCP_BIND_ADDRESS:?Set a host address}:2376:2376"
+      - mcp-socket:/run/mcp
     networks:
       - backend
     cap_drop:
@@ -40,13 +38,17 @@ services:
   tls:
     image: nginxinc/nginx-unprivileged:stable-alpine
     restart: unless-stopped
-    network_mode: service:docker-mcp
     depends_on:
-      - docker-mcp
       - docker-admin-proxy
+    ports:
+      - "${MCP_BIND_ADDRESS:?Set a host address}:8443:8443"
+      - "${MCP_BIND_ADDRESS:?Set a host address}:2376:2376"
+    networks:
+      - backend
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
       - ${MCP_CERT_DIR:?Set the host certificate directory}:/certs:ro
+      - mcp-socket:/run/mcp:ro
     read_only: true
     tmpfs:
       - /tmp
@@ -58,3 +60,6 @@ services:
 networks:
   backend:
     driver: bridge
+
+volumes:
+  mcp-socket:

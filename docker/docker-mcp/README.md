@@ -1,13 +1,13 @@
 # Host-local Docker MCP prototype
 
 This is **not deployed or production-ready**. The host trust and rollout path,
-actual Docker Engine behavior, TLS provisioning and recovery, existing-project
-paths, and end-to-end Home Assistant integration still require verification.
+production TLS provisioning and recovery, existing-project paths, and
+end-to-end Home Assistant integration still require verification.
 Do not replace or enable writes on the existing port 2375 read-only proxy.
 
 The L337 2.3.1 image is extended with Git and a native, stateless Streamable
-HTTP MCP endpoint. An nginx sidecar shares its network namespace: only nginx
-publishes ports; the MCP server listens on loopback. Port 8443 requires a
+HTTP MCP endpoint. Nginx communicates with MCP through an unpublished Unix
+socket in a shared Docker volume; only nginx publishes ports. Port 8443 requires a
 certificate issued by `mcp-client-ca.crt`, and port 2376 requires one issued
 by `ha-client-ca.crt`. The latter forwards only container start, stop and
 restart POSTs to the unpublished Docker socket proxy. Home Assistant continues
@@ -52,8 +52,7 @@ access independently, and grant MCP certificates only to trusted admins.
    host identity and actual Compose behavior. Disabling or removing this
    separate stack is the rollback; it must not affect the existing proxy.
 
-Replacing a shared-network namespace may require recreating the nginx sidecar;
-check both endpoints after upgrades or certificate rotation. The Docker and
+Check both endpoints after upgrades or certificate rotation. The Docker and
 nginx images and the host-specific certificate lifecycle need an explicit
 operational update policy before deployment.
 
@@ -104,8 +103,6 @@ This does not update a branch or deploy changed Git content: Git updates,
 private Git credentials, automatic reconciliation and project deletion are
 not implemented. Locks and ownership checks govern only these custom tools;
 upstream L337 tools can bypass them and must be restricted to trusted admins.
-Local tests verified cloning and Compose configuration rendering, not real
-Docker-host deployment, bind mounts, service startup or recovery.
 
 ## Local checks
 
@@ -115,3 +112,13 @@ podman run --rm --entrypoint /app/.venv/bin/python \
   -v "$PWD/docker/docker-mcp/test_server.py:/tmp/test_server.py:ro" \
   localhost/homelab-docker-mcp:dev /tmp/test_server.py
 ```
+
+An isolated Docker-in-Docker daemon inside Podman was also used to verify
+real Git creation, a host-shared bind mount, container lifecycle and log/event
+reads, mTLS denials, and force recreation preserving anonymous volumes and
+orphan containers. Replacing and independently restarting the MCP, TLS and
+administrative proxy containers retained the Git checkout and source record.
+A failed clone stayed pending and could not be replayed. These checks do not
+validate production host access or deployment. Manual recovery was exercised
+only with a synthetic pending record and isolated project; production recovery
+still requires case-by-case inspection and has no automated procedure.

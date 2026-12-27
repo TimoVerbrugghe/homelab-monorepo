@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
+import uvicorn
 from docker_mcp.exceptions import ToolInputError
 from docker_mcp.server import TOOL_CATEGORIES, ToolCategory, finalize_instructions, mcp, tool
 from docker_mcp.tools._cli import safe_positional
@@ -276,14 +277,12 @@ def main() -> None:
     finalize_instructions()
     mcp._lowlevel_server.version = "homelab-docker-mcp/1"
     startup_preflight()
-    mcp.run(
-        transport="streamable-http",
-        host="127.0.0.1",
-        port=8000,
+    app = mcp.streamable_http_app(
         streamable_http_path="/mcp",
         stateless_http=True,
         json_response=True,
     )
+    uvicorn.run(app, uds="/run/mcp/mcp.sock", access_log=False)
 
 
 if __name__ == "__main__":

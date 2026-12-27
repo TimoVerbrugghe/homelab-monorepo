@@ -18,10 +18,9 @@ spec.loader.exec_module(server)
 class RecreateTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        with patch.object(server, "startup_preflight"), patch.object(server.mcp, "run") as run:
+        with patch.object(server, "startup_preflight"), patch.object(server.uvicorn, "run") as run:
             server.main()
-        assert run.call_args.kwargs["stateless_http"] is True
-        assert run.call_args.kwargs["host"] == "127.0.0.1"
+        assert run.call_args.kwargs["uds"] == "/run/mcp/mcp.sock"
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
