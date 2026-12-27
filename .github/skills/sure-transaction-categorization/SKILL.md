@@ -100,18 +100,21 @@ private local policy, never in Git.
 5. **Show the owner when asked.** Present counts, current-to-new category
    counts and a row table (date, account, amount, current category) before
    applying; apply only after approval.
-6. **Apply.** Call `apply_rule` with the latest `preview_token`. It activates
-   the rule for future syncs, queues the run in the background and keeps
-   hand-set values by default. Pass `override_locked: true` only when the
-   owner explicitly wants hand-set categories replaced.
-7. **Verify.** Wait, read `get_rules` with `rule_id` for the last run, then
-   read the affected transactions again. The run counter can be overwritten
-   by later runs; use fresh transaction reads as the evidence. Then list the
+6. **Activate without replay.** In Settings > Rules, enable the exact
+   previewed rule with its switch, not Re-apply. Make approved historical
+   corrections with category-only `update_transaction` edits. If the switch
+   is unavailable, leave the rule inactive and report that limitation rather
+   than using `apply_rule` as a substitute.
+7. **Verify.** Reload after each toggle and read `get_rules` with `rule_id`.
+   Confirm `active: true` and unchanged run history before toggling another
+   rule. Re-read affected transactions; use those reads, not run counters,
+   as evidence. Then list the
    rows that have a category but match no rule: manually created accounts
    often carry Sure's own classifier guesses. Keep a guess only when the
    merchant is clear; set confident one-offs and clear the rest (see Gotchas).
 8. **Consolidate.** Merge overlapping rules for one category. Deactivate a
-   redundant rule only after its consolidated replacement ran successfully.
+   redundant rule only after verifying its replacement is enabled and covers
+   the same intended matches.
 9. **Final audit and report.** Re-read category totals, confirm protected
    rows remain unchanged, and verify each planned ID against fresh categories
    and non-category fields. Distinguish successful acknowledgments from
@@ -120,14 +123,16 @@ private local policy, never in Git.
 
 ## Gotchas
 
-- **Preview before every apply.** `create_rule` only saves; `apply_rule`
-  activates the rule on all future syncs. Undo future runs with
-  `update_rule` and `active: false`; changes already made are not reverted.
+- **Historical replay is a separate decision.** Use `apply_rule` with a fresh
+  `preview_token` only if historical replay is authorized and the effects of
+  earlier active rules have also been reviewed. Never use Apply All for a
+  targeted correction; it can run inactive rules. Deactivation stops future
+  sync runs but does not revert historical changes.
 - **Tokens expire.** A `preview_token` expires after 30 minutes and becomes
   invalid if the rule or its matches change.
 - **`update_rule` replaces the whole condition list and deactivates the
   rule.** Re-read the live conditions first, send them all back with your
-  additions, then `apply_rule` with the new preview token.
+  additions, review the new preview, then re-enable it with the switch.
 - **Condition values are capped at 200 characters.** Split long alternations
   into several `matches_regex` sub-conditions inside one `or` compound (only
   one nesting level is allowed). Check lengths before sending.
@@ -196,16 +201,13 @@ private local policy, never in Git.
   hold questionable source semantics for the transfer reviewer; never unlink
   them from categorization. See the
   [statement-review guidance](./references/review-and-reporting.md#paypal-statement-review).
-- **A rule edit is a ledger-wide re-run.** `update_rule` deactivates the rule
-  and `update_rule` with `active: true` is refused, so only `apply_rule`
-  brings it back, and that run reaches every account, including rows another
-  review still holds back (a second source imported alongside, rows awaiting a
-  duplicate-spend decision). Before editing, run an unsaved `preview_rule` with
-  the whole new definition plus `transaction_account =` the held account.
-  Drop merchants that match there, and expect the old patterns to fill blank
-  rows on that account too. If no row may move, use row-level
-  `update_transaction` edits and leave the rule alone. Report every held row
-  the run changed, by ID.
+- **A rule preview does not bound replay.** `apply_rule` and Re-apply also
+  run earlier active rules across the ledger. Their matches are not in the
+  selected rule's preview. Earlier rules respect field locks; the selected
+  rule can bypass them when forced. Never force replay without explicit
+  authorization to overwrite hand-set values. Before changing a rule, check
+  the complete proposed definition against held rows, including other accounts.
+  Add exclusions or leave the rule unchanged if those rows cannot be protected.
 - **The classifier refills cleared rows.** Sure's own classifier can put a
   guess back on a row you cleared minutes earlier, mostly on a freshly
   imported account. Re-read the account after your last write and clear the
@@ -273,9 +275,11 @@ private local policy, never in Git.
   the same merchant on bank accounts. If a sibling carries a wrong legacy
   label, hand-set that row instead of loosening the anchored pattern, and say
   so in the report.
-- **Overlapping rules overwrite each other.** Add explicit exclusions rather
-  than relying on order, for example excluding cash withdrawals from a
-  transport rule because ATM locations can contain station names.
+- **Check order and protect hand-set categories.** Earlier rules that set a
+  field take precedence. Inspect conflicting active rules, including any
+  classifier, and add explicit exclusions rather than relying on order or
+  locks alone. Re-enabling transaction sync can clear field locks, and a
+  later forced replay of a conflicting rule can overwrite a hand-set category.
 - **Split fixed from variable charges** with a pair: one rule with
   `transaction_amount =` the fixed price for the subscription, another with
   `!=` for the variable charges, so each row matches exactly one.
