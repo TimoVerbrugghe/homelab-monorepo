@@ -223,7 +223,8 @@ explicitly approves its scope and evidence requirements.
 When explicitly authorized to find or correct matches using bank notes:
 
 1. Read every page of each scoped account, not just the proposal queue.
-   `search` searches names, not notes. Validate page coverage, advertised
+   Do not rely on `search` for complete note coverage. It can return rows whose
+   notes match even when their names do not. Validate page coverage, advertised
    totals, and unique transaction IDs; save the sources and snapshot privately.
 2. Extract complete IBANs from bank descriptions and counterparty fields.
    Normalize spaces and case, validate them, and map them to known accounts.
@@ -337,6 +338,9 @@ create balancing entries merely to reproduce a provider-reported zero balance.
 - The MCP `amount_operator: "equal"` filter can include adjacent-cent amounts.
   Recheck every returned amount with exact decimal arithmetic before treating
   it as a match or a competing counterpart.
+- A search result can match notes rather than the transaction name. Classify
+  the actual name, direction, and source identity before counting event types;
+  a withdrawal search can include funding rows that mention a later withdrawal.
 - In `get_transactions`, `is_transfer` reflects the transaction's movement
   kind, not whether a transfer record is confirmed. Use
   `get_transfer_match_candidates` to read the current transfer status and

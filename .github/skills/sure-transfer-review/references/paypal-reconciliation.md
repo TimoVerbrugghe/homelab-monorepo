@@ -49,6 +49,9 @@ date exceptions, and nondestructive preview requirements in the parent skill.
 1. Build a private source-event ledger. Mark each event as already verified,
    actionable, reversed/denied, evidence-held, or unreviewed. Exhaust the
    unreviewed set; an empty Auto Matches page is not complete reconciliation.
+   After a chronological pass, join every original settlement event against
+   the live imports by source identity. A completed cursor or matching total
+   alone does not prove that no individual event was skipped.
 2. Refresh the intended bank/card leg and any existing transfer. For a proven
    wrong link, preview unmatching, inspect attached fees, and preserve both
    transaction identities. Reject wrong pending proposals separately.
@@ -67,6 +70,10 @@ date exceptions, and nondestructive preview requirements in the parent skill.
    evidence-held events, and coverage limits separately. Leave provider balance
    syncing unchanged unless separately authorized: a correct transaction ledger
    can coexist with a provider-reported zero balance.
+   A correctly confirmed card return can retain `cc_payment`. Check the actual
+   income statement and retained merchant refunds before inferring report
+   double-counting from that kind; do not add exclusion or account-type
+   workarounds based on the label alone.
 7. Resume an overlapping categorization session only after reconciliation
    coverage is exhausted. Explain genuine income versus refunds and internal
    transfers; do not classify inflows as fees. Generic exchange labels become
