@@ -130,6 +130,16 @@ not an independent shared payment reference.
   conversion amount and fee reconcile to the net leg. Verify uniqueness.
   This is not ordinary exact-amount matching and does not enable automatic
   FX matching; each exchange still requires separate approval.
+- **PayPal purchase and bank debit:** A PayPal merchant purchase and a bank
+  debit to PayPal may describe the same payment but can both be outflows.
+  They are not opposite transfer legs. An exact amount and plausible settlement
+  delay identify candidates only; inspect provider and bank payment references,
+  competing purchases, refunds, and existing links before identifying funding.
+  Keep the purchase as an expense and look for the actual PayPal funding inflow.
+  If that inflow is absent, do not link the two outflows or assume a generated
+  counterpart is harmless. `match_transfer` with `target_account_id` creates
+  a new counterpart in PayPal and changes its ledger balance; explain the
+  accounting effect and obtain explicit approval before creating one.
 
 These are corroboration patterns from individually reviewed cases, not
 standing approval for future pairs. If timestamps, operation dates, identifiers,
