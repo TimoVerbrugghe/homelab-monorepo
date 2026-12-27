@@ -1,6 +1,6 @@
 ---
 name: sure-transfer-review
-description: 'Review Sure Auto Matches and audit IBAN-backed internal transfers using a private local policy. Use when asked to confirm, reject, withhold, or correct transfer matches, including misleading investment categories and verified date-gap exceptions.'
+description: 'Review Sure Auto Matches, audit IBAN-backed internal transfers, and reconcile missing PayPal funding credits using a private local policy. Use when asked to confirm, reject, withhold, or correct transfer matches, investigate double-counted PayPal expenses, or apply verified date-gap exceptions.'
 ---
 
 # Review Sure transfer proposals
@@ -152,6 +152,40 @@ contradictory dates: the exception is evidence-based. FX exchanges still need
 separate approval and conversion evidence. Do not edit dates, synthesize
 counterparts, undo confirmed links, or reject alternative proposals as part
 of a confirmation-only pass.
+
+### Importing a missing PayPal funding credit
+
+Use this workflow only when explicitly authorized to import genuine statement
+credits. Keep the merchant charge as an expense and leave provider balance
+sync and opening balances unchanged.
+
+1. Read the original export across all available files. Verify a genuine
+   funding credit, its directly referenced completed merchant payment, and
+   the existing funding debit. A bank reference shared by the statement
+   credit and the bank debit can establish settlement even if the export
+   marks the credit `Pending`. A recurring billing agreement reference is
+   not a payment ID. Compare exact decimal amounts and currency, and check
+   the complete payment chain for duplicate events, refunds, withdrawals,
+   and FX. Withhold if the chain cannot be reconciled.
+2. Check the live ledger and policy before creating anything. Confirm the
+   debit's rail, ownership, and reference; check all plausible counterparts
+   and existing links, and make sure the source credit is not already in
+   Sure. For differing dates, require the approved payment-evidence
+   exception. Do not fabricate a credit or an external debit to fill a gap.
+3. Use Sure MCP to create one credit at a time. Pass a positive magnitude
+   with `type: income`, the original date and currency, and
+   `user_modified: true`. Use `source: paypal-statement-funding-v1` and a
+   stable event-specific `external_id`, such as
+   `bank-deposit-credit:<source-transaction-id>`. Record the funding event,
+   payment reference, funding reference, original status and timestamp in
+   labeled notes. The idempotency key prevents repeat creation for the same
+   account and source; it does not detect credits from other imports.
+4. Read the new credit's match candidates immediately. Confirm only the
+   independently verified pending pair, or preview and match to the existing
+   debit if no correct proposal exists. Reread confirmed status, both
+   transaction IDs, exact amounts, dates and movement kinds before advancing
+   the private checkpoint. If the outcome is uncertain, reread before
+   retrying. Report any credit left unconfirmed, since it can affect income.
 
 ### Standing orders without timestamps
 
