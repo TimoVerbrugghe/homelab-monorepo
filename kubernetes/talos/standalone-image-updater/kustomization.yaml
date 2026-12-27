@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: upgrade-notification
+configMapGenerator:
+  - name: standalone-image-updater
+    files:
+      - update.py
+resources:
+  - cronjob.yaml

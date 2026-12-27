@@ -1,0 +1,84 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: standalone-adguard-image-updater
+  labels:
+    app.kubernetes.io/name: standalone-adguard-image-updater
+    app.kubernetes.io/instance: standalone-adguard-image-updater
+    app.kubernetes.io/part-of: homelab
+spec:
+  schedule: "23 */6 * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 1800
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    metadata:
+      labels:
+        app.kubernetes.io/name: standalone-adguard-image-updater
+        app.kubernetes.io/instance: standalone-adguard-image-updater
+        app.kubernetes.io/part-of: homelab
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 900
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: standalone-adguard-image-updater
+            app.kubernetes.io/instance: standalone-adguard-image-updater
+            app.kubernetes.io/part-of: homelab
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: updater
+              image: python:3.13-alpine
+              command: ["python3", "/app/update.py"]
+              stdin: false
+              tty: false
+              env:
+                - name: TALOS_NODE
+                  value: "10.10.10.180"
+                - name: PYTHONDONTWRITEBYTECODE
+                  value: "1"
+              resources:
+                requests:
+                  cpu: "25m"
+                  memory: "64Mi"
+                limits:
+                  cpu: "500m"
+                  memory: "256Mi"
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+                  add: []
+              volumeMounts:
+                - name: script
+                  mountPath: /app
+                  readOnly: true
+                - name: talosconfig
+                  mountPath: /talosconfig
+                  readOnly: true
+                - name: talosctl
+                  mountPath: /talosctl-image
+                  readOnly: true
+          volumes:
+            - name: script
+              configMap:
+                name: standalone-image-updater
+            - name: talosconfig
+              secret:
+                secretName: standalone-test-talosconfig
+                defaultMode: 0444
+            - name: talosctl
+              image:
+                reference: ghcr.io/siderolabs/talosctl:v1.15.0
+                pullPolicy: IfNotPresent
