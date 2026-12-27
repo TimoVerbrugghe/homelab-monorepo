@@ -1,6 +1,6 @@
 ---
 name: sure-transfer-review
-description: 'Review Sure Auto Matches, audit IBAN-backed internal transfers, and reconcile missing PayPal funding credits using a private local policy. Use when asked to confirm, reject, withhold, or correct transfer matches, investigate double-counted PayPal expenses, or apply verified date-gap exceptions.'
+description: 'Review Sure transfers and PayPal funding using a private policy. Use for transfer reconciliation, evidence-backed date exceptions, Revolut exchanges and balance migrations, or ESPP payroll investment funding.'
 ---
 
 # Review Sure transfer proposals
@@ -286,6 +286,14 @@ links, follow [PayPal reconciliation](references/paypal-reconciliation.md).
 This is separate from a proposal-only confirmation pass. Preserve purchases
 and refunds, import only authentic funding or withdrawal events, and never
 create balancing entries merely to reproduce a provider-reported zero balance.
+
+## Provider funding and categorization
+
+Read [account funding and migrations](references/account-funding.md) when the
+request includes provider-recorded currency exchanges, legal-entity balance
+migrations, or employee stock purchase plan payroll funding. Keep actual account
+identities and source evidence private. Compare saved transfer pairs, not just
+movement kinds; verify report effects separately from category labels.
 
 ## Workflow
 
