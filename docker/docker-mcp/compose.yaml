@@ -1,0 +1,60 @@
+services:
+  docker-admin-proxy:
+    image: ghcr.io/tecnativa/docker-socket-proxy:latest
+    restart: unless-stopped
+    environment:
+      CONTAINERS: "1"
+      POST: "1"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - backend
+    read_only: true
+    tmpfs:
+      - /run
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  docker-mcp:
+    build: .
+    image: homelab-docker-mcp:1
+    restart: unless-stopped
+    environment:
+      COMPOSE_PROJECT_ROOT: ${COMPOSE_PROJECT_ROOT:?Set an absolute project root}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${COMPOSE_PROJECT_ROOT:?Set an absolute project root}:${COMPOSE_PROJECT_ROOT:?Set an absolute project root}
+    ports:
+      - "${MCP_BIND_ADDRESS:?Set a host address}:8443:8443"
+      - "${MCP_BIND_ADDRESS:?Set a host address}:2376:2376"
+    networks:
+      - backend
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  tls:
+    image: nginxinc/nginx-unprivileged:stable-alpine
+    restart: unless-stopped
+    network_mode: service:docker-mcp
+    depends_on:
+      - docker-mcp
+      - docker-admin-proxy
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${MCP_CERT_DIR:?Set the host certificate directory}:/certs:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  backend:
+    driver: bridge
