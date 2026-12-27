@@ -43,6 +43,14 @@ date exceptions, and nondestructive preview requirements in the parent skill.
   identifying the constituent payments and an exact currency-consistent sum.
   A coincidental sum, row ordering, or numerical reference ordering is not
   sufficient to choose otherwise ambiguous counterparts.
+- Live notes can be empty even when the original export contains identifying
+  `Item Title`, `Subject`, or `Note` fields. Inspect those fields before
+  declaring a purchase's purpose unknowable. Bind the evidence to its source
+  transaction identity, exact monetary date, net amount, currency, direction,
+  and normalized merchant. Exclude General Authorization rows: an authorization
+  and its actual payment can share a title and amount without being two
+  monetary events. A generic merchant name does not identify a subscription,
+  physical purchase, digital product, or donation.
 
 ## Applying and verifying
 
@@ -83,3 +91,24 @@ date exceptions, and nondestructive preview requirements in the parent skill.
    exchange links rather than labeling their inflows as crypto income.
    Inspect the categorization outcome rather than treating message delivery as
    completion.
+   Original records can prove a fiat exchange even when the MCP returns no
+   candidates for its unequal, cross-currency legs. Preview the independently
+   evidenced pair; if it returns `not_a_candidate`, report that capability
+   limit and leave the pair unlinked. Do not equalize amounts, synthesize
+   counterparts, or label the inflow Crypto to work around the rejection.
+
+## Categorization verification
+
+- Make category-only corrections without supplying names, notes, merchants,
+  or tags. Independently reread every target and compare all non-category
+  fields. Compare the complete remaining set by transaction ID, not only its
+  count; clearing a wrong category can legitimately add an uncategorized row.
+- If a rule application changes entries outside its preview, preserve the
+  evidence and pause ledger-wide replays. Restore only independently verified
+  unintended changes, then use narrow individual corrections. Do not infer
+  which process caused the drift without evidence.
+- Editing a rule can deactivate the entire rule, including unrelated merchant
+  alternatives. Report that state explicitly. Do not call `apply_rule` merely
+  to reactivate it: application also changes current matches and requires a
+  fresh preview. Keep new or edited rules inactive while replay safety remains
+  unresolved.
