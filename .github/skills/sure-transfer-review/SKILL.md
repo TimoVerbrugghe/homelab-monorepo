@@ -187,6 +187,25 @@ sync and opening balances unchanged.
    the private checkpoint. If the outcome is uncertain, reread before
    retrying. Report any credit left unconfirmed, since it can affect income.
 
+#### Card funding, refunds, and crypto-funded card payments
+
+- For `General Card Deposit`, identify the actual card debit using the
+  original card and PayPal statements: verify the card identifier, merchant,
+  exact amount and currency, operation time or payment reference, and
+  uniqueness. Use `card-deposit-credit:<source-transaction-id>`.
+- For `General Card Withdrawal`, preserve the PayPal merchant refund and
+  verify the distinct statement withdrawal debit and the card refund credit
+  against the original payment and refund chain. If authorized to import
+  payout legs, create the verified withdrawal with `type: expense` and
+  `card-withdrawal-debit:<source-transaction-id>`, then verify the resulting
+  transfer using the same live checks. Do not create a second merchant refund.
+- A crypto liquidation inflow can share the card debit's exact amount and
+  timestamps. It is not the card debit and must not be paired with the PayPal
+  purchase. When separately authorized to categorize it, use the existing
+  Crypto category only if the original provider record confirms crypto origin
+  and the crypto-side transaction is not in Sure. `Exchanged to EUR` alone
+  does not establish origin; check for an imported fiat exchange leg first.
+
 ### Standing orders without timestamps
 
 Recurring savings transfers may have reciprocal own-account IBANs, matching
