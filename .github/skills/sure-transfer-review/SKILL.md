@@ -278,6 +278,14 @@ to unknown investment accounts. `update_transfer(investment_contribution:
 false)` is not a category cleanup tool and applies only to supported
 investment/crypto transfers. Do not change account types during this audit.
 
+## PayPal statement reconciliation
+
+When explicitly authorized to import omitted settlement legs or repair wrong
+links, follow [PayPal reconciliation](references/paypal-reconciliation.md).
+This is separate from a proposal-only confirmation pass. Preserve purchases
+and refunds, import only authentic funding or withdrawal events, and never
+create balancing entries merely to reproduce a provider-reported zero balance.
+
 ## Workflow
 
 1. Record the pending count and scope. If the user only asks to review,
