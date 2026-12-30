@@ -28,7 +28,7 @@ checks the listener, not whether its backend credentials work.
 
 ## Bifrost gateway
 
-Bifrost exposes the in-cluster servers as one endpoint,
+Bifrost exposes the in-cluster servers and selected HTTPS upstreams as one endpoint,
 `https://bifrost-mcp.timo.be/mcp`, in
 [Code Mode](https://docs.getbifrost.ai/mcp/code-mode). Traefik routes only
 `/mcp`; the dashboard and admin API need
@@ -55,29 +55,57 @@ every start. Dashboard changes are lost on restart.
 3. Add the `bifrost-mcp.timo.be` public hostname to the Cloudflare tunnel.
 4. After the Secrets have synced, deploy both the `mcp` and `mediaplayback`
    resources.
+5. Before rolling out the operator configuration, create a separate Login named
+   `bifrost-operator-secrets` with `secret-key-password=virtual-key` and the
+   same namespace, context and Reflector fields as `bifrost-secrets`. Use a
+   different random `sk-bf-` key and add these hidden fields:
+
+   | Field | Value |
+   | --- | --- |
+   | `dawarich-token` | Dawarich bearer token, without the `Bearer` prefix |
+   | `home-assistant-url` | Full Home Assistant HTTPS MCP webhook URL |
+   | `home-assistant-token` | Home Assistant bearer token, without the `Bearer` prefix |
+   | `portainer-api-key` | Portainer API key; scope the identity to the intended environments |
+   | `portainer-gate-token` | A distinct random token of at least 32 characters for the loopback sidecar |
 
 Restart `deployment/bifrost` after changing the configuration or rotating any
 of these Secrets.
 
 ### Upstream connections
 
-Bifrost connects through Service DNS and skips Traefik. Every server still
-receives its own token or API key, because none of them is designed for keyless
-access and NetworkPolicies are not enforced here.
+Bifrost connects to in-cluster MCP servers directly without going through
+Traefik. Their authentication still applies because NetworkPolicies are not
+enforced here.
 
 - Proxmox and UniFi allow the Service DNS name in their `Host` allowlists.
 - Tailscale MCP accepts only a localhost `Host` header, so a `socat` sidecar
   forwards `127.0.0.1:3001` to its Service.
 - Talos is capped at MCP protocol `2025-11-25`; otherwise Bifrost 2.10.0 fails
   tool discovery.
+- Dawarich and Home Assistant use their authenticated HTTPS endpoints. The Home
+  Assistant webhook URL is stored as a secret, not in the ConfigMap.
+- Portainer MCP runs as a loopback-only sidecar and calls Portainer over
+  certificate-verified HTTPS. Bifrost sends the sidecar gate token and the
+  Portainer API key. Raw Docker and Kubernetes proxy tools are disabled.
+- Shelly Docs and SideroLabs Docs use their public HTTPS MCP endpoints.
+  Sure and Tailscale Docs require OAuth authorization-code login. Keep using
+  their direct connections: Bifrost's current disposable SQLite store would
+  lose the OAuth grants when the pod is replaced.
 
 ### Tool access
 
-Anyone with the virtual key can call every tool listed in `tools_to_execute`.
-The lists are read-only. They exclude writes, exec, Helm changes, generic
-Kubernetes resource reads (which can return Secrets), TrueNAS reads that can
-return credentials, and the UniFi executor and batch tools. Review the list
-when upgrading an upstream server.
+The existing Copilot key keeps its read-only access and can also search the
+public documentation servers. The separate operator key adds Dawarich location
+data, Home Assistant reads and controls, Portainer reads and workload operations,
+and selected writes on Kubernetes, Subgen, Tailscale, Themarr and TrueNAS.
+Dawarich, Proxmox and Talos expose only reads. UniFi stays read-only because its
+writes are available through a generic executor rather than named tools.
+
+Neither key exposes raw infrastructure proxies, shell execution, Home
+Assistant's template evaluator or arbitrary file access, credential-returning
+reads, or generic access-management tools. Review the client and virtual-key
+allowlists when upgrading an upstream server. Keep the operator key private:
+anyone who has it can access the listed personal data and change live state.
 
 ## Network isolation
 

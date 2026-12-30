@@ -15,10 +15,11 @@ backend credentials.
 
 | Server | URL | Authentication and source | Suggested Cloud secret |
 | --- | --- | --- | --- |
-| Bifrost (read-only gateway) | `https://bifrost-mcp.timo.be/mcp` | Bearer: virtual key, the `bifrost-secrets` password | `COPILOT_MCP_BIFROST_TOKEN` |
+| Bifrost (read-only key) | `https://bifrost-mcp.timo.be/mcp` | Bearer: virtual key, the `bifrost-secrets` password | `COPILOT_MCP_BIFROST_TOKEN` |
+| Bifrost (operator key) | same endpoint | Bearer: virtual key, the `bifrost-operator-secrets` password | Keep in a trusted, private client |
 | Shelly docs | `https://shelly-api-docs.mcp.shelly.link/mcp` | None | None |
 | SideroLabs docs | `https://docs.siderolabs.com/mcp` | None | None |
-| Tailscale docs | `https://tailscale.mcp.kapa.ai/` | None | None |
+| Tailscale docs | `https://tailscale.mcp.kapa.ai/` | OAuth sign-in when required by the endpoint | None |
 | Themarr | `https://themarr.timo.be/mcp` | `X-Themarr-Api-Key`: `themarr-secrets` key `API_KEY` | `COPILOT_MCP_THEMARR_API_KEY` |
 | Subgen | `https://subgen.timo.be/mcp/` | `X-API-Key`: `subgen-secrets` key `AGENT_API_KEY` | `COPILOT_MCP_SUBGEN_API_KEY` |
 | Home Assistant | `https://hass.timo.be/<ha-mcp-webhook-path>` | Bearer: Home Assistant long-lived access token | `COPILOT_MCP_HA_TOKEN` |
@@ -29,10 +30,12 @@ backend credentials.
 | Talos | `https://talos-mcp.timo.be/mcp` | Bearer: `talos-mcp-ingress` | `COPILOT_MCP_TALOS_HTTP_TOKEN` |
 | Tailscale | `https://tailscale-mcp.timo.be/mcp` | Bearer: `tailscale-mcp-ingress` | `COPILOT_MCP_TAILSCALE_HTTP_TOKEN` |
 
-Bifrost combines the in-cluster servers (Kubernetes, Proxmox, Subgen,
-Tailscale, Talos, Themarr, TrueNAS and UniFi) into one
-[Code Mode](https://docs.getbifrost.ai/mcp/code-mode) endpoint with a read-only
-tool allowlist. Use the individual servers for other operations.
+Bifrost combines the homelab and public documentation servers into one
+[Code Mode](https://docs.getbifrost.ai/mcp/code-mode) endpoint. The original
+read-only key covers Kubernetes, Proxmox, Subgen, Tailscale, Talos, Themarr,
+TrueNAS, UniFi, Shelly Docs and SideroLabs Docs. The operator key adds
+Dawarich, Home Assistant and Portainer, plus selected writes. Sure and
+Tailscale Docs stay direct because they require interactive OAuth.
 
 Use the existing **ha-mcp custom-component** webhook path and keep it private.
 The Subgen trailing slash is required. The Kubernetes token grants cluster-admin

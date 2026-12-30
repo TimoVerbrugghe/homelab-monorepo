@@ -52,6 +52,48 @@ spec:
             readOnlyRootFilesystem: true
           stdin: false
           tty: false
+        # Portainer MCP uses plaintext only on pod loopback; the Portainer API uses HTTPS.
+        - name: portainer-mcp
+          image: portainer/portainer-mcp:2.45.5
+          restartPolicy: Always
+          env:
+            - name: PORTAINER_MCP_ALLOWED_HOSTS
+              value: "127.0.0.1:17717"
+            - name: PORTAINER_MCP_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: bifrost-operator-secrets
+                  key: portainer-gate-token
+            - name: PORTAINER_MCP_DANGEROUSLY_ALLOW_PLAINTEXT_HTTP
+              value: "1"
+            - name: PORTAINER_MCP_HTTP_HOST
+              value: 127.0.0.1
+            - name: PORTAINER_NO_PROXY
+              value: "1"
+            - name: PORTAINER_URL
+              value: https://portainer.timo.be
+          startupProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - "import socket; socket.create_connection(('127.0.0.1', 17717), timeout=1).close()"
+            failureThreshold: 30
+            periodSeconds: 2
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+          stdin: false
+          tty: false
       containers:
         - name: bifrost
           # Pinned: newer releases change auth defaults and config behaviour.
@@ -67,6 +109,42 @@ spec:
                 secretKeyRef:
                   name: bifrost-secrets
                   key: virtual-key
+            - name: BIFROST_OPERATOR_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: bifrost-operator-secrets
+                  key: virtual-key
+            - name: DAWARICH_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: bifrost-operator-secrets
+                  key: dawarich-token
+            - name: DAWARICH_MCP_AUTHORIZATION
+              value: Bearer $(DAWARICH_MCP_TOKEN)
+            - name: HOME_ASSISTANT_MCP_URL
+              valueFrom:
+                secretKeyRef:
+                  name: bifrost-operator-secrets
+                  key: home-assistant-url
+            - name: HOME_ASSISTANT_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: bifrost-operator-secrets
+                  key: home-assistant-token
+            - name: HOME_ASSISTANT_MCP_AUTHORIZATION
+              value: Bearer $(HOME_ASSISTANT_MCP_TOKEN)
+            - name: PORTAINER_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: bifrost-operator-secrets
+                  key: portainer-api-key
+            - name: PORTAINER_GATE_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: bifrost-operator-secrets
+                  key: portainer-gate-token
+            - name: PORTAINER_MCP_AUTHORIZATION
+              value: Bearer $(PORTAINER_GATE_TOKEN)
             - name: KUBERNETES_MCP_TOKEN
               valueFrom:
                 secretKeyRef:
