@@ -88,13 +88,17 @@ Kustomize rolls Bifrost when `bifrost-config.json` changes. Restart
 ### Google Workspace OAuth
 
 The official Gmail, Drive and Calendar MCP servers are declared in Git,
-with shared OAuth sign-in, read-only Google scopes and explicit read-tool
-allowlists. Only `homelab-operator` can use them after authorization; every
-holder of that key acts as the Google account that authorized the server.
+with shared OAuth sign-in and Google's documented read and write scopes.
+Bifrost allows all tools the servers expose to `homelab-operator`; the
+shared `copilot` key has no access to these servers. Every operator-key
+holder acts as the Google account that authorized the server. Google can
+still restrict writes by file, account policy, or required MCP approval
+prompts; not all clients can present those prompts.
 
 1. Follow [Google's Workspace MCP setup guide](https://developers.google.com/workspace/guides/configure-mcp-servers).
-   Enable all three MCP servers and configure consent for `gmail.readonly`,
-   `drive.readonly` and `calendar.readonly`. Create a **Web application**
+   Enable all three MCP servers and configure consent for the scopes listed
+   under each Google client's `oauth_config` in
+   [`bifrost-config.json`](bifrost-config.json). Create a **Web application**
    OAuth client marked for use by an AI-powered agent. Register the exact
    redirect URI `https://bifrost.timo.be/api/oauth/callback`.
 2. In Vaultwarden's `kubernetes-secrets` folder create
@@ -104,8 +108,9 @@ holder of that key acts as the Google account that authorized the server.
    Reflector settings as `bifrost-secrets`.
 3. Once the Secret is mirrored into `mcp`, restart `deployment/bifrost`.
    In the MCP Server Catalog, verify each Google server and complete
-   consent in the browser. Until then the entries are pending and the
-   other MCP servers work without the Google Secret.
+   consent in the browser. If a server was already authorized with read-only
+   scopes, reauthorize it for write access. Until then the other MCP servers
+   work without the Google Secret.
 
 Bifrost requests offline access for refresh tokens. Google consent settings
 and account policy can still require reauthorization. Treat the TrueNAS

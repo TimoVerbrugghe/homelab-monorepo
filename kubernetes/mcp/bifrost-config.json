@@ -109,9 +109,9 @@
         "is_active": true,
         "mcp_configs": [
           { "mcp_client_name": "dawarich", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "google_calendar", "tools_to_execute": ["get_event", "list_calendars", "list_events", "search_events"] },
-          { "mcp_client_name": "google_drive", "tools_to_execute": ["get_file_metadata", "list_recent_files", "read_file_content", "search_files"] },
-          { "mcp_client_name": "google_gmail", "tools_to_execute": ["get_message", "get_thread", "list_labels", "search_threads"] },
+          { "mcp_client_name": "google_calendar", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "google_drive", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "google_gmail", "tools_to_execute": ["*"] },
           { "mcp_client_name": "home_assistant", "tools_to_execute": ["*"] },
           { "mcp_client_name": "kubernetes", "tools_to_execute": ["*"] },
           { "mcp_client_name": "portainer", "tools_to_execute": ["*"] },
@@ -154,10 +154,15 @@
           "token_url": "https://oauth2.googleapis.com/token",
           "client_id": "env.BIFROST_GOOGLE_CLIENT_ID",
           "client_secret": "env.BIFROST_GOOGLE_CLIENT_SECRET",
-          "scopes": ["https://www.googleapis.com/auth/calendar.readonly"]
+          "scopes": [
+            "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+            "https://www.googleapis.com/auth/calendar.events.freebusy",
+            "https://www.googleapis.com/auth/calendar.events.readonly",
+            "https://www.googleapis.com/auth/calendar.events"
+          ]
         },
         "is_code_mode_client": true,
-        "tools_to_execute": ["get_event", "list_calendars", "list_events", "search_events"]
+        "tools_to_execute": ["*"]
       },
       {
         "name": "google_drive",
@@ -170,10 +175,13 @@
           "token_url": "https://oauth2.googleapis.com/token",
           "client_id": "env.BIFROST_GOOGLE_CLIENT_ID",
           "client_secret": "env.BIFROST_GOOGLE_CLIENT_SECRET",
-          "scopes": ["https://www.googleapis.com/auth/drive.readonly"]
+          "scopes": [
+            "https://www.googleapis.com/auth/drive.readonly",
+            "https://www.googleapis.com/auth/drive.file"
+          ]
         },
         "is_code_mode_client": true,
-        "tools_to_execute": ["get_file_metadata", "list_recent_files", "read_file_content", "search_files"]
+        "tools_to_execute": ["*"]
       },
       {
         "name": "google_gmail",
@@ -186,10 +194,15 @@
           "token_url": "https://oauth2.googleapis.com/token",
           "client_id": "env.BIFROST_GOOGLE_CLIENT_ID",
           "client_secret": "env.BIFROST_GOOGLE_CLIENT_SECRET",
-          "scopes": ["https://www.googleapis.com/auth/gmail.readonly"]
+          "scopes": [
+            "https://www.googleapis.com/auth/gmail.readonly",
+            "https://www.googleapis.com/auth/gmail.compose",
+            "https://www.googleapis.com/auth/gmail.modify",
+            "https://www.googleapis.com/auth/gmail.settings.basic"
+          ]
         },
         "is_code_mode_client": true,
-        "tools_to_execute": ["get_message", "get_thread", "list_labels", "search_threads"]
+        "tools_to_execute": ["*"]
       },
       {
         "name": "home_assistant",
