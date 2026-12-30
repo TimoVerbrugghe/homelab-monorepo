@@ -48,7 +48,10 @@ every start. Dashboard changes are lost on restart.
    Reflector annotations shown under Tailscale below.
 2. Add `mcp` to `reflection-allowed-namespaces` and
    `reflection-auto-namespaces` on the `themarr-secrets` and `subgen-secrets`
-   Logins. Reflector copies every key of those Secrets into `mcp`.
+   Logins. Reflector copies every key of those Secrets into `mcp`. The sync
+   controller ignores annotation-only edits, so also set both annotations to
+   the same values on the two Secrets in `shared-credentials` with
+   `kubectl annotate --overwrite`.
 3. Add the `bifrost-mcp.timo.be` public hostname to the Cloudflare tunnel.
 4. After the Secrets have synced, deploy both the `mcp` and `mediaplayback`
    resources.

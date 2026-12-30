@@ -30,3 +30,8 @@ Replace the example namespaces in both lists with the actual consumers.
 Verify that each namespace has the reflected Secret before referencing it.
 Reflector won't replace an existing same-name Secret. After rotation, restart
 workloads that read the Secret through environment variables.
+
+Editing only the `secret-annotation` fields of an existing Login does not update
+its Secret, because the controller's change detection skips them. Also apply the
+same values to the Secret in `shared-credentials` with
+`kubectl annotate --overwrite`.
