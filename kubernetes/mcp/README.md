@@ -67,7 +67,12 @@ every start. Dashboard changes are lost on restart.
    | `portainer-gate-token` | A distinct random token of at least 32 characters for the loopback sidecar |
    | `web-iq-api-key` | Microsoft Web IQ API key, sent as `x-apikey`; usage counts against its quota |
 
-5. After the Secrets have synced, deploy both the `mcp` and `mediaplayback`
+5. Create a separate `sure-bifrost-secrets` Login in `kubernetes-secrets`
+   with the existing Sure MCP bearer token as its password,
+   `secret-key-password=api-token`, and the same namespace, context and
+   Reflector fields as `bifrost-secrets`. Do not reflect the entire Sure
+   deployment credential set.
+6. After the Secrets have synced, deploy both the `mcp` and `mediaplayback`
    resources.
 
 Kustomize rolls Bifrost when `bifrost-config.json` changes. Restart
@@ -92,10 +97,12 @@ enforced here.
 - Portainer MCP runs as a loopback-only sidecar and calls Portainer over
   certificate-verified HTTPS. Bifrost sends the sidecar gate token and the
   Portainer API key. Raw Docker and Kubernetes proxy tools are enabled.
+- Sure uses its authenticated HTTPS endpoint and the static token configured
+  with `MCP_API_TOKEN` and `MCP_USER_EMAIL`. The existing direct OAuth
+  connection is unchanged. Only the operator key can access Sure.
 - Web IQ, Shelly Docs and SideroLabs Docs use their public HTTPS MCP endpoints.
-  Sure and Tailscale Docs require OAuth authorization-code login. Keep using
-  their direct connections: Bifrost's current disposable SQLite store would
-  lose the OAuth grants when the pod is replaced.
+  Keep using Tailscale Docs directly: Bifrost's disposable SQLite store would
+  lose its OAuth grant when the pod is replaced.
 
 ### Tool access
 

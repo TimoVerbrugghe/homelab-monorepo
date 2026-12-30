@@ -34,9 +34,10 @@ Bifrost combines the homelab and public documentation servers into one
 [Code Mode](https://docs.getbifrost.ai/mcp/code-mode) endpoint. The original
 read-only key covers Kubernetes, Proxmox, Subgen, Tailscale, Talos, Themarr,
 TrueNAS, UniFi, Web IQ, Shelly Docs and SideroLabs Docs. The operator key adds
-Dawarich, Home Assistant and Portainer, and can call every tool those servers
-offer, including command execution and raw infrastructure proxies. Sure and
-Tailscale Docs are not connected to Bifrost.
+Dawarich, Home Assistant, Portainer and Sure, and can call every tool those
+servers offer, including command execution and raw infrastructure proxies.
+Sure uses a static bearer token upstream; its direct OAuth connection still
+works. Tailscale Docs is not connected to Bifrost.
 
 Use the existing **ha-mcp custom-component** webhook path and keep it private.
 The Subgen trailing slash is required. The Kubernetes token grants cluster-admin

@@ -181,6 +181,13 @@ spec:
                 secretKeyRef:
                   name: themarr-secrets
                   key: API_KEY
+            - name: SURE_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: sure-bifrost-secrets
+                  key: api-token
+            - name: SURE_MCP_AUTHORIZATION
+              value: Bearer $(SURE_MCP_TOKEN)
             - name: TRUENAS_MCP_TOKEN
               valueFrom:
                 secretKeyRef:

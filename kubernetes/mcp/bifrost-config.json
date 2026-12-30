@@ -105,6 +105,7 @@
           { "mcp_client_name": "shelly_docs", "tools_to_execute": ["*"] },
           { "mcp_client_name": "siderolabs_docs", "tools_to_execute": ["*"] },
           { "mcp_client_name": "subgen", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "sure", "tools_to_execute": ["*"] },
           { "mcp_client_name": "tailscale", "tools_to_execute": ["*"] },
           { "mcp_client_name": "talos", "tools_to_execute": ["*"] },
           { "mcp_client_name": "themarr", "tools_to_execute": ["*"] },
@@ -200,6 +201,17 @@
         "auth_type": "headers",
         "headers": { "X-API-Key": "env.SUBGEN_MCP_API_KEY" },
         "is_code_mode_client": true,
+        "tools_to_execute": ["*"]
+      },
+      {
+        "name": "sure",
+        "connection_type": "http",
+        "needs_session_stickiness": true,
+        "connection_string": "https://sure.timo.be/mcp",
+        "auth_type": "headers",
+        "headers": { "Authorization": "env.SURE_MCP_AUTHORIZATION" },
+        "is_code_mode_client": true,
+        "max_protocol_version": "2025-06-18",
         "tools_to_execute": ["*"]
       },
       {
