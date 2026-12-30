@@ -53,9 +53,7 @@ every start. Dashboard changes are lost on restart.
    the same values on the two Secrets in `shared-credentials` with
    `kubectl annotate --overwrite`.
 3. Add the `bifrost-mcp.timo.be` public hostname to the Cloudflare tunnel.
-4. After the Secrets have synced, deploy both the `mcp` and `mediaplayback`
-   resources.
-5. Before rolling out the operator configuration, create a separate Login named
+4. Create a separate Login named
    `bifrost-operator-secrets` with `secret-key-password=virtual-key` and the
    same namespace, context and Reflector fields as `bifrost-secrets`. Use a
    different random `sk-bf-` key and add these hidden fields:
@@ -68,8 +66,11 @@ every start. Dashboard changes are lost on restart.
    | `portainer-api-key` | Portainer API key; scope the identity to the intended environments |
    | `portainer-gate-token` | A distinct random token of at least 32 characters for the loopback sidecar |
 
-Restart `deployment/bifrost` after changing the configuration or rotating any
-of these Secrets.
+5. After the Secrets have synced, deploy both the `mcp` and `mediaplayback`
+   resources.
+
+Kustomize rolls Bifrost when `bifrost-config.json` changes. Restart
+`deployment/bifrost` after rotating any of the Secrets.
 
 ### Upstream connections
 
