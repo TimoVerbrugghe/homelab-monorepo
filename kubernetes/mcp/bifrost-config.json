@@ -52,6 +52,16 @@
           },
           { "mcp_client_name": "subgen", "tools_to_execute": ["get_batch_status", "list_active_batches"] },
           {
+            "mcp_client_name": "sure",
+            "tools_to_execute": [
+              "get_accounts", "get_balance_sheet", "get_budget", "get_categories",
+              "get_holdings", "get_income_statement", "get_merchants",
+              "get_recurring_transactions", "get_rule_options", "get_rules", "get_tags",
+              "get_transactions", "get_transfer_match_candidates",
+              "get_uncategorized_transactions", "search_family_files"
+            ]
+          },
+          {
             "mcp_client_name": "tailscale",
             "tools_to_execute": ["get_network_status", "get_tailnet_info", "get_version", "get_version_info", "list_devices"]
           },

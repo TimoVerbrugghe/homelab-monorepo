@@ -71,6 +71,8 @@ spec:
             - --outputTransport
             - streamableHttp
             - --stateful
+            - --sessionTimeout
+            - "300000"
             - --port
             - "8000"
             - --healthEndpoint

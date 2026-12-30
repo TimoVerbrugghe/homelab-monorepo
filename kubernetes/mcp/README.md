@@ -24,7 +24,9 @@ recovery.
 
 After rotating a Secret, restart the corresponding Deployment: environment
 variables do not update in running containers. TrueNAS gateway readiness only
-checks the listener, not whether its backend credentials work.
+checks the listener, not whether its backend credentials work. Supergateway
+reclaims idle TrueNAS MCP sessions and their child processes after five minutes
+(`--sessionTimeout 300000`). This is not a deadline for active requests.
 
 ## Bifrost gateway
 
@@ -99,7 +101,9 @@ enforced here.
   Portainer API key. Raw Docker and Kubernetes proxy tools are enabled.
 - Sure uses its authenticated HTTPS endpoint and the static token configured
   with `MCP_API_TOKEN` and `MCP_USER_EMAIL`. The existing direct OAuth
-  connection is unchanged. Only the operator key can access Sure.
+  connection is unchanged. Bifrost allows Sure reads on the `copilot` key
+  and reads and writes on the `homelab-operator` key. Both keys use the same
+  upstream token; Bifrost enforces the read-only allowlist.
 - Web IQ, Shelly Docs and SideroLabs Docs use their public HTTPS MCP endpoints.
   Keep using Tailscale Docs directly: Bifrost's disposable SQLite store would
   lose its OAuth grant when the pod is replaced.
