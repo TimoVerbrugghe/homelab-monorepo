@@ -80,8 +80,8 @@ Traefik. Their authentication still applies because NetworkPolicies are not
 enforced here.
 
 - Every upstream sets `needs_session_stickiness` so Bifrost reuses one MCP
-  session. Otherwise it opens a session per call, which adds about a second to
-  each TrueNAS call because its gateway starts a new process per session.
+  session instead of opening one per call. TrueNAS calls still take about a
+  second longer through Bifrost than directly; the cause is not yet known.
 - Proxmox and UniFi allow the Service DNS name in their `Host` allowlists.
 - Tailscale MCP accepts only a localhost `Host` header, so a `socat` sidecar
   forwards `127.0.0.1:3001` to its Service.
