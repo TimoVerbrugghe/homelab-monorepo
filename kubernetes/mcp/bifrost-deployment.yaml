@@ -201,6 +201,65 @@ spec:
             readOnlyRootFilesystem: true
           stdin: false
           tty: false
+        # Bifrost obtains delegated Graph tokens directly from Microsoft.
+        # Softeria accepts them on pod loopback; no OAuth proxy or ingress is needed.
+        - name: microsoft-personal-mcp
+          # Keep the consumer tool inventory stable across deployments.
+          image: ghcr.io/softeria/ms-365-mcp-server:0.209.1@sha256:9861ec4fd04a035896999fe6d0c0eead9b303300edade7c4633b3fb95d9a85e3
+          restartPolicy: Always
+          args:
+            - --http
+            - 127.0.0.1:17718
+            - --preset
+            - outlook,onedrive,onenote,tasks,users
+            - --exclude-tools-file
+            - /etc/microsoft-personal/excluded-tools
+          env:
+            - name: MS365_MCP_LOG_DIR
+              value: /tmp
+            - name: MS365_MCP_TENANT_ID
+              value: consumers
+          startupProbe:
+            exec: &microsoft-personal-health
+              command:
+                - node
+                - -e
+                - "fetch('http://127.0.0.1:17718/health', {signal: AbortSignal.timeout(1000)}).then(r => { if (!r.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })"
+            failureThreshold: 30
+            periodSeconds: 2
+            timeoutSeconds: 2
+          livenessProbe:
+            exec: *microsoft-personal-health
+            periodSeconds: 20
+            timeoutSeconds: 2
+          readinessProbe:
+            exec: *microsoft-personal-health
+            periodSeconds: 10
+            timeoutSeconds: 2
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          stdin: false
+          tty: false
+          volumeMounts:
+            - name: config
+              mountPath: /etc/microsoft-personal/excluded-tools
+              subPath: microsoft-personal-excluded-tools
+              readOnly: true
+            - name: microsoft-personal-tmp
+              mountPath: /tmp
       containers:
         - name: bifrost
           # Pinned: newer releases change auth defaults and config behaviour.
@@ -231,6 +290,18 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: bifrost-google-oauth-secrets
+                  key: client-secret
+                  optional: true
+            - name: BIFROST_MICROSOFT_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: bifrost-microsoft-oauth-secrets
+                  key: client-id
+                  optional: true
+            - name: BIFROST_MICROSOFT_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bifrost-microsoft-oauth-secrets
                   key: client-secret
                   optional: true
             - name: DAWARICH_MCP_TOKEN
@@ -383,6 +454,10 @@ spec:
         - name: data
           emptyDir:
             sizeLimit: 1Gi
+        - name: microsoft-personal-tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 32Mi
         - name: tmp
           emptyDir:
             medium: Memory

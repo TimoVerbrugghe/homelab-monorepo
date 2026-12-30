@@ -1,0 +1,9 @@
+# Presets overlap with work and school Graph routes. Keep consumer tools only.
+^[a-z]+-planner-
+^list-(group-planner-plans|plan-(buckets|tasks))$
+^[a-z]+-sharepoint-site-onenote-
+^(find-meeting-times|get-schedule|get-mail-tips)$
+^(create-drive-item-preview|extract-drive-item-sensitivity-labels|get-onenote-notebook-from-web-url)$
+^(get-my-manager|get-user-manager|list-my-(direct-reports|memberships)|list-relevant-people|list-user-direct-reports|list-users)$
+# Do not allow arbitrary Graph calls around the tool filter.
+^graph-batch$

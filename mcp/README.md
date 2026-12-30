@@ -37,6 +37,8 @@ Themarr, TrueNAS, UniFi, Web IQ, Shelly Docs and SideroLabs Docs. The operator
 key adds Dawarich, Home Assistant and Portainer and allows upstream write tools,
 including Sure writes. Sure uses a static bearer token upstream; its direct
 OAuth connection is unchanged. Tailscale Docs is not connected to Bifrost.
+Google Workspace and [Microsoft personal](../kubernetes/mcp/README.md#microsoft-personal-oauth)
+are operator-only and require consent in the Bifrost dashboard.
 
 Use the existing **ha-mcp custom-component** webhook path and keep it private.
 The Subgen trailing slash is required. The Kubernetes token grants cluster-admin
@@ -59,6 +61,13 @@ test an authenticated tool call from each intended client.
 - **GitHub Copilot app:** Open **Customize > MCP**, add a custom server, and
   enter the same URL and header. Existing Copilot CLI global servers are also
   available in the app. Manage installed servers under **Installed**.
+
+If Bifrost is enabled in the session, you do not need to register its upstream
+servers separately. Copilot sees Bifrost's Code Mode discovery and execution
+tools, not separate Portainer, Sure, or Kubernetes tools. Copilot can discover
+those tools through Bifrost; if it doesn't, name Bifrost in the request and
+specify the upstreams. A routing skill should point to live discovery and
+explain the key permissions rather than duplicate the tool catalog.
 
 Personal configuration files are not secret stores. Do not commit credentials,
 webhook paths, or populated headers. Check that the selected client actually

@@ -116,6 +116,42 @@ Bifrost requests offline access for refresh tokens. Google consent settings
 and account policy can still require reauthorization. Treat the TrueNAS
 SQLite backups as credential-bearing once a Google account is connected.
 
+### Microsoft personal OAuth
+
+The `microsoft_personal` upstream runs
+[Softeria's Microsoft 365 MCP server](https://github.com/Softeria/ms-365-mcp-server)
+on pod loopback. Bifrost signs in directly to Microsoft's `consumers`
+authority and passes the delegated Graph access token to the sidecar. The
+sidecar has no ingress and does not store account credentials.
+
+The `homelab-operator` key can use the enabled Outlook mail and calendar,
+OneDrive, OneNote, To Do, Contacts, and personal profile tools. This includes
+writes and OneDrive file search. Excel workbook APIs, Planner, Microsoft
+Search, and work/school-only endpoints are not enabled. The shared `copilot`
+key has no Microsoft access.
+
+1. In Microsoft Entra, register an app that accepts **personal Microsoft
+   accounts**. Add `https://bifrost.timo.be/api/oauth/callback` as a **Web**
+   redirect URI. Add the Microsoft Graph **delegated** permissions listed in
+   the `microsoft_personal` entry in [`bifrost-config.json`](bifrost-config.json).
+   `offline_access` is the OAuth scope for refresh tokens; it is not an
+   application permission. Create a client secret and copy its **Value**.
+2. Create a Login named `bifrost-microsoft-oauth-secrets` in Vaultwarden's
+   `kubernetes-secrets` folder. Put the client secret value in **Password**,
+   set `secret-key-password=client-secret`, and store the Application (client)
+   ID in a hidden `client-id` field. Use the same namespace, context, and
+   `mcp` Reflector settings as for `bifrost-secrets`.
+3. Verify both Secret keys have synced to `mcp`, then restart
+   `deployment/bifrost`. In the
+   [MCP Server Catalog](https://bifrost.timo.be/workspace/mcp-registry),
+   authorize `microsoft_personal` with your personal account. Verify a
+   read-only call before using write tools.
+
+The OAuth credentials are optional at startup; other upstreams still work
+before Microsoft setup. Every operator-key holder acts as the authorized
+Microsoft account. After sign-in, protect the SQLite backups as
+credential-bearing data.
+
 ### Bifrost backup store
 
 Deploy [`bifrost-backups.yaml`](../../docker/truenas/bifrost-backups.yaml)
