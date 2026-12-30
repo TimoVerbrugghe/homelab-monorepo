@@ -1,4 +1,4 @@
-# Orbitals Recomp update and recovery
+# Orbitals Recomp update workflow
 
 ## Known installation
 
@@ -105,37 +105,3 @@ local port. In `SharedJSContext`, the methods were `SteamClient.Apps.AddShortcut
 and `SetCustomArtworkForApp` (types `0` capsule, `1` hero, `2` logo, `3` wide).
 Python `websocket-client` used `suppress_origin=True`. This is recovery
 context, not an update step. Do not expose the debugger on the network.
-
-## Recover a disconnected P2 controller
-
-Match the known symptom before trying the helper. `Orbitals.log` shows
-`controllers: player 2 disconnected` and then `hid: ... keyboard and mouse are player 2 now`.
-Steam/`virtualgamepadinfo` still sees the Xbox One S controller, but the
-game's SDL sees only one joystick after reconnection. Power-cycling the pad
-did not help in the observed incident.
-
-With the user's go-ahead, put [the Bash helper](../scripts/fix-p2-controller.sh)
-and [its GDB commands](../scripts/pad-reinit.gdb) side by side on SteamMachine.
-Review both before running them with elevated privileges. Run from an
-interactive terminal (for example via `ssh -t`), with the confirmed
-`Orbitals` PID from `pgrep -n -x Orbitals`:
-
-```bash
-pid=$(pgrep -n -x Orbitals) && bash ./fix-p2-controller.sh "$pid"
-```
-
-The helper uses `/usr/bin/gdb` with a 90-second interrupt timeout. Sudo was
-needed with `ptrace_scope=1`; let the user type their password into sudo
-directly. Do not collect or store it or change `ptrace_scope`. GDB attaches,
-loads `libSDL2` symbols, waits for `SDL_GameControllerUpdate`, and restarts
-only the SDL game-controller subsystem. The one-second pause lets the
-game's 500 ms rescan throttle expire so both pads can reopen in the same poll.
-
-This worked once on v0.2.2 without restarting the game. The bundled `-p`
-variant replaces the original PID-file attach and has not been tested on
-SteamMachine. The game may freeze briefly, P1 is also reassigned briefly,
-and both pads may show as `Steam Virtual Gamepad`, changing button icons.
-Afterward, check the log for fresh `player 1:` and `player 2:` attachment
-lines and `/proc/<Orbitals-PID>/status` for `TracerPid: 0`. If the helper
-fails or times out, check the log and tracer status before doing anything
-else; do not retry blindly or kill the game.
