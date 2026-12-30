@@ -1,0 +1,59 @@
+services:
+  versitygw:
+    # Pin the tested S3 server version for backup and restore compatibility.
+    image: ghcr.io/versity/versitygw:v1.12.0
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        set -a
+        . /run/bifrost-backups/root.env
+        set +a
+        exec /usr/local/bin/versitygw posix /backup/objects
+    environment:
+      VGW_ADMIN_PORT: "127.0.0.1:7071"
+      VGW_CERT: /run/bifrost-backups/tls.crt
+      VGW_FSYNC: "true"
+      VGW_HEALTH: /healthz
+      VGW_IAM_DIR: /backup/iam
+      VGW_KEY: /run/bifrost-backups/tls.key
+      VGW_PORT: ":7070"
+      VGW_REGION: us-east-1
+    ports:
+      - "10.10.10.2:7443:7070"
+    volumes:
+      - type: bind
+        source: /mnt/FranzHopper/appdata/bifrost-backups/data
+        target: /backup
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /mnt/FranzHopper/appdata/bifrost-backups/private
+        target: /run/bifrost-backups
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      # Loopback probe only; external clients verify the CA.
+      test: ["CMD", "wget", "--no-check-certificate", "-q", "-O", "/dev/null", "https://127.0.0.1:7070/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    cap_drop: [ALL]
+    cpus: 0.50
+    mem_limit: 512m
+    pids_limit: 128
+    read_only: true
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    stdin_open: false
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m
+    tty: false
+    user: "1000:1000"
+    networks:
+      - backups
+
+networks:
+  backups:
+    driver: bridge
