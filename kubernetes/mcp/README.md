@@ -65,6 +65,7 @@ every start. Dashboard changes are lost on restart.
    | `home-assistant-token` | Home Assistant bearer token, without the `Bearer` prefix |
    | `portainer-api-key` | Portainer API key; scope the identity to the intended environments |
    | `portainer-gate-token` | A distinct random token of at least 32 characters for the loopback sidecar |
+   | `web-iq-api-key` | Microsoft Web IQ API key, sent as `x-apikey`; usage counts against its quota |
 
 5. After the Secrets have synced, deploy both the `mcp` and `mediaplayback`
    resources.
@@ -78,6 +79,9 @@ Bifrost connects to in-cluster MCP servers directly without going through
 Traefik. Their authentication still applies because NetworkPolicies are not
 enforced here.
 
+- Every upstream sets `needs_session_stickiness` so Bifrost reuses one MCP
+  session. Otherwise it opens a session per call, which adds about a second to
+  each TrueNAS call because its gateway starts a new process per session.
 - Proxmox and UniFi allow the Service DNS name in their `Host` allowlists.
 - Tailscale MCP accepts only a localhost `Host` header, so a `socat` sidecar
   forwards `127.0.0.1:3001` to its Service.
@@ -88,7 +92,7 @@ enforced here.
 - Portainer MCP runs as a loopback-only sidecar and calls Portainer over
   certificate-verified HTTPS. Bifrost sends the sidecar gate token and the
   Portainer API key. Raw Docker and Kubernetes proxy tools are enabled.
-- Shelly Docs and SideroLabs Docs use their public HTTPS MCP endpoints.
+- Web IQ, Shelly Docs and SideroLabs Docs use their public HTTPS MCP endpoints.
   Sure and Tailscale Docs require OAuth authorization-code login. Keep using
   their direct connections: Bifrost's current disposable SQLite store would
   lose the OAuth grants when the pod is replaced.
@@ -96,7 +100,7 @@ enforced here.
 ### Tool access
 
 The read-only `copilot` key has an explicit allowlist and can also search the
-public documentation servers. The `homelab-operator` key can call every tool
+public documentation servers and Web IQ. The `homelab-operator` key can call every tool
 that each connected server offers, matching a direct connection. That includes
 pod exec and run, the raw Docker and Kubernetes proxies, secret reads, Home
 Assistant file access and the UniFi generic executor.

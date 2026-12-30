@@ -195,6 +195,11 @@ spec:
                   key: token
             - name: UNIFI_MCP_AUTHORIZATION
               value: Bearer $(UNIFI_MCP_TOKEN)
+            - name: WEB_IQ_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: bifrost-operator-secrets
+                  key: web-iq-api-key
           ports:
             - name: http
               containerPort: 8080

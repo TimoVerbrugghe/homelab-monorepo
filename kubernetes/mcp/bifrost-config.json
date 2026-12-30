@@ -81,6 +81,13 @@
           {
             "mcp_client_name": "unifi",
             "tools_to_execute": ["unifi_get_client_details", "unifi_get_incident_evidence", "unifi_tool_index"]
+          },
+          {
+            "mcp_client_name": "web_iq",
+            "tools_to_execute": [
+              "auto", "autosuggest", "browse", "finance", "images",
+              "news", "places", "sports", "videos", "web"
+            ]
           }
         ]
       },
@@ -102,7 +109,8 @@
           { "mcp_client_name": "talos", "tools_to_execute": ["*"] },
           { "mcp_client_name": "themarr", "tools_to_execute": ["*"] },
           { "mcp_client_name": "truenas", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "unifi", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "unifi", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "web_iq", "tools_to_execute": ["*"] }
         ]
       }
     ]
@@ -112,6 +120,7 @@
       {
         "name": "dawarich",
         "connection_type": "http",
+        "needs_session_stickiness": true,
         "connection_string": "https://dawarich.timo.be/api/v1/mcp",
         "auth_type": "headers",
         "headers": { "Authorization": "env.DAWARICH_MCP_AUTHORIZATION" },
@@ -122,6 +131,7 @@
       {
         "name": "home_assistant",
         "connection_type": "http",
+        "needs_session_stickiness": true,
         "connection_string": "env.HOME_ASSISTANT_MCP_URL",
         "auth_type": "headers",
         "headers": { "Authorization": "env.HOME_ASSISTANT_MCP_AUTHORIZATION" },
@@ -132,6 +142,7 @@
       {
         "name": "kubernetes",
         "connection_type": "http",
+        "needs_session_stickiness": true,
         "connection_string": "http://kubernetes-mcp.mcp.svc.cluster.local:8000/mcp",
         "auth_type": "headers",
         "headers": { "Authorization": "env.KUBERNETES_MCP_AUTHORIZATION" },
@@ -141,6 +152,7 @@
       {
         "name": "portainer",
         "connection_type": "http",
+        "needs_session_stickiness": true,
         "connection_string": "http://127.0.0.1:17717/mcp",
         "auth_type": "headers",
         "headers": {
@@ -153,6 +165,7 @@
       {
         "name": "proxmox",
         "connection_type": "http",
+        "needs_session_stickiness": true,
         "connection_string": "http://proxmox-mcp.mcp.svc.cluster.local:8000/mcp",
         "auth_type": "headers",
         "headers": { "Authorization": "env.PROXMOX_MCP_AUTHORIZATION" },
@@ -162,6 +175,7 @@
       {
         "name": "shelly_docs",
         "connection_type": "http",
+        "needs_session_stickiness": true,
         "connection_string": "https://shelly-api-docs.mcp.shelly.link/mcp",
         "auth_type": "none",
         "is_code_mode_client": true,
@@ -171,6 +185,7 @@
       {
         "name": "siderolabs_docs",
         "connection_type": "http",
+        "needs_session_stickiness": true,
         "connection_string": "https://docs.siderolabs.com/mcp",
         "auth_type": "none",
         "is_code_mode_client": true,
@@ -180,6 +195,7 @@
       {
         "name": "subgen",
         "connection_type": "http",
+        "needs_session_stickiness": true,
         "connection_string": "http://subgen.mediaplayback.svc.cluster.local:9000/mcp/",
         "auth_type": "headers",
         "headers": { "X-API-Key": "env.SUBGEN_MCP_API_KEY" },
@@ -189,6 +205,7 @@
       {
         "name": "tailscale",
         "connection_type": "http",
+        "needs_session_stickiness": true,
         "connection_string": "http://127.0.0.1:3001/mcp",
         "auth_type": "headers",
         "headers": { "Authorization": "env.TAILSCALE_MCP_AUTHORIZATION" },
@@ -198,6 +215,7 @@
       {
         "name": "talos",
         "connection_type": "http",
+        "needs_session_stickiness": true,
         "connection_string": "http://talos-mcp.mcp.svc.cluster.local:8000/mcp",
         "auth_type": "headers",
         "headers": { "Authorization": "env.TALOS_MCP_AUTHORIZATION" },
@@ -208,6 +226,7 @@
       {
         "name": "themarr",
         "connection_type": "http",
+        "needs_session_stickiness": true,
         "connection_string": "http://themarr.mediaplayback.svc.cluster.local:8080/mcp",
         "auth_type": "headers",
         "headers": { "X-Themarr-Api-Key": "env.THEMARR_MCP_API_KEY" },
@@ -217,6 +236,7 @@
       {
         "name": "truenas",
         "connection_type": "http",
+        "needs_session_stickiness": true,
         "connection_string": "http://truenas-mcp.mcp.svc.cluster.local:8000/mcp",
         "auth_type": "headers",
         "headers": { "Authorization": "env.TRUENAS_MCP_AUTHORIZATION" },
@@ -226,10 +246,22 @@
       {
         "name": "unifi",
         "connection_type": "http",
+        "needs_session_stickiness": true,
         "connection_string": "http://unifi-mcp.mcp.svc.cluster.local:3000/mcp",
         "auth_type": "headers",
         "headers": { "Authorization": "env.UNIFI_MCP_AUTHORIZATION" },
         "is_code_mode_client": true,
+        "tools_to_execute": ["*"]
+      },
+      {
+        "name": "web_iq",
+        "connection_type": "http",
+        "needs_session_stickiness": true,
+        "connection_string": "https://api.microsoft.ai/v3/mcp",
+        "auth_type": "headers",
+        "headers": { "x-apikey": "env.WEB_IQ_API_KEY" },
+        "is_code_mode_client": true,
+        "max_protocol_version": "2025-11-25",
         "tools_to_execute": ["*"]
       }
     ],
