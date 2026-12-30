@@ -37,8 +37,10 @@ Bifrost exposes the in-cluster servers and selected HTTPS upstreams as one endpo
 `kubectl port-forward -n mcp svc/bifrost 8080`.
 
 Configuration lives in `bifrost-config.json`. Bifrost needs a config store to
-run MCP, so it builds a SQLite database on an `emptyDir` from that file on
-every start. Dashboard changes are lost on restart.
+run MCP. SQLite still runs on local `emptyDir` storage, but Litestream now
+restores its config database from TrueNAS before Bifrost starts and replicates
+updates asynchronously. `bifrost-config.json` remains authoritative for
+declared settings; don't rely on dashboard edits to override it.
 
 ### Bifrost prerequisites
 
@@ -74,11 +76,54 @@ every start. Dashboard changes are lost on restart.
    `secret-key-password=api-token`, and the same namespace, context and
    Reflector fields as `bifrost-secrets`. Do not reflect the entire Sure
    deployment credential set.
-6. After the Secrets have synced, deploy both the `mcp` and `mediaplayback`
+6. Provision the [Bifrost backup store](#bifrost-backup-store).
+7. After the Secrets have synced, deploy both the `mcp` and `mediaplayback`
    resources.
 
 Kustomize rolls Bifrost when `bifrost-config.json` changes. Restart
 `deployment/bifrost` after rotating any of the Secrets.
+
+### Bifrost backup store
+
+Deploy [`bifrost-backups.yaml`](../../docker/truenas/bifrost-backups.yaml)
+through Portainer on The Factory, with no public ingress. The stack uses
+`FranzHopper/appdata/bifrost-backups`, an unencrypted application dataset.
+Keep it in the local Appdata snapshot and replication tasks. Before adding
+credentials or data, exclude this dataset from offsite Appdata replication:
+SQLite backups can contain OAuth tokens, and S3 TLS does not encrypt data
+at rest.
+
+- Provision `data/{objects,iam}` and `private` under the dataset,
+  accessible to UID/GID `1000:1000`. Put the TLS certificate (IP SAN
+  `10.10.10.2`), private key and
+  [root credential file](../../docker/truenas/bifrost-backups.env.template)
+  at `private/tls.crt`, `private/tls.key` and `private/root.env`. Restrict access
+  to the private directory and never put these credentials in Git.
+- Create the root-owned, private `bifrost-backups` bucket and a dedicated
+  non-admin S3 identity allowed to list the bucket and read, write and delete
+  objects under `config/`. Litestream needs delete access to prune its history.
+  Keep the root S3 credentials off Kubernetes. Retain backup history with
+  ZFS snapshots of the dataset independent of Litestream's own retention.
+- Create a Vaultwarden Login named `bifrost-backup-secrets` in
+  `kubernetes-secrets` with `secret-key-password=secret-access-key`, a hidden
+  `access-key-id` field, and the same namespace, context and Reflector
+  fields as `bifrost-secrets`. In `mcp`, create the `bifrost-backup-ca`
+  ConfigMap with the CA certificate as `ca.crt`. The init container and
+  sidecar verify the TrueNAS endpoint over HTTPS using that CA.
+
+When switching from an unreplicated pod, preserve any state not declared
+in Git with a consistent SQLite backup before replacing the pod. Copying
+the live `config.db` file alone can miss committed WAL transactions.
+
+The restore init container only skips a confirmed empty replica. An
+unreachable bucket, bad credentials or an invalid restore blocks a new pod
+instead of starting Bifrost with an empty database. An already-running pod can
+keep serving during a TrueNAS outage, but writes not yet replicated can be
+lost if that pod is replaced. This is backup and restore, not HA: use one
+replica with `Recreate` and replace the pod via a Deployment rollout, not by
+deleting the pod directly. `kubectl -n mcp logs deploy/bifrost -c
+restore-config-db` shows the restore result; use `-c litestream` to check
+replication separately from gateway health.
 
 ### Upstream connections
 
@@ -105,8 +150,8 @@ enforced here.
   and reads and writes on the `homelab-operator` key. Both keys use the same
   upstream token; Bifrost enforces the read-only allowlist.
 - Web IQ, Shelly Docs and SideroLabs Docs use their public HTTPS MCP endpoints.
-  Keep using Tailscale Docs directly: Bifrost's disposable SQLite store would
-  lose its OAuth grant when the pod is replaced.
+  Tailscale Docs remains direct-only until its interactive OAuth setup is
+  configured and verified separately.
 
 ### Tool access
 

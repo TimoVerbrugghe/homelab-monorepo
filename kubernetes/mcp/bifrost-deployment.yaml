@@ -9,6 +9,9 @@ metadata:
     app.kubernetes.io/version: "2.10.0"
 spec:
   replicas: 1
+  # Never overlap two writers to the same Litestream replica.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app.kubernetes.io/name: bifrost
@@ -22,6 +25,7 @@ spec:
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
+      terminationGracePeriodSeconds: 60
       securityContext:
         fsGroup: 1000
         runAsGroup: 1000
@@ -30,6 +34,111 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       initContainers:
+        - name: restore-config-db
+          # Keep restore and replication on the same tested Litestream version.
+          image: litestream/litestream:0.5.21
+          args:
+            - restore
+            - -config
+            - /etc/litestream/litestream.yml
+            - -if-db-not-exists
+            - -if-replica-exists
+            - -integrity-check
+            - quick
+            - /app/data/config.db
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: bifrost-backup-secrets
+                  key: access-key-id
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: bifrost-backup-secrets
+                  key: secret-access-key
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+          stdin: false
+          tty: false
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+            - name: config
+              mountPath: /etc/litestream
+              readOnly: true
+            - name: backup-ca
+              mountPath: /etc/backup-ca
+              readOnly: true
+            - name: backup-tmp
+              mountPath: /tmp
+        - name: litestream
+          image: litestream/litestream:0.5.21
+          restartPolicy: Always
+          args:
+            - replicate
+            - -config
+            - /etc/litestream/litestream.yml
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: bifrost-backup-secrets
+                  key: access-key-id
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: bifrost-backup-secrets
+                  key: secret-access-key
+          ports:
+            - name: backup-metrics
+              containerPort: 9090
+          startupProbe:
+            httpGet:
+              path: /metrics
+              port: backup-metrics
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /metrics
+              port: backup-metrics
+            periodSeconds: 20
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+          stdin: false
+          tty: false
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+            - name: config
+              mountPath: /etc/litestream
+              readOnly: true
+            - name: backup-ca
+              mountPath: /etc/backup-ca
+              readOnly: true
+            - name: backup-tmp
+              mountPath: /tmp
         # Tailscale MCP 1.3.4 only accepts a localhost Host header, which Bifrost
         # cannot override. This native sidecar forwards loopback TCP to its Service.
         - name: tailscale-mcp-forward
@@ -241,7 +350,6 @@ spec:
           stdin: false
           tty: false
           volumeMounts:
-            # Disposable: the SQLite config store is rebuilt from config.json on start.
             - name: data
               mountPath: /app/data
             - name: config
@@ -251,12 +359,18 @@ spec:
             - name: tmp
               mountPath: /tmp
       volumes:
+        - name: backup-ca
+          configMap:
+            name: bifrost-backup-ca
+        - name: backup-tmp
+          emptyDir:
+            sizeLimit: 256Mi
         - name: config
           configMap:
             name: bifrost
         - name: data
           emptyDir:
-            sizeLimit: 256Mi
+            sizeLimit: 1Gi
         - name: tmp
           emptyDir:
             medium: Memory

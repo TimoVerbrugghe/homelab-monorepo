@@ -27,6 +27,7 @@ configMapGenerator:
   - name: bifrost
     files:
       - config.json=bifrost-config.json
+      - litestream.yml=bifrost-litestream.yaml
     options:
       labels:
         app.kubernetes.io/component: mcp-gateway
