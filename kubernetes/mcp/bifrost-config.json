@@ -15,6 +15,7 @@
     "enable_logging": false,
     "disable_content_logging": true,
     "enforce_auth_on_inference": true,
+    "mcp_external_client_url": "https://bifrost.timo.be",
     "mcp_server_auth_mode": "headers"
   },
   "governance": {
@@ -108,6 +109,9 @@
         "is_active": true,
         "mcp_configs": [
           { "mcp_client_name": "dawarich", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "google_calendar", "tools_to_execute": ["get_event", "list_calendars", "list_events", "search_events"] },
+          { "mcp_client_name": "google_drive", "tools_to_execute": ["get_file_metadata", "list_recent_files", "read_file_content", "search_files"] },
+          { "mcp_client_name": "google_gmail", "tools_to_execute": ["get_message", "get_thread", "list_labels", "search_threads"] },
           { "mcp_client_name": "home_assistant", "tools_to_execute": ["*"] },
           { "mcp_client_name": "kubernetes", "tools_to_execute": ["*"] },
           { "mcp_client_name": "portainer", "tools_to_execute": ["*"] },
@@ -138,6 +142,54 @@
         "is_code_mode_client": true,
         "max_protocol_version": "2025-11-25",
         "tools_to_execute": ["*"]
+      },
+      {
+        "name": "google_calendar",
+        "connection_type": "http",
+        "needs_session_stickiness": true,
+        "connection_string": "https://calendarmcp.googleapis.com/mcp/v1",
+        "auth_type": "oauth",
+        "oauth_config": {
+          "authorize_url": "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent",
+          "token_url": "https://oauth2.googleapis.com/token",
+          "client_id": "env.BIFROST_GOOGLE_CLIENT_ID",
+          "client_secret": "env.BIFROST_GOOGLE_CLIENT_SECRET",
+          "scopes": ["https://www.googleapis.com/auth/calendar.readonly"]
+        },
+        "is_code_mode_client": true,
+        "tools_to_execute": ["get_event", "list_calendars", "list_events", "search_events"]
+      },
+      {
+        "name": "google_drive",
+        "connection_type": "http",
+        "needs_session_stickiness": true,
+        "connection_string": "https://drivemcp.googleapis.com/mcp/v1",
+        "auth_type": "oauth",
+        "oauth_config": {
+          "authorize_url": "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent",
+          "token_url": "https://oauth2.googleapis.com/token",
+          "client_id": "env.BIFROST_GOOGLE_CLIENT_ID",
+          "client_secret": "env.BIFROST_GOOGLE_CLIENT_SECRET",
+          "scopes": ["https://www.googleapis.com/auth/drive.readonly"]
+        },
+        "is_code_mode_client": true,
+        "tools_to_execute": ["get_file_metadata", "list_recent_files", "read_file_content", "search_files"]
+      },
+      {
+        "name": "google_gmail",
+        "connection_type": "http",
+        "needs_session_stickiness": true,
+        "connection_string": "https://gmailmcp.googleapis.com/mcp/v1",
+        "auth_type": "oauth",
+        "oauth_config": {
+          "authorize_url": "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent",
+          "token_url": "https://oauth2.googleapis.com/token",
+          "client_id": "env.BIFROST_GOOGLE_CLIENT_ID",
+          "client_secret": "env.BIFROST_GOOGLE_CLIENT_SECRET",
+          "scopes": ["https://www.googleapis.com/auth/gmail.readonly"]
+        },
+        "is_code_mode_client": true,
+        "tools_to_execute": ["get_message", "get_thread", "list_labels", "search_threads"]
       },
       {
         "name": "home_assistant",

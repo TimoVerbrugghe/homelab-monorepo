@@ -32,9 +32,10 @@ reclaims idle TrueNAS MCP sessions and their child processes after five minutes
 
 Bifrost exposes the in-cluster servers and selected HTTPS upstreams as one endpoint,
 `https://bifrost-mcp.timo.be/mcp`, in
-[Code Mode](https://docs.getbifrost.ai/mcp/code-mode). Traefik routes only
-`/mcp`; the dashboard and admin API need
-`kubectl port-forward -n mcp svc/bifrost 8080`.
+[Code Mode](https://docs.getbifrost.ai/mcp/code-mode). The
+[dashboard](https://bifrost.timo.be/workspace/mcp-registry) uses a separate
+Cloudflare hostname behind Traefik forward auth and Bifrost's admin login.
+The MCP endpoint still uses Bifrost bearer keys, not browser sign-in.
 
 Configuration lives in `bifrost-config.json`. Bifrost needs a config store to
 run MCP. SQLite still runs on local `emptyDir` storage, but Litestream now
@@ -56,7 +57,8 @@ declared settings; don't rely on dashboard edits to override it.
    controller ignores annotation-only edits, so also set both annotations to
    the same values on the two Secrets in `shared-credentials` with
    `kubectl annotate --overwrite`.
-3. Add the `bifrost-mcp.timo.be` public hostname to the Cloudflare tunnel.
+3. Add `bifrost-mcp.timo.be` and `bifrost.timo.be` to the Kubernetes
+   Cloudflare tunnel, pointing both at Traefik's HTTPS origin.
 4. Create a separate Login named
    `bifrost-operator-secrets` with `secret-key-password=virtual-key` and the
    same namespace, context and Reflector fields as `bifrost-secrets`. Use a
@@ -82,6 +84,32 @@ declared settings; don't rely on dashboard edits to override it.
 
 Kustomize rolls Bifrost when `bifrost-config.json` changes. Restart
 `deployment/bifrost` after rotating any of the Secrets.
+
+### Google Workspace OAuth
+
+The official Gmail, Drive and Calendar MCP servers are declared in Git,
+with shared OAuth sign-in, read-only Google scopes and explicit read-tool
+allowlists. Only `homelab-operator` can use them after authorization; every
+holder of that key acts as the Google account that authorized the server.
+
+1. Follow [Google's Workspace MCP setup guide](https://developers.google.com/workspace/guides/configure-mcp-servers).
+   Enable all three MCP servers and configure consent for `gmail.readonly`,
+   `drive.readonly` and `calendar.readonly`. Create a **Web application**
+   OAuth client marked for use by an AI-powered agent. Register the exact
+   redirect URI `https://bifrost.timo.be/api/oauth/callback`.
+2. In Vaultwarden's `kubernetes-secrets` folder create
+   `bifrost-google-oauth-secrets`. Use the OAuth client secret as the
+   password with `secret-key-password=client-secret`, add a hidden
+   `client-id` field, and use the same namespace, context and `mcp`
+   Reflector settings as `bifrost-secrets`.
+3. Once the Secret is mirrored into `mcp`, restart `deployment/bifrost`.
+   In the MCP Server Catalog, verify each Google server and complete
+   consent in the browser. Until then the entries are pending and the
+   other MCP servers work without the Google Secret.
+
+Bifrost requests offline access for refresh tokens. Google consent settings
+and account policy can still require reauthorization. Treat the TrueNAS
+SQLite backups as credential-bearing once a Google account is connected.
 
 ### Bifrost backup store
 

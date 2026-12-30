@@ -221,6 +221,18 @@ spec:
                 secretKeyRef:
                   name: bifrost-operator-secrets
                   key: virtual-key
+            - name: BIFROST_GOOGLE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: bifrost-google-oauth-secrets
+                  key: client-id
+                  optional: true
+            - name: BIFROST_GOOGLE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bifrost-google-oauth-secrets
+                  key: client-secret
+                  optional: true
             - name: DAWARICH_MCP_TOKEN
               valueFrom:
                 secretKeyRef:
