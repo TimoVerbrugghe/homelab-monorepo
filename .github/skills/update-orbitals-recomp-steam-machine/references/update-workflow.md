@@ -61,7 +61,7 @@ release's notes and launcher code before relying on this behavior.
 
    ```bash
    log="$HOME/Games/OrbitalsRecomp/prepare-$(date +%Y%m%d-%H%M%S).log"
-   systemd-run --user --unit=orbitals-prepare --working-directory="$PWD" \
+   systemd-run --user --collect --unit=orbitals-prepare --working-directory="$PWD" \
      --property="StandardOutput=append:$log" --property=StandardError=inherit \
      systemd-inhibit --what=sleep:idle ./Orbitals-Launcher.sh \
      --prepare --data /home/deck/Games/OrbitalsData --compiler clang --shaders
