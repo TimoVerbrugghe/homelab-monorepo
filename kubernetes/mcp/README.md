@@ -26,6 +26,56 @@ After rotating a Secret, restart the corresponding Deployment: environment
 variables do not update in running containers. TrueNAS gateway readiness only
 checks the listener, not whether its backend credentials work.
 
+## Bifrost gateway
+
+Bifrost exposes the in-cluster servers as one endpoint,
+`https://bifrost-mcp.timo.be/mcp`, in
+[Code Mode](https://docs.getbifrost.ai/mcp/code-mode). Traefik routes only
+`/mcp`; the dashboard and admin API need
+`kubectl port-forward -n mcp svc/bifrost 8080`.
+
+Configuration lives in `bifrost-config.json`. Bifrost needs a config store to
+run MCP, so it builds a SQLite database on an `emptyDir` from that file on
+every start. Dashboard changes are lost on restart.
+
+### Bifrost prerequisites
+
+1. Create a Login named `bifrost-secrets` in Vaultwarden's
+   `kubernetes-secrets` folder. Its password is the virtual key: `sk-bf-`
+   followed by at least 32 random characters. Add a hidden field
+   `admin-password`, set `secret-key-password=virtual-key`,
+   `namespaces=shared-credentials`, `context-name=sectorfive`, and the four
+   Reflector annotations shown under Tailscale below.
+2. Add `mcp` to `reflection-allowed-namespaces` and
+   `reflection-auto-namespaces` on the `themarr-secrets` and `subgen-secrets`
+   Logins. Reflector copies every key of those Secrets into `mcp`.
+3. Add the `bifrost-mcp.timo.be` public hostname to the Cloudflare tunnel.
+4. After the Secrets have synced, deploy both the `mcp` and `mediaplayback`
+   resources.
+
+Restart `deployment/bifrost` after changing the configuration or rotating any
+of these Secrets.
+
+### Upstream connections
+
+Bifrost connects through Service DNS and skips Traefik. Every server still
+receives its own token or API key, because none of them is designed for keyless
+access and NetworkPolicies are not enforced here.
+
+- Proxmox and UniFi allow the Service DNS name in their `Host` allowlists.
+- Tailscale MCP accepts only a localhost `Host` header, so a `socat` sidecar
+  forwards `127.0.0.1:3001` to its Service.
+- Talos is capped at MCP protocol `2025-11-25`; otherwise Bifrost 2.10.0 fails
+  tool discovery.
+
+### Tool access
+
+Anyone with the virtual key can call every tool listed in `tools_to_execute`.
+The lists are read-only. They exclude writes, exec, Helm changes, generic
+Kubernetes resource reads (which can return Secrets), TrueNAS reads that can
+return credentials, and the UniFi executor and batch tools. Review the list
+when upgrading an upstream server.
+
 ## Network isolation
 
 The cluster's current Flannel setup does not enforce NetworkPolicies. The MCP

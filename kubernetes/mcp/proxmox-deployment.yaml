@@ -32,7 +32,7 @@ spec:
           image: ghcr.io/im-xiangda-li/proxmoxmcp-plus:0.7.4
           env:
             - name: MCP_ALLOWED_HOSTS
-              value: proxmox-mcp.timo.be,localhost:*,127.0.0.1:*
+              value: proxmox-mcp.timo.be,proxmox-mcp.mcp.svc.cluster.local:8000,localhost:*,127.0.0.1:*
             - name: MCP_API_KEY
               valueFrom:
                 secretKeyRef:

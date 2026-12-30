@@ -38,3 +38,37 @@ spec:
           port: 3000
         - protocol: TCP
           port: 8000
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: bifrost
+      ports:
+        - protocol: TCP
+          port: 3000
+        - protocol: TCP
+          port: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: bifrost-ingress-from-traefik
+  labels:
+    app.kubernetes.io/component: network-policy
+    app.kubernetes.io/instance: bifrost
+    app.kubernetes.io/name: bifrost
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: bifrost
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - protocol: TCP
+          port: 8080

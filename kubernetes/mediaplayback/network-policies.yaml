@@ -65,6 +65,34 @@ spec:
             matchLabels:
               kubernetes.io/metadata.name: utilities-priv
 ---
+# Allow the Bifrost MCP gateway to reach the Subgen and Themarr MCP endpoints.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-from-bifrost
+  namespace: mediaplayback
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values: [subgen, themarr]
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: mcp
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: bifrost
+      ports:
+        - protocol: TCP
+          port: 8080
+        - protocol: TCP
+          port: 9000
+---
 # Allow intra-namespace traffic (e.g. subgen → Jellyfin, kptv → Plex).
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

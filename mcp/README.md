@@ -15,6 +15,7 @@ backend credentials.
 
 | Server | URL | Authentication and source | Suggested Cloud secret |
 | --- | --- | --- | --- |
+| Bifrost (read-only gateway) | `https://bifrost-mcp.timo.be/mcp` | Bearer: virtual key, the `bifrost-secrets` password | `COPILOT_MCP_BIFROST_TOKEN` |
 | Shelly docs | `https://shelly-api-docs.mcp.shelly.link/mcp` | None | None |
 | SideroLabs docs | `https://docs.siderolabs.com/mcp` | None | None |
 | Tailscale docs | `https://tailscale.mcp.kapa.ai/` | None | None |
@@ -27,6 +28,11 @@ backend credentials.
 | TrueNAS | `https://truenas-mcp.timo.be/mcp` | Bearer: `truenas-mcp-ingress` | `COPILOT_MCP_TRUENAS_HTTP_TOKEN` |
 | Talos | `https://talos-mcp.timo.be/mcp` | Bearer: `talos-mcp-ingress` | `COPILOT_MCP_TALOS_HTTP_TOKEN` |
 | Tailscale | `https://tailscale-mcp.timo.be/mcp` | Bearer: `tailscale-mcp-ingress` | `COPILOT_MCP_TAILSCALE_HTTP_TOKEN` |
+
+Bifrost combines the in-cluster servers (Kubernetes, Proxmox, Subgen,
+Tailscale, Talos, Themarr, TrueNAS and UniFi) into one
+[Code Mode](https://docs.getbifrost.ai/mcp/code-mode) endpoint with a read-only
+tool allowlist. Use the individual servers for other operations.
 
 Use the existing **ha-mcp custom-component** webhook path and keep it private.
 The Subgen trailing slash is required. The Kubernetes token grants cluster-admin

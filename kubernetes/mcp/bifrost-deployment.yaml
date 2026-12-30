@@ -1,0 +1,175 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bifrost
+  labels:
+    app.kubernetes.io/component: mcp-gateway
+    app.kubernetes.io/instance: bifrost
+    app.kubernetes.io/name: bifrost
+    app.kubernetes.io/version: "2.10.0"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bifrost
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: mcp-gateway
+        app.kubernetes.io/instance: bifrost
+        app.kubernetes.io/name: bifrost
+        app.kubernetes.io/version: "2.10.0"
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Tailscale MCP 1.3.4 only accepts a localhost Host header, which Bifrost
+        # cannot override. This native sidecar forwards loopback TCP to its Service.
+        - name: tailscale-mcp-forward
+          image: alpine/socat:1.8.1.3
+          restartPolicy: Always
+          args:
+            - TCP-LISTEN:3001,bind=127.0.0.1,fork,reuseaddr
+            - TCP:tailscale-mcp.mcp.svc.cluster.local:3000
+          resources:
+            limits:
+              cpu: "100m"
+              memory: "64Mi"
+            requests:
+              cpu: "10m"
+              memory: "16Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+          stdin: false
+          tty: false
+      containers:
+        - name: bifrost
+          # Pinned: newer releases change auth defaults and config behaviour.
+          image: maximhq/bifrost:v2.10.0
+          env:
+            - name: BIFROST_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: bifrost-secrets
+                  key: admin-password
+            - name: BIFROST_VIRTUAL_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: bifrost-secrets
+                  key: virtual-key
+            - name: KUBERNETES_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: kubernetes-mcp-ingress
+                  key: token
+            - name: KUBERNETES_MCP_AUTHORIZATION
+              value: Bearer $(KUBERNETES_MCP_TOKEN)
+            - name: PROXMOX_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: proxmox-mcp-ingress
+                  key: token
+            - name: PROXMOX_MCP_AUTHORIZATION
+              value: Bearer $(PROXMOX_MCP_TOKEN)
+            - name: SUBGEN_MCP_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: subgen-secrets
+                  key: AGENT_API_KEY
+            - name: TAILSCALE_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: tailscale-mcp-ingress
+                  key: token
+            - name: TAILSCALE_MCP_AUTHORIZATION
+              value: Bearer $(TAILSCALE_MCP_TOKEN)
+            - name: TALOS_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: talos-mcp-ingress
+                  key: token
+            - name: TALOS_MCP_AUTHORIZATION
+              value: Bearer $(TALOS_MCP_TOKEN)
+            - name: THEMARR_MCP_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: themarr-secrets
+                  key: API_KEY
+            - name: TRUENAS_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: truenas-mcp-ingress
+                  key: token
+            - name: TRUENAS_MCP_AUTHORIZATION
+              value: Bearer $(TRUENAS_MCP_TOKEN)
+            - name: UNIFI_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: unifi-mcp-ingress
+                  key: token
+            - name: UNIFI_MCP_AUTHORIZATION
+              value: Bearer $(UNIFI_MCP_TOKEN)
+          ports:
+            - name: http
+              containerPort: 8080
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            failureThreshold: 30
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+          stdin: false
+          tty: false
+          volumeMounts:
+            # Disposable: the SQLite config store is rebuilt from config.json on start.
+            - name: data
+              mountPath: /app/data
+            - name: config
+              mountPath: /app/data/config.json
+              subPath: config.json
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: config
+          configMap:
+            name: bifrost
+        - name: data
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi
