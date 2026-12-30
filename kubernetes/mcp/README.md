@@ -87,7 +87,7 @@ enforced here.
   Assistant webhook URL is stored as a secret, not in the ConfigMap.
 - Portainer MCP runs as a loopback-only sidecar and calls Portainer over
   certificate-verified HTTPS. Bifrost sends the sidecar gate token and the
-  Portainer API key. Raw Docker and Kubernetes proxy tools are disabled.
+  Portainer API key. Raw Docker and Kubernetes proxy tools are enabled.
 - Shelly Docs and SideroLabs Docs use their public HTTPS MCP endpoints.
   Sure and Tailscale Docs require OAuth authorization-code login. Keep using
   their direct connections: Bifrost's current disposable SQLite store would
@@ -95,18 +95,23 @@ enforced here.
 
 ### Tool access
 
-The existing Copilot key keeps its read-only access and can also search the
-public documentation servers. The separate operator key adds Dawarich location
-data, Home Assistant reads and controls, Portainer reads and workload operations,
-and selected writes on Kubernetes, Subgen, Tailscale, Themarr and TrueNAS.
-Dawarich, Proxmox and Talos expose only reads. UniFi stays read-only because its
-writes are available through a generic executor rather than named tools.
+The read-only `copilot` key has an explicit allowlist and can also search the
+public documentation servers. The `homelab-operator` key can call every tool
+that each connected server offers, matching a direct connection. That includes
+pod exec and run, the raw Docker and Kubernetes proxies, secret reads, Home
+Assistant file access and the UniFi generic executor.
 
-Neither key exposes raw infrastructure proxies, shell execution, Home
-Assistant's template evaluator or arbitrary file access, credential-returning
-reads, or generic access-management tools. Review the client and virtual-key
-allowlists when upgrading an upstream server. Keep the operator key private:
-anyone who has it can access the listed personal data and change live state.
+Limits set on the upstream servers still apply: the Proxmox tool allowlist, the
+Talos policy, the disabled UniFi create, update and delete policies, and the
+Tailscale risk level.
+
+Treat the operator key like your own administrator credentials. The endpoint is
+public, so anyone who has the key can change or destroy live state. Code Mode
+exposes only four meta-tools, so a client cannot prompt for approval per
+upstream tool. Tools added by an upstream upgrade are available to the operator
+key immediately, but never to the read-only key.
+
+A Code Mode script, including all its tool calls, is limited to 300 seconds.
 
 ## Network isolation
 

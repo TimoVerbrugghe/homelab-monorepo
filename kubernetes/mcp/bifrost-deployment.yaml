@@ -68,8 +68,6 @@ spec:
               value: "1"
             - name: PORTAINER_MCP_HTTP_HOST
               value: 127.0.0.1
-            - name: PORTAINER_NO_PROXY
-              value: "1"
             - name: PORTAINER_URL
               value: https://portainer.timo.be
           startupProbe:
