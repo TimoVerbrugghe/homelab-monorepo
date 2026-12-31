@@ -256,10 +256,10 @@ The read-only `copilot` key has an explicit allowlist and can also search the
 public documentation servers and Web IQ. The `homelab-operator` key can call every tool
 that each connected server offers, matching a direct connection. That includes
 pod exec and run, the raw Docker and Kubernetes proxies, secret reads, Home
-Assistant file access and the UniFi generic executor.
+Assistant file access and UniFi's broader read tools.
 
 Limits set on the upstream servers still apply: the Proxmox tool allowlist, the
-Talos policy, the disabled UniFi create, update and delete policies, and the
+Talos policy, UniFi's server-side read-only mode, and the
 Tailscale risk level.
 
 Treat the operator key like your own administrator credentials. The endpoint is
@@ -269,6 +269,41 @@ upstream tool. Tools added by an upstream upgrade are available to the operator
 key immediately, but never to the read-only key.
 
 A Code Mode script, including all its tool calls, is limited to 300 seconds.
+
+## UniFi
+
+The [upstream suite](https://github.com/sirkirby/unifi-mcp#servers) ships
+separate servers for each UniFi application. The original `unifi` client and
+its direct HTTPS endpoint still serve **Network** only.
+
+| Bifrost client | Server | Read-only `copilot` key |
+| --- | --- | --- |
+| `unifi` | Network `0.64.2`: clients, devices, configuration and incidents | Existing client details, incident evidence and tool index |
+| `unifi_innerspace` | InnerSpace `0.6.1`: floor plans, walls and device placement | Application status, floor plan list and tool index |
+| `unifi_protect` | Protect `0.25.1`: cameras, detections and recordings | Camera details by ID, bounded incident evidence and tool index |
+
+Protect and InnerSpace have ClusterIP Services only. Bifrost uses the same
+`unifi-mcp-ingress` bearer for all three internal connections; no credentials
+are copied to new namespaces. The pods use the existing `unifi-mcp-controller`
+login over verified TLS. Set permissions on that login for the installed apps
+it needs to read. All three explicitly disable create, update and delete and
+set server-side read-only mode, including for the operator key. Camera media
+and floor plan images are not exposed by the shared `copilot` key.
+
+After rotating the shared bearer, restart Bifrost and all three UniFi
+Deployments. After rotating the controller login, restart just the UniFi
+Deployments. TCP probes only check the listeners. After rollout, verify tool
+discovery and a read through Bifrost for each client with the intended key.
+
+Access and Drive are intentionally excluded. Site Manager is not enabled:
+it needs a separate [Site Manager-only API key](https://github.com/sirkirby/unifi-mcp/tree/main/apps/sitemanager#configure)
+for `api.ui.com`, not a local controller login. Keep that key in its own
+Vaultwarden Login reflected only to `mcp` before adding the server. It can
+read every console the issuing account can see.
+
+Intelligence is a client-side skills bundle, not an MCP server. The
+[UniFi Bifrost skill](../../.github/skills/unifi-bifrost/SKILL.md) covers
+read-only investigations across Network and Protect without the vendor relay.
 
 ## Network isolation
 

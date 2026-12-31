@@ -98,6 +98,14 @@
             "tools_to_execute": ["unifi_get_client_details", "unifi_get_incident_evidence", "unifi_tool_index"]
           },
           {
+            "mcp_client_name": "unifi_innerspace",
+            "tools_to_execute": ["innerspace_get_status", "innerspace_list_floor_plans", "innerspace_tool_index"]
+          },
+          {
+            "mcp_client_name": "unifi_protect",
+            "tools_to_execute": ["protect_get_camera", "protect_get_incident_evidence", "protect_tool_index"]
+          },
+          {
             "mcp_client_name": "web_iq",
             "tools_to_execute": [
               "auto", "autosuggest", "browse", "finance", "images",
@@ -131,6 +139,8 @@
           { "mcp_client_name": "themarr", "tools_to_execute": ["*"] },
           { "mcp_client_name": "truenas", "tools_to_execute": ["*"] },
           { "mcp_client_name": "unifi", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "unifi_innerspace", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "unifi_protect", "tools_to_execute": ["*"] },
           { "mcp_client_name": "web_iq", "tools_to_execute": ["*"] }
         ]
       }
@@ -394,10 +404,32 @@
       },
       {
         "name": "unifi",
-        "description": "UniFi network operations and diagnostics: clients, devices, incidents, sites and available network actions.",
+        "description": "UniFi Network: clients, devices, network configuration and time-bounded incident evidence.",
         "connection_type": "http",
         "needs_session_stickiness": true,
         "connection_string": "http://unifi-mcp.mcp.svc.cluster.local:3000/mcp",
+        "auth_type": "headers",
+        "headers": { "Authorization": "env.UNIFI_MCP_AUTHORIZATION" },
+        "is_code_mode_client": true,
+        "tools_to_execute": ["*"]
+      },
+      {
+        "name": "unifi_innerspace",
+        "description": "UniFi InnerSpace: floor plans, walls and placements of network devices.",
+        "connection_type": "http",
+        "needs_session_stickiness": true,
+        "connection_string": "http://unifi-innerspace-mcp.mcp.svc.cluster.local:3005/mcp",
+        "auth_type": "headers",
+        "headers": { "Authorization": "env.UNIFI_MCP_AUTHORIZATION" },
+        "is_code_mode_client": true,
+        "tools_to_execute": ["*"]
+      },
+      {
+        "name": "unifi_protect",
+        "description": "UniFi Protect: cameras, detections, recordings and time-bounded incident evidence.",
+        "connection_type": "http",
+        "needs_session_stickiness": true,
+        "connection_string": "http://unifi-protect-mcp.mcp.svc.cluster.local:3001/mcp",
         "auth_type": "headers",
         "headers": { "Authorization": "env.UNIFI_MCP_AUTHORIZATION" },
         "is_code_mode_client": true,

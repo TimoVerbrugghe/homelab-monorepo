@@ -51,6 +51,32 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
+  name: unifi-apps-ingress-from-bifrost
+  labels:
+    app.kubernetes.io/component: network-policy
+    app.kubernetes.io/instance: mcp
+    app.kubernetes.io/name: mcp
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values: [unifi-innerspace-mcp, unifi-protect-mcp]
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: bifrost
+      ports:
+        - protocol: TCP
+          port: 3001
+        - protocol: TCP
+          port: 3005
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
   name: bifrost-ingress-from-traefik
   labels:
     app.kubernetes.io/component: network-policy

@@ -23,7 +23,7 @@ backend credentials.
 | Themarr | `https://themarr.timo.be/mcp` | `X-Themarr-Api-Key`: `themarr-mcp-auth` key `API_KEY` | `COPILOT_MCP_THEMARR_API_KEY` |
 | Subgen | `https://subgen.timo.be/mcp/` | `X-API-Key`: `subgen-mcp-auth` key `AGENT_API_KEY` | `COPILOT_MCP_SUBGEN_API_KEY` |
 | Home Assistant | `https://hass.timo.be/<ha-mcp-webhook-path>` | Bearer: Home Assistant long-lived access token | `COPILOT_MCP_HA_TOKEN` |
-| UniFi | `https://unifi-mcp.timo.be/mcp` | Bearer: `unifi-mcp-ingress` | `COPILOT_MCP_UNIFI_HTTP_TOKEN` |
+| UniFi Network | `https://unifi-mcp.timo.be/mcp` | Bearer: `unifi-mcp-ingress` | `COPILOT_MCP_UNIFI_HTTP_TOKEN` |
 | Proxmox | `https://proxmox-mcp.timo.be/mcp` | Bearer: `proxmox-mcp-ingress` | `COPILOT_MCP_PROXMOX_HTTP_TOKEN` |
 | Kubernetes | `https://kubernetes-mcp.timo.be/mcp` | Bearer: `kubernetes-mcp-ingress` | `COPILOT_MCP_KUBERNETES_TOKEN` |
 | TrueNAS | `https://truenas-mcp.timo.be/mcp` | Bearer: `truenas-mcp-ingress` | `COPILOT_MCP_TRUENAS_HTTP_TOKEN` |
@@ -42,6 +42,11 @@ OAuth connection is unchanged. Tailscale Docs requires
 for both keys.
 Google Workspace and [Microsoft personal](../kubernetes/mcp/README.md#microsoft-personal-oauth)
 are operator-only and require consent in the Bifrost dashboard.
+
+Bifrost exposes [UniFi Network, Protect and InnerSpace](../kubernetes/mcp/README.md#unifi).
+Use `unifi` for Network, `unifi_protect` for camera metadata and events, and
+`unifi_innerspace` for floor plan metadata. The direct UniFi endpoint above
+still serves Network only. Access, Drive and Site Manager are not configured.
 
 Use the existing **ha-mcp custom-component** webhook path and keep it private.
 The Subgen trailing slash is required. The Kubernetes token grants cluster-admin
