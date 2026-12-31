@@ -285,14 +285,7 @@ spec:
               value: "17719"
             - name: MCP_NIXOS_TRANSPORT
               value: http
-          startupProbe:
-            exec:
-              command:
-                - python3
-                - -c
-                - "import socket; socket.create_connection(('127.0.0.1', 17719), timeout=1).close()"
-            failureThreshold: 30
-            periodSeconds: 2
+          # The rolling image is distroless; do not gate Bifrost on an exec probe.
           resources:
             limits:
               cpu: "500m"
