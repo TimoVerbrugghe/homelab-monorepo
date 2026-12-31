@@ -15,7 +15,7 @@ backend credentials.
 
 | Server | URL | Authentication and source | Suggested Cloud secret |
 | --- | --- | --- | --- |
-| Bifrost (read-only key) | `https://bifrost-mcp.timo.be/mcp` | Bearer: virtual key, the `bifrost-secrets` password | `COPILOT_MCP_BIFROST_TOKEN` |
+| Bifrost (`copilot` key) | `https://bifrost-mcp.timo.be/mcp` | Bearer: virtual key, the `bifrost-secrets` password | `COPILOT_MCP_BIFROST_TOKEN` |
 | Bifrost (operator key) | same endpoint | Bearer: virtual key, the `bifrost-operator-secrets` password | Keep in a trusted, private client |
 | Shelly docs | `https://shelly-api-docs.mcp.shelly.link/mcp` | None | None |
 | SideroLabs docs | `https://docs.siderolabs.com/mcp` | None | None |
@@ -32,7 +32,7 @@ backend credentials.
 
 Bifrost combines the homelab and public documentation servers into one
 [Code Mode](https://docs.getbifrost.ai/mcp/code-mode) endpoint. The
-read-only key covers Kubernetes, Proxmox, Subgen, Sure, Tailscale, Talos,
+`copilot` key covers Kubernetes, Proxmox, Subgen, Sure, Tailscale, Talos,
 Themarr, TrueNAS, UniFi, Web IQ, Shelly Docs, SideroLabs Docs and Tailscale
 Docs. The operator
 key adds Dawarich, Home Assistant and Portainer and allows upstream write tools,
@@ -47,6 +47,26 @@ Bifrost exposes [UniFi Network, Protect and InnerSpace](../kubernetes/mcp/README
 Use `unifi` for Network, `unifi_protect` for camera metadata and events, and
 `unifi_innerspace` for floor plan metadata. The direct UniFi endpoint above
 still serves Network only. Access, Drive and Site Manager are not configured.
+
+Some servers are only reachable through Bifrost and have no direct URL:
+
+| Bifrost name | Covers |
+| --- | --- |
+| `arr` | Sonarr, Radarr, Prowlarr, TRaSH guides |
+| `seerr` | Media requests |
+| `jellyfin` | Jellyfin, with full administrator rights |
+| `plex` | Plex |
+| `qbittorrent` | Downloads |
+| `nextcloud` | Personal files, calendar, contacts, mail and more |
+| `cloudflare` | Cloudflare account API, with the permissions granted at sign-in |
+| `cloudflare_docs`, `deepwiki`, `context7`, `nixos_docs` | Documentation |
+
+**Both gateway keys can use every tool, including writes and deletes, on these
+servers and on `tailscale`.** The `copilot` key is therefore not read-only:
+treat it like an administrator credential.
+
+See [media, Nextcloud, Cloudflare and docs servers](../kubernetes/mcp/README.md#media-nextcloud-cloudflare-and-docs-servers)
+for setup.
 
 Use the existing **ha-mcp custom-component** webhook path and keep it private.
 The Subgen trailing slash is required. The Kubernetes token grants cluster-admin

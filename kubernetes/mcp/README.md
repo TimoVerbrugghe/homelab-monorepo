@@ -197,6 +197,54 @@ Bifrost discovers the OAuth endpoints and registers itself; no Vaultwarden
 Login is needed. Both gateway keys can search and fetch public docs using
 the shared authorization, subject to Kapa's rate limits.
 
+### Media, Nextcloud, Cloudflare and docs servers
+
+These servers follow upstream `latest` tags, which Keel polls daily, so an
+upstream release can add tools or change behaviour without review. They have no
+IngressRoute; only Bifrost calls them.
+
+| Deployment | Upstream | How Bifrost authenticates |
+| --- | --- | --- |
+| `arr-mcp` | [mcp-arr](https://github.com/aplaceforallmystuff/mcp-arr) behind supergateway | Bearer token |
+| `seerr-mcp` | [overseerr-mcp](https://github.com/jhomen368/overseerr-mcp) behind supergateway | Bearer token |
+| `plex-mcp` | [plex-mcp-server](https://github.com/niavasha/plex-mcp-server) behind supergateway | Bearer token |
+| `jellyfin-mcp` | [jellyfin-mcp](https://github.com/jaredtrent/jellyfin-mcp) | Bearer token |
+| `qbittorrent-mcp` | [qbittorrent-mcp-rs](https://github.com/nicholaswilde/qbittorrent-mcp-rs), legacy SSE | Bearer token |
+| `nextcloud-mcp` | [nextcloud-mcp-server](https://github.com/cbcoutinho/nextcloud-mcp-server), pass-through mode | Your Nextcloud app password |
+| `nixos-mcp` sidecar in Bifrost | [mcp-nixos](https://github.com/utensils/mcp-nixos) | Pod loopback only |
+
+Provision the credentials as Logins in `kubernetes-secrets`, one key per
+Secret, with `namespaces=shared-credentials`, `context-name=sectorfive` and the
+four Reflector annotations shown under Tailscale below.
+
+| Login | `secret-key-password` | Password |
+| --- | --- | --- |
+| `arr-mcp-ingress`, `seerr-mcp-ingress`, `plex-mcp-ingress`, `jellyfin-mcp-ingress`, `qbittorrent-mcp-ingress` | `token` | A distinct random token of at least 32 characters |
+| `prowlarr-api-key` | `api-key` | Prowlarr API key |
+| `seerr-api-key` | `api-key` | Seerr API key |
+| `jellyfin-mcp-api-key` | `api-key` | A Jellyfin API key for this server only |
+| `nextcloud-mcp-auth` | `authorization` | `Basic`, a space, then base64 of `username:app-password` |
+
+Also add `mcp` to the two namespace annotations of the existing
+`sonarr-api-key`, `radarr-api-key`, `plex-token` and
+`keel-qbittorrent-credential` Logins. Annotation-only edits don't sync, so
+apply the same values to each Secret in `shared-credentials` with
+`kubectl annotate --overwrite`.
+
+A Jellyfin API key has full administrator rights. The Nextcloud app password
+(**Personal settings > Security**) grants access to everything that user can
+reach. Bifrost starts without these Secrets; the affected server stays
+unavailable until they exist. Restart `deployment/bifrost` after creating them.
+
+For `cloudflare`, open the
+[MCP Server Catalog](https://bifrost.timo.be/workspace/mcp-registry), click
+**Authorize** and choose the permissions on Cloudflare's consent screen. Both
+gateway keys get whatever you grant there, including write access.
+`cloudflare_docs`,
+`deepwiki` and `context7` are public and need no credential. Queries sent to
+them leave the homelab, so don't include private details. DeepWiki and Context7
+return third-party content that can contain prompt injection.
+
 ### Bifrost backup store
 
 Deploy [`bifrost-backups.yaml`](../../docker/truenas/bifrost-backups.yaml)
@@ -251,6 +299,8 @@ enforced here.
 - Proxmox and UniFi allow the Service DNS name in their `Host` allowlists.
 - The `socat` sidecar forwards `127.0.0.1:3001` to the Tailscale MCP Service,
   keeping the upstream's default localhost `Host` validation enabled.
+- qbittorrent-mcp-rs reads its connection settings from variables with a
+  doubled prefix, such as `QBITTORRENT_QBITTORRENT_HOST`.
 - Talos is capped at MCP protocol `2025-11-25` for Bifrost tool discovery.
 - Dawarich and Home Assistant use their authenticated HTTPS endpoints. The Home
   Assistant webhook URL is stored as a secret, not in the ConfigMap.
@@ -268,8 +318,11 @@ enforced here.
 
 ### Tool access
 
-The read-only `copilot` key has an explicit allowlist and can also search the
-public documentation servers and Web IQ. The `homelab-operator` key can call every tool
+The `copilot` key is limited to an explicit read allowlist for most servers and
+can also search the public documentation servers and Web IQ. The exceptions are
+`arr`, `seerr`, `jellyfin`, `plex`, `qbittorrent`, `nextcloud`, `cloudflare`
+and `tailscale`, where it can call every tool, including writes and deletes.
+The `homelab-operator` key can call every tool
 that each connected server offers, matching a direct connection. That includes
 pod exec and run, the raw Docker and Kubernetes proxies, secret reads, Home
 Assistant file access and UniFi's broader read tools.
@@ -278,11 +331,11 @@ Limits set on the upstream servers still apply: the Proxmox tool allowlist, the
 Talos policy, UniFi's server-side read-only mode, and the
 Tailscale risk level.
 
-Treat the operator key like your own administrator credentials. The endpoint is
-public, so anyone who has the key can change or destroy live state. Code Mode
+Treat both keys like your own administrator credentials. The endpoint is
+public, so anyone who has a key can change or destroy live state. Code Mode
 exposes only four meta-tools, so a client cannot prompt for approval per
-upstream tool. Tools added by an upstream upgrade are available to the operator
-key immediately, but never to the read-only key.
+upstream tool. Tools added by an upstream upgrade are available immediately to
+the operator key, and to the `copilot` key on the servers listed above.
 
 A Code Mode script, including all its tool calls, is limited to 300 seconds.
 
@@ -361,8 +414,9 @@ restart `deployment/tailscale-mcp` if it is already running.
 The server permits read, write and admin tools, including destructive
 operations. Anyone with the bearer token can invoke the operations allowed by
 the OAuth client's scopes. API-backed tools do not require joining the
-tailnet; tools that depend on the local Tailscale CLI or daemon, including
-Tailnet Lock status, are not available in the standalone server image.
+tailnet; tools that depend on the local Tailscale CLI or daemon, such as
+`get_network_status`, `ping_peer`, `connect_network` and Tailnet Lock status,
+are not available in the standalone server image.
 
 ## Talos configuration and policy
 

@@ -1,0 +1,141 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: seerr-mcp
+  annotations:
+    keel.sh/initContainers: "true"
+    keel.sh/match-tag: "true"
+    keel.sh/policy: force
+    keel.sh/pollSchedule: "@every 24h"
+    keel.sh/trigger: poll
+  labels:
+    app.kubernetes.io/component: mcp-server
+    app.kubernetes.io/instance: seerr-mcp
+    app.kubernetes.io/name: seerr-mcp
+    app.kubernetes.io/version: latest
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: seerr-mcp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: mcp-server
+        app.kubernetes.io/instance: seerr-mcp
+        app.kubernetes.io/name: seerr-mcp
+        app.kubernetes.io/version: latest
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 65532
+        runAsGroup: 65532
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Upstream has no HTTP authentication, so run its stdio app behind supergateway.
+        # The image ships no package.json; Node needs one to load the ES modules.
+        - name: copy-app
+          image: ghcr.io/jhomen368/overseerr-mcp:latest
+          imagePullPolicy: Always
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              cp -R /app/build /app/node_modules /opt/app/
+              echo '{"type":"module"}' >/opt/app/package.json
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "128Mi"
+            requests:
+              cpu: "50m"
+              memory: "32Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+          stdin: false
+          tty: false
+          volumeMounts:
+            - name: app
+              mountPath: /opt/app
+      containers:
+        - name: gateway
+          image: ghcr.io/supercorp-ai/supergateway:latest
+          imagePullPolicy: Always
+          args:
+            - --stdio
+            - node /opt/app/build/index.js
+            - --outputTransport
+            - streamableHttp
+            - --stateful
+            - --sessionTimeout
+            - "300000"
+            - --port
+            - "8000"
+            - --healthEndpoint
+            - /healthz
+            - --logLevel
+            - none
+          env:
+            - name: HOME
+              value: /tmp
+            - name: HTTP_MODE
+              value: "false"
+            - name: SUPERGATEWAY_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: seerr-mcp-ingress
+                  key: token
+            - name: SEERR_URL
+              value: http://thefactory.local.timo.be:14003
+            - name: SEERR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: seerr-api-key
+                  key: api-key
+          ports:
+            - name: http
+              containerPort: 8000
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+          stdin: false
+          tty: false
+          volumeMounts:
+            - name: app
+              mountPath: /opt/app
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: app
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi
