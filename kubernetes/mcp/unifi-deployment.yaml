@@ -71,14 +71,6 @@ spec:
               value: "true"
             - name: UNIFI_MCP_STDIO_ENABLED
               value: "false"
-            - name: UNIFI_POLICY_CREATE
-              value: "false"
-            - name: UNIFI_POLICY_UPDATE
-              value: "false"
-            - name: UNIFI_POLICY_DELETE
-              value: "false"
-            - name: UNIFI_READ_ONLY
-              value: "true"
           ports:
             - name: http
               containerPort: 3000
@@ -181,14 +173,6 @@ spec:
                 secretKeyRef:
                   name: unifi-mcp-controller
                   key: password
-            - name: UNIFI_POLICY_CREATE
-              value: "false"
-            - name: UNIFI_POLICY_DELETE
-              value: "false"
-            - name: UNIFI_POLICY_UPDATE
-              value: "false"
-            - name: UNIFI_READ_ONLY
-              value: "true"
             - name: UNIFI_USERNAME
               valueFrom:
                 secretKeyRef:
@@ -299,15 +283,7 @@ spec:
                 secretKeyRef:
                   name: unifi-mcp-controller
                   key: password
-            - name: UNIFI_POLICY_CREATE
-              value: "false"
-            - name: UNIFI_POLICY_DELETE
-              value: "false"
-            - name: UNIFI_POLICY_UPDATE
-              value: "false"
             - name: UNIFI_PROTECT_VERIFY_SSL
-              value: "true"
-            - name: UNIFI_READ_ONLY
               value: "true"
             - name: UNIFI_USERNAME
               valueFrom:

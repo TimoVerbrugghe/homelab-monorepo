@@ -21,6 +21,13 @@ resources:
   - truenas-network.yaml
   - unifi-deployment.yaml
   - unifi-network.yaml
+  - arr-deployment.yaml
+  - jellyfin-deployment.yaml
+  - nextcloud-deployment.yaml
+  - plex-deployment.yaml
+  - qbittorrent-deployment.yaml
+  - seerr-deployment.yaml
+  - media-network.yaml
   - network-policy.yaml
 # The hash suffix rolls Bifrost whenever its config changes.
 configMapGenerator:

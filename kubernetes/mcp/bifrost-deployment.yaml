@@ -271,6 +271,45 @@ spec:
               readOnly: true
             - name: microsoft-personal-tmp
               mountPath: /tmp
+        # mcp-nixos has no authentication, so it only listens on pod loopback.
+        - name: nixos-mcp
+          image: ghcr.io/utensils/mcp-nixos:latest
+          imagePullPolicy: Always
+          restartPolicy: Always
+          env:
+            - name: HOME
+              value: /tmp
+            - name: MCP_NIXOS_HOST
+              value: 127.0.0.1
+            - name: MCP_NIXOS_PORT
+              value: "17719"
+            - name: MCP_NIXOS_TRANSPORT
+              value: http
+          startupProbe:
+            exec:
+              command:
+                - python3
+                - -c
+                - "import socket; socket.create_connection(('127.0.0.1', 17719), timeout=1).close()"
+            failureThreshold: 30
+            periodSeconds: 2
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+            requests:
+              cpu: "10m"
+              memory: "96Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+          stdin: false
+          tty: false
+          volumeMounts:
+            - name: nixos-tmp
+              mountPath: /tmp
       containers:
         - name: bifrost
           image: maximhq/bifrost:latest
@@ -410,6 +449,54 @@ spec:
                 secretKeyRef:
                   name: bifrost-operator-secrets
                   key: web-iq-api-key
+            # Optional so that a missing Login never stops the gateway.
+            - name: ARR_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: arr-mcp-ingress
+                  key: token
+                  optional: true
+            - name: ARR_MCP_AUTHORIZATION
+              value: Bearer $(ARR_MCP_TOKEN)
+            - name: JELLYFIN_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: jellyfin-mcp-ingress
+                  key: token
+                  optional: true
+            - name: JELLYFIN_MCP_AUTHORIZATION
+              value: Bearer $(JELLYFIN_MCP_TOKEN)
+            # The Login holds the complete "Basic <base64 user:app-password>" value.
+            - name: NEXTCLOUD_MCP_AUTHORIZATION
+              valueFrom:
+                secretKeyRef:
+                  name: nextcloud-mcp-auth
+                  key: authorization
+                  optional: true
+            - name: PLEX_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: plex-mcp-ingress
+                  key: token
+                  optional: true
+            - name: PLEX_MCP_AUTHORIZATION
+              value: Bearer $(PLEX_MCP_TOKEN)
+            - name: QBITTORRENT_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: qbittorrent-mcp-ingress
+                  key: token
+                  optional: true
+            - name: QBITTORRENT_MCP_AUTHORIZATION
+              value: Bearer $(QBITTORRENT_MCP_TOKEN)
+            - name: SEERR_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: seerr-mcp-ingress
+                  key: token
+                  optional: true
+            - name: SEERR_MCP_AUTHORIZATION
+              value: Bearer $(SEERR_MCP_TOKEN)
           ports:
             - name: http
               containerPort: 8080
@@ -469,6 +556,9 @@ spec:
           emptyDir:
             medium: Memory
             sizeLimit: 32Mi
+        - name: nixos-tmp
+          emptyDir:
+            sizeLimit: 128Mi
         - name: tmp
           emptyDir:
             medium: Memory

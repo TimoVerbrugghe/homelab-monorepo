@@ -20,9 +20,10 @@ description: 'Read UniFi Network, Protect and InnerSpace through Bifrost Code Mo
 
 ## Gotchas
 
-- The shared `copilot` key exposes selected direct reads, not generic
-  executors, camera media or floor plan images. Report missing data or tools
-  rather than switching keys. The direct UniFi endpoint has Network only.
+- Both Bifrost keys expose every tool, including writes and deletes. For an
+  investigation, use reads only; change configuration only when the user asks,
+  and preview with `confirm=false` first. Report missing data or tools rather
+  than switching keys. The direct UniFi endpoint has Network only.
 - Do not fetch recordings, camera images or stream URLs for a connectivity
   diagnosis. Report only relevant details from the camera and network results.
 - Intelligence provides client skills, not another Bifrost stub. Access,

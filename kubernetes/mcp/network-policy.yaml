@@ -48,6 +48,35 @@ spec:
         - protocol: TCP
           port: 8000
 ---
+# These servers have no IngressRoute; only Bifrost calls them.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mcp-ingress-from-bifrost
+  labels:
+    app.kubernetes.io/component: network-policy
+    app.kubernetes.io/instance: mcp
+    app.kubernetes.io/name: mcp
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values: [arr-mcp, jellyfin-mcp, nextcloud-mcp, plex-mcp, qbittorrent-mcp, seerr-mcp]
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: bifrost
+      ports:
+        - protocol: TCP
+          port: 3000
+        - protocol: TCP
+          port: 8000
+        - protocol: TCP
+          port: 8080
+---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

@@ -25,6 +25,9 @@ spec:
         app.kubernetes.io/instance: talos-mcp
         app.kubernetes.io/name: talos-mcp
         app.kubernetes.io/version: latest
+      annotations:
+        # Bump to roll the pod after a policy change; it is only read at startup.
+        homelab.io/policy-revision: "2"
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false

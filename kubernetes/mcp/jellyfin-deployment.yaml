@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jellyfin-mcp
+  annotations:
+    keel.sh/match-tag: "true"
+    keel.sh/policy: force
+    keel.sh/pollSchedule: "@every 24h"
+    keel.sh/trigger: poll
+  labels:
+    app.kubernetes.io/component: mcp-server
+    app.kubernetes.io/instance: jellyfin-mcp
+    app.kubernetes.io/name: jellyfin-mcp
+    app.kubernetes.io/version: latest
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: jellyfin-mcp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: mcp-server
+        app.kubernetes.io/instance: jellyfin-mcp
+        app.kubernetes.io/name: jellyfin-mcp
+        app.kubernetes.io/version: latest
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsGroup: 65532
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: jellyfin-mcp
+          image: ghcr.io/jaredtrent/jellyfin-mcp:latest
+          imagePullPolicy: Always
+          args: ["--http", "--addr", "0.0.0.0:8080"]
+          env:
+            - name: HTTP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: jellyfin-mcp-ingress
+                  key: token
+            - name: JELLYFIN_URL
+              value: http://jellyfin.mediaplayback.svc.cluster.local:8096
+            - name: JELLYFIN_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: jellyfin-mcp-api-key
+                  key: api-key
+          ports:
+            - name: http
+              containerPort: 8080
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+          stdin: false
+          tty: false
