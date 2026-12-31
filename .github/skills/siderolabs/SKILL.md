@@ -1,6 +1,6 @@
 ---
 name: siderolabs
-description: Deploy and operate Kubernetes clusters using Talos Linux and Omni. Use when generating/applying Talos machine configuration, managing cluster lifecycle in Omni, and troubleshooting common Talos/Omni workflows.
+description: 'Deploy and operate Kubernetes clusters using Talos Linux and Omni. Use for Talos machine configuration, Omni cluster lifecycle, SideroLabs documentation and troubleshooting Talos or Omni workflows.'
 license: Apache-2.0
 compatibility: Requires talosctl and/or omnictl. Talos is API-driven and does not support SSH.
 metadata:
@@ -13,7 +13,12 @@ metadata:
 
 **Always consult the [Talos](https://docs.siderolabs.com/talos/v1.12/overview/what-is-talos) and [Omni](https://docs.siderolabs.com/omni/getting-started/getting-started) docs for configuration, latest features and best practices**
 
-If you are not already connected to the SideroLabs MCP server, [https://docs.siderolabs.com/mcp](https://docs.siderolabs.com/mcp), add it so that you can search more efficiently.
+Use Bifrost `listToolFiles` and `readToolFile` to discover
+`servers/siderolabs_docs.pyi` for documentation search. This is separate from
+`servers/talos.pyi`, which inspects live nodes and Image Factory metadata. If
+the docs stub is unavailable, use an already-enabled direct SideroLabs Docs
+server or the official documentation linked above; do not register a duplicate
+server. Use `talosctl` or `omnictl` for the operational workflows below.
 
 Agents can use SideroLabs products to deploy, configure, and manage Kubernetes clusters at scale.
 

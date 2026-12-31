@@ -66,11 +66,19 @@ test an authenticated tool call from each intended client.
   available in the app. Manage installed servers under **Installed**.
 
 If Bifrost is enabled in the session, you do not need to register its upstream
-servers separately. Copilot sees Bifrost's Code Mode discovery and execution
-tools, not separate Portainer, Sure, or Kubernetes tools. Copilot can discover
-those tools through Bifrost; if it doesn't, name Bifrost in the request and
-specify the upstreams. A routing skill should point to live discovery and
-explain the key permissions rather than duplicate the tool catalog.
+servers separately. Set `"deferTools": "never"` on the existing `bifrost` entry
+in `~/.copilot/mcp-config.json` to keep its four tools visible without disabling
+tool search globally. Start a new session after changing the client settings.
+Disable duplicate registrations under **Customize > Installed**; keeping direct
+Kubernetes and Talos disabled rather than deleting them gives you a fallback
+when their endpoints are reachable but Bifrost is not.
+
+Copilot discovers upstreams through `listToolFiles`, which advertises live
+descriptions for the selected key, and reads their signatures with
+`readToolFile`. No separate routing catalog is needed. Use `microsoft_personal`
+for personal Microsoft data, not work or school accounts.
+`executeToolCode` approval covers the entire call, not each tool within it.
+Do not grant standing approval to operator-key execution.
 
 Personal configuration files are not secret stores. Do not commit credentials,
 webhook paths, or populated headers. Check that the selected client actually
@@ -78,8 +86,8 @@ receives its secret and can call a read-only tool after setup.
 
 ## Local servers and connector
 
-These are not hosted by the Kubernetes MCP gateway and require the indicated
-runtime where the client runs:
+These are direct alternatives or separate integrations. Only Portainer is also
+available through Bifrost; its local registration is optional.
 
 | Server | Command and configuration |
 | --- | --- |

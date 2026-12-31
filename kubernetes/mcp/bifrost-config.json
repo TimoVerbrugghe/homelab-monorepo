@@ -140,6 +140,7 @@
     "client_configs": [
       {
         "name": "dawarich",
+        "description": "Location history: recent position, travel timelines, visited places, trips and travel statistics.",
         "connection_type": "http",
         "needs_session_stickiness": true,
         "connection_string": "https://dawarich.timo.be/api/v1/mcp",
@@ -151,6 +152,7 @@
       },
       {
         "name": "google_calendar",
+        "description": "Google Calendar: calendars, event search and scheduling, and free/busy availability.",
         "connection_type": "http",
         "needs_session_stickiness": true,
         "connection_string": "https://calendarmcp.googleapis.com/mcp/v1",
@@ -172,6 +174,7 @@
       },
       {
         "name": "google_drive",
+        "description": "Google Drive: find and read files, folders and metadata; manage Drive files and comments.",
         "connection_type": "http",
         "needs_session_stickiness": true,
         "connection_string": "https://drivemcp.googleapis.com/mcp/v1",
@@ -191,6 +194,7 @@
       },
       {
         "name": "google_gmail",
+        "description": "Gmail: search mail and threads, read messages, and manage drafts, labels and filters.",
         "connection_type": "http",
         "needs_session_stickiness": true,
         "connection_string": "https://gmailmcp.googleapis.com/mcp/v1",
@@ -212,6 +216,7 @@
       },
       {
         "name": "home_assistant",
+        "description": "Home Assistant smart home: devices, entity states and history, automations, dashboards and services.",
         "connection_type": "http",
         "needs_session_stickiness": true,
         "connection_string": "env.HOME_ASSISTANT_MCP_URL",
@@ -223,6 +228,7 @@
       },
       {
         "name": "kubernetes",
+        "description": "Live Kubernetes cluster: namespaces, workloads, pods, logs, events, resource metrics and Helm releases.",
         "connection_type": "http",
         "needs_session_stickiness": true,
         "connection_string": "http://kubernetes-mcp.mcp.svc.cluster.local:8000/mcp",
@@ -233,6 +239,7 @@
       },
       {
         "name": "microsoft_personal",
+        "description": "Microsoft personal accounts: Outlook mail, calendar and contacts, OneDrive files, OneNote notebooks, To Do tasks and profile.",
         "connection_type": "http",
         "connection_string": "http://127.0.0.1:17718/mcp",
         "auth_type": "oauth",
@@ -261,6 +268,7 @@
       },
       {
         "name": "portainer",
+        "description": "Portainer-managed Docker and Kubernetes environments: containers, images, networks, stacks, workloads and Helm releases.",
         "connection_type": "http",
         "needs_session_stickiness": true,
         "connection_string": "http://127.0.0.1:17717/mcp",
@@ -274,6 +282,7 @@
       },
       {
         "name": "proxmox",
+        "description": "Proxmox virtualization inventory: hypervisor nodes, virtual machines, LXC containers and storage.",
         "connection_type": "http",
         "needs_session_stickiness": true,
         "connection_string": "http://proxmox-mcp.mcp.svc.cluster.local:8000/mcp",
@@ -284,6 +293,7 @@
       },
       {
         "name": "shelly_docs",
+        "description": "Shelly device documentation: RPC API methods, supported devices, scripting examples and firmware changelogs.",
         "connection_type": "http",
         "needs_session_stickiness": true,
         "connection_string": "https://shelly-api-docs.mcp.shelly.link/mcp",
@@ -294,6 +304,7 @@
       },
       {
         "name": "siderolabs_docs",
+        "description": "Official SideroLabs documentation for Talos Linux, Omni, machine configuration and cluster operations.",
         "connection_type": "http",
         "needs_session_stickiness": true,
         "connection_string": "https://docs.siderolabs.com/mcp",
@@ -304,6 +315,7 @@
       },
       {
         "name": "subgen",
+        "description": "Media subtitle transcription: submit and track Subgen batches, list active jobs and cancel batches.",
         "connection_type": "http",
         "needs_session_stickiness": true,
         "connection_string": "http://subgen.mediaplayback.svc.cluster.local:9000/mcp/",
@@ -314,6 +326,7 @@
       },
       {
         "name": "sure",
+        "description": "Sure personal finance: accounts, transactions, budgets, investment holdings, reports and categorization rules.",
         "connection_type": "http",
         "needs_session_stickiness": true,
         "connection_string": "https://sure.timo.be/mcp",
@@ -325,6 +338,7 @@
       },
       {
         "name": "tailscale",
+        "description": "Live Tailscale network and tailnet: devices, connectivity, routes, exit nodes, DNS and access policy.",
         "connection_type": "http",
         "needs_session_stickiness": true,
         "connection_string": "http://127.0.0.1:3001/mcp",
@@ -335,6 +349,7 @@
       },
       {
         "name": "tailscale_docs",
+        "description": "Official Tailscale documentation search and document lookup for setup, networking and troubleshooting.",
         "connection_type": "http",
         "needs_session_stickiness": true,
         "connection_string": "https://tailscale.mcp.kapa.ai/",
@@ -345,6 +360,7 @@
       },
       {
         "name": "talos",
+        "description": "Live Talos Linux diagnostics: node resources, version, kernel and service logs, plus Image Factory versions and extensions.",
         "connection_type": "http",
         "needs_session_stickiness": true,
         "connection_string": "http://talos-mcp.mcp.svc.cluster.local:8000/mcp",
@@ -356,6 +372,7 @@
       },
       {
         "name": "themarr",
+        "description": "Media theme music: browse libraries and items, find themes on YouTube and check downloaded theme status.",
         "connection_type": "http",
         "needs_session_stickiness": true,
         "connection_string": "http://themarr.mediaplayback.svc.cluster.local:8080/mcp",
@@ -366,6 +383,7 @@
       },
       {
         "name": "truenas",
+        "description": "TrueNAS storage and system operations: pools, datasets, shares, snapshots, replication, apps, alerts and health.",
         "connection_type": "http",
         "needs_session_stickiness": true,
         "connection_string": "http://truenas-mcp.mcp.svc.cluster.local:8000/mcp",
@@ -376,6 +394,7 @@
       },
       {
         "name": "unifi",
+        "description": "UniFi network operations and diagnostics: clients, devices, incidents, sites and available network actions.",
         "connection_type": "http",
         "needs_session_stickiness": true,
         "connection_string": "http://unifi-mcp.mcp.svc.cluster.local:3000/mcp",
@@ -386,6 +405,7 @@
       },
       {
         "name": "web_iq",
+        "description": "Public web search and page lookup, plus current news, images, videos, finance, places and sports.",
         "connection_type": "http",
         "needs_session_stickiness": true,
         "connection_string": "https://api.microsoft.ai/v3/mcp",
