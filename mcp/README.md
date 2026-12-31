@@ -31,17 +31,18 @@ backend credentials.
 | Tailscale | `https://tailscale-mcp.timo.be/mcp` | Bearer: `tailscale-mcp-ingress` | `COPILOT_MCP_TAILSCALE_HTTP_TOKEN` |
 
 Bifrost combines the homelab and public documentation servers into one
-[Code Mode](https://docs.getbifrost.ai/mcp/code-mode) endpoint. The
-`copilot` key covers Kubernetes, Proxmox, Subgen, Sure, Tailscale, Talos,
-Themarr, TrueNAS, UniFi, Web IQ, Shelly Docs, SideroLabs Docs and Tailscale
-Docs. The operator
-key adds Dawarich, Home Assistant and Portainer and allows upstream write tools,
-including Sure writes. Sure uses a static bearer token upstream; its direct
-OAuth connection is unchanged. Tailscale Docs requires
-[one-time Bifrost sign-in](../kubernetes/mcp/README.md#tailscale-docs-oauth)
-for both keys.
+[Code Mode](https://docs.getbifrost.ai/mcp/code-mode) endpoint.
+
+**The `copilot` and `homelab-operator` keys both reach every server and every
+tool, including writes and deletes.** That covers the cluster, the hosts,
+Home Assistant and the signed-in Google and Microsoft accounts. Treat either
+key like your own administrator credential.
+
+Sure uses a static bearer token upstream; its direct OAuth connection is
+unchanged. Tailscale Docs requires
+[one-time Bifrost sign-in](../kubernetes/mcp/README.md#tailscale-docs-oauth).
 Google Workspace and [Microsoft personal](../kubernetes/mcp/README.md#microsoft-personal-oauth)
-are operator-only and require consent in the Bifrost dashboard.
+require consent in the Bifrost dashboard.
 
 Bifrost exposes [UniFi Network, Protect and InnerSpace](../kubernetes/mcp/README.md#unifi).
 Use `unifi` for Network, `unifi_protect` for camera metadata and events, and
@@ -60,10 +61,6 @@ Some servers are only reachable through Bifrost and have no direct URL:
 | `nextcloud` | Personal files, calendar, contacts, mail and more |
 | `cloudflare` | Cloudflare account API, with the permissions granted at sign-in |
 | `cloudflare_docs`, `deepwiki`, `context7`, `nixos_docs` | Documentation |
-
-**Both gateway keys can use every tool, including writes and deletes, on these
-servers and on `tailscale`.** The `copilot` key is therefore not read-only:
-treat it like an administrator credential.
 
 See [media, Nextcloud, Cloudflare and docs servers](../kubernetes/mcp/README.md#media-nextcloud-cloudflare-and-docs-servers)
 for setup.

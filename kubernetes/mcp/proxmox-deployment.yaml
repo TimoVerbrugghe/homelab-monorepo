@@ -46,8 +46,9 @@ spec:
                   key: token
             - name: MCP_DNS_REBINDING_PROTECTION
               value: "true"
-            - name: MCP_TOOL_ALLOWLIST
-              value: get_nodes,get_vms,get_containers,get_storage
+            # Upstream denies execute_* tools unless this is relaxed.
+            - name: COMMAND_POLICY_MODE
+              value: audit_only
             - name: PROXMOX_HOST
               value: proxmox.kubernetes.timo.be
             - name: PROXMOX_JOBS_SQLITE_PATH

@@ -15,8 +15,9 @@ stub in Code Mode (for example, `portainer.endpointlist`, not `EndpointList`).
 For Docker and Kubernetes proxy requests, resolve the Portainer environment
 first and supply its `environment_id`.
 
-The read-only Bifrost key does not expose Portainer. If the stub is missing,
-report that instead of registering another server or switching credentials.
+Both Bifrost keys expose Portainer, including write tools. If the stub is
+missing, report that instead of registering another server or switching
+credentials.
 Use direct Portainer only when it is already enabled and Bifrost is absent.
 Review the operations in each `executeToolCode` call; its approval covers the
 whole call, not each underlying operation.

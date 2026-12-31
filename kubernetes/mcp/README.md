@@ -11,9 +11,12 @@ sync them to `shared-credentials` and reflect them only into `mcp`. Bootstrap
 and Kubernetes-generated Secrets retain their existing owners. Use distinct
 random bearer tokens of at least 32 printable characters for ingress, separate
 from backend credentials. UniFi needs a dedicated local controller account;
-Proxmox needs a dedicated identity and privilege-separated token with
-`PVEAuditor` on the intended inventory scope. Enforce read-only access on
-these backend identities as well as in the MCP tool policies.
+Proxmox needs a dedicated identity and privilege-separated token.
+
+The MCP servers block no tools, so each backend identity decides what actually
+works. A read-only one (such as a `PVEAuditor` token or a view-only UniFi or
+TrueNAS account) makes write calls fail with a permission error; grant it the
+role you want the gateway to have.
 
 When migrating a manually provisioned Secret, pause Vaultwarden sync, retain a
 recovery copy and configure its Login. Resume sync and verify source values and
@@ -124,9 +127,8 @@ Kustomize rolls Bifrost when `bifrost-config.json` changes. Restart
 
 The official Gmail, Drive and Calendar MCP servers are declared in Git,
 with shared OAuth sign-in and Google's documented read and write scopes.
-Bifrost allows all tools the servers expose to `homelab-operator`; the
-shared `copilot` key has no access to these servers. Every operator-key
-holder acts as the Google account that authorized the server. Google can
+Bifrost allows all tools the servers expose to both keys. Every key holder
+acts as the Google account that authorized the server. Google can
 still restrict writes by file, account policy, or required MCP approval
 prompts; not all clients can present those prompts.
 
@@ -159,11 +161,10 @@ on pod loopback. Bifrost signs in directly to Microsoft's `consumers`
 authority and passes the delegated Graph access token to the sidecar. The
 sidecar has no ingress and does not store account credentials.
 
-The `homelab-operator` key can use the enabled Outlook mail and calendar,
-OneDrive, OneNote, To Do, Contacts, and personal profile tools. This includes
-writes and OneDrive file search. Excel workbook APIs, Planner, Microsoft
-Search, and work/school-only endpoints are not enabled. The shared `copilot`
-key has no Microsoft access.
+Both keys can use the enabled Outlook mail and calendar, OneDrive, OneNote,
+To Do, Contacts, and personal profile tools. This includes writes and OneDrive
+file search. Excel workbook APIs, Planner, Microsoft Search, and
+work/school-only endpoints are not enabled.
 
 1. In Microsoft Entra, register an app that accepts **personal Microsoft
    accounts**. Add `https://bifrost.timo.be/api/oauth/callback` as a **Web**
@@ -183,8 +184,8 @@ key has no Microsoft access.
    read-only call before using write tools.
 
 The OAuth credentials are optional at startup; other upstreams still work
-before Microsoft setup. Every operator-key holder acts as the authorized
-Microsoft account. After sign-in, protect the SQLite backups as
+before Microsoft setup. Every key holder acts as the authorized Microsoft
+account. After sign-in, protect the SQLite backups as
 credential-bearing data.
 
 ### Tailscale Docs OAuth
@@ -309,33 +310,29 @@ enforced here.
   Portainer API key. Raw Docker and Kubernetes proxy tools are enabled.
 - Sure uses its authenticated HTTPS endpoint and the static token configured
   with `MCP_API_TOKEN` and `MCP_USER_EMAIL`. The existing direct OAuth
-  connection is unchanged. Bifrost allows Sure reads on the `copilot` key
-  and reads and writes on the `homelab-operator` key. Both keys use the same
-  upstream token; Bifrost enforces the read-only allowlist.
+  connection is unchanged. Both gateway keys use the same upstream token.
 - Web IQ, Shelly Docs and SideroLabs Docs use their public HTTPS MCP endpoints.
   Tailscale Docs uses its public HTTPS MCP endpoint with
   [shared OAuth](#tailscale-docs-oauth).
 
 ### Tool access
 
-The `copilot` key is limited to an explicit read allowlist for most servers and
-can also search the public documentation servers and Web IQ. The exceptions are
-`arr`, `seerr`, `jellyfin`, `plex`, `qbittorrent`, `nextcloud`, `cloudflare`
-and `tailscale`, where it can call every tool, including writes and deletes.
-The `homelab-operator` key can call every tool
-that each connected server offers, matching a direct connection. That includes
-pod exec and run, the raw Docker and Kubernetes proxies, secret reads, Home
-Assistant file access and UniFi's broader read tools.
+The `copilot` and `homelab-operator` keys can both call every tool that each
+connected server offers. That includes writes and deletes, pod exec and run,
+the raw Docker and Kubernetes proxies, secret reads, Talos reboots and
+upgrades, Proxmox command execution, UniFi changes, and your Home Assistant,
+Google and Microsoft accounts.
 
-Limits set on the upstream servers still apply: the Proxmox tool allowlist, the
-Talos policy, UniFi's server-side read-only mode, and the
-Tailscale risk level.
+The servers add no restrictions of their own: Proxmox has no tool allowlist and
+runs commands in `audit_only` mode, the Talos policy allows every tool, UniFi
+has no read-only mode or policy gates, and Tailscale runs at the `admin` risk
+level. Backend account permissions still apply.
 
 Treat both keys like your own administrator credentials. The endpoint is
 public, so anyone who has a key can change or destroy live state. Code Mode
 exposes only four meta-tools, so a client cannot prompt for approval per
 upstream tool. Tools added by an upstream upgrade are available immediately to
-the operator key, and to the `copilot` key on the servers listed above.
+both keys.
 
 A Code Mode script, including all its tool calls, is limited to 300 seconds.
 
@@ -345,19 +342,17 @@ The [upstream suite](https://github.com/sirkirby/unifi-mcp#servers) ships
 separate servers for each UniFi application. The original `unifi` client and
 its direct HTTPS endpoint still serve **Network** only.
 
-| Bifrost client | Server | Read-only `copilot` key |
-| --- | --- | --- |
-| `unifi` | Network: clients, devices, configuration and incidents | Existing client details, incident evidence and tool index |
-| `unifi_innerspace` | InnerSpace: floor plans, walls and device placement | Application status, floor plan list and tool index |
-| `unifi_protect` | Protect: cameras, detections and recordings | Camera details by ID, bounded incident evidence and tool index |
+| Bifrost client | Server |
+| --- | --- |
+| `unifi` | Network: clients, devices, configuration and incidents |
+| `unifi_innerspace` | InnerSpace: floor plans, walls and device placement |
+| `unifi_protect` | Protect: cameras, detections and recordings |
 
 Protect and InnerSpace have ClusterIP Services only. Bifrost uses the same
 `unifi-mcp-ingress` bearer for all three internal connections; no credentials
 are copied to new namespaces. The pods use the existing `unifi-mcp-controller`
-login over verified TLS. Set permissions on that login for the installed apps
-it needs to read. All three explicitly disable create, update and delete and
-set server-side read-only mode, including for the operator key. Camera media
-and floor plan images are not exposed by the shared `copilot` key.
+login over verified TLS. Its permissions on each installed app decide what can
+be read or changed. Changes use upstream's default preview-and-confirm mode.
 
 After rotating the shared bearer, restart Bifrost and all three UniFi
 Deployments. After rotating the controller login, restart just the UniFi
@@ -413,10 +408,30 @@ restart `deployment/tailscale-mcp` if it is already running.
 
 The server permits read, write and admin tools, including destructive
 operations. Anyone with the bearer token can invoke the operations allowed by
-the OAuth client's scopes. API-backed tools do not require joining the
-tailnet; tools that depend on the local Tailscale CLI or daemon, such as
-`get_network_status`, `ping_peer`, `connect_network` and Tailnet Lock status,
-are not available in the standalone server image.
+the OAuth client's scopes.
+
+### Tailscale node for CLI tools
+
+API-backed tools work without joining the tailnet. `get_network_status`,
+`list_local_peers`, `ping_peer`, `connect_network`, `disconnect_network`,
+setting an exit node and the local parts of the diagnostics need the Tailscale
+CLI. The server image has none, so an init container copies it in and a
+userspace `tailscaled` sidecar provides the node. These tools act on that
+`tailscale-mcp` node, not on your other devices; `disconnect_network` takes it
+off the tailnet until the pod restarts.
+
+1. In the tailnet policy file, add `tag:mcp` to `tagOwners`. Grant it access to
+   the devices it should see and ping, unless your policy already allows that.
+2. Create a separate OAuth client with the **Auth Keys** write scope and
+   `tag:mcp`. Its secret does not expire, unlike an auth key.
+3. Create a Login named `tailscale-mcp-node` with
+   `secret-key-password=authkey`. Set the password to
+   `<client secret>?ephemeral=true&preauthorized=true`. Use the same namespace,
+   context and Reflector fields as above.
+4. Restart `deployment/tailscale-mcp`.
+
+Without the Login the sidecar waits for an interactive sign-in and only the CLI
+tools fail.
 
 ## Talos configuration and policy
 
@@ -426,8 +441,10 @@ Vaultwarden. Do not reapply the credential-bearing source directory without
 its correct local `talosconfig` input.
 
 The reused certificate grants `os:admin` and expires April 9, 2027.
-`talos-configmap.yaml` restricts the server to a read-oriented allowlist, but
-is not a replacement for Talos certificate RBAC.
+`talos-configmap.yaml` allows every tool, including reboot, upgrade, rollback
+and applying machine configuration; only the certificate's role limits it.
+The policy is read at startup, so bump `homelab.io/policy-revision` in
+`talos-deployment.yaml` when changing it.
 
 The GitHub credential rotation workflow updates GitHub secrets only; it does
 not update this Kubernetes Secret. When rotating, securely obtain a valid
