@@ -49,7 +49,8 @@ spec:
     spec:
       containers:
         - name: my-app-container
-          image: my-repo/my-app:1.0.0
+          image: my-repo/my-app:latest
+          imagePullPolicy: Always
           ports:
             - containerPort: 8080
           resources:
@@ -200,7 +201,8 @@ spec:
     fsGroup: 2000
   containers:
     - name: my-app
-      image: my-repo/my-app:1.0.0
+      image: my-repo/my-app:latest
+      imagePullPolicy: Always
       securityContext:
         allowPrivilegeEscalation: false
         readOnlyRootFilesystem: true
@@ -350,6 +352,9 @@ New Deployments, StatefulSets, DaemonSets, Jobs, and CronJobs ship with:
 - Resource requests AND limits on every container.
 
 The same baseline applies to initContainers and to containers inside Job/CronJob templates.
+
+Use the [repository image policy](../copilot-instructions.md#image-tags):
+never pin deployed container images; use an upstream rolling tag with Keel.
 
 ### Exception-first deployment policy
 

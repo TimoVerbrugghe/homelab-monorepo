@@ -6,7 +6,7 @@ metadata:
     app.kubernetes.io/component: mcp-gateway
     app.kubernetes.io/instance: bifrost
     app.kubernetes.io/name: bifrost
-    app.kubernetes.io/version: "2.10.0"
+    app.kubernetes.io/version: latest
 spec:
   selector:
     app.kubernetes.io/name: bifrost
@@ -24,7 +24,7 @@ metadata:
     app.kubernetes.io/component: mcp-gateway
     app.kubernetes.io/instance: bifrost
     app.kubernetes.io/name: bifrost
-    app.kubernetes.io/version: "2.10.0"
+    app.kubernetes.io/version: latest
 spec:
   ingressClassName: traefik
   entryPoints: [websecure]

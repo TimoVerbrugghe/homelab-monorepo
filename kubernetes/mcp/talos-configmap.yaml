@@ -6,7 +6,7 @@ metadata:
     app.kubernetes.io/component: mcp-server
     app.kubernetes.io/instance: talos-mcp
     app.kubernetes.io/name: talos-mcp
-    app.kubernetes.io/version: "0.2.0"
+    app.kubernetes.io/version: latest
 data:
   policy.yaml: |
     rules:

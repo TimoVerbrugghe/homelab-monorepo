@@ -2,11 +2,17 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: bifrost
+  annotations:
+    keel.sh/initContainers: "true"
+    keel.sh/match-tag: "true"
+    keel.sh/policy: force
+    keel.sh/pollSchedule: "@every 24h"
+    keel.sh/trigger: poll
   labels:
     app.kubernetes.io/component: mcp-gateway
     app.kubernetes.io/instance: bifrost
     app.kubernetes.io/name: bifrost
-    app.kubernetes.io/version: "2.10.0"
+    app.kubernetes.io/version: latest
 spec:
   replicas: 1
   # Never overlap two writers to the same Litestream replica.
@@ -21,7 +27,7 @@ spec:
         app.kubernetes.io/component: mcp-gateway
         app.kubernetes.io/instance: bifrost
         app.kubernetes.io/name: bifrost
-        app.kubernetes.io/version: "2.10.0"
+        app.kubernetes.io/version: latest
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
@@ -35,8 +41,9 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: restore-config-db
-          # Keep restore and replication on the same tested Litestream version.
-          image: litestream/litestream:0.5.21
+          # Keep restore and replication on the same upstream channel.
+          image: litestream/litestream:latest
+          imagePullPolicy: Always
           args:
             - restore
             - -config
@@ -83,7 +90,8 @@ spec:
             - name: backup-tmp
               mountPath: /tmp
         - name: litestream
-          image: litestream/litestream:0.5.21
+          image: litestream/litestream:latest
+          imagePullPolicy: Always
           restartPolicy: Always
           args:
             - replicate
@@ -139,10 +147,11 @@ spec:
               readOnly: true
             - name: backup-tmp
               mountPath: /tmp
-        # Tailscale MCP 1.3.4 only accepts a localhost Host header, which Bifrost
+        # Tailscale MCP only accepts a localhost Host header, which Bifrost
         # cannot override. This native sidecar forwards loopback TCP to its Service.
         - name: tailscale-mcp-forward
-          image: alpine/socat:1.8.1.3
+          image: alpine/socat:latest
+          imagePullPolicy: Always
           restartPolicy: Always
           args:
             - TCP-LISTEN:3001,bind=127.0.0.1,fork,reuseaddr
@@ -163,7 +172,9 @@ spec:
           tty: false
         # Portainer MCP uses plaintext only on pod loopback; the Portainer API uses HTTPS.
         - name: portainer-mcp
-          image: portainer/portainer-mcp:2.45.5
+          # Upstream publishes rolling Portainer minor channels, not :latest.
+          image: portainer/portainer-mcp:2.45
+          imagePullPolicy: Always
           restartPolicy: Always
           env:
             - name: PORTAINER_MCP_ALLOWED_HOSTS
@@ -204,8 +215,8 @@ spec:
         # Bifrost obtains delegated Graph tokens directly from Microsoft.
         # Softeria accepts them on pod loopback; no OAuth proxy or ingress is needed.
         - name: microsoft-personal-mcp
-          # Keep the consumer tool inventory stable across deployments.
-          image: ghcr.io/softeria/ms-365-mcp-server:0.209.1@sha256:9861ec4fd04a035896999fe6d0c0eead9b303300edade7c4633b3fb95d9a85e3
+          image: ghcr.io/softeria/ms-365-mcp-server:latest
+          imagePullPolicy: Always
           restartPolicy: Always
           args:
             - --http
@@ -262,8 +273,8 @@ spec:
               mountPath: /tmp
       containers:
         - name: bifrost
-          # Pinned: newer releases change auth defaults and config behaviour.
-          image: maximhq/bifrost:v2.10.0
+          image: maximhq/bifrost:latest
+          imagePullPolicy: Always
           env:
             - name: BIFROST_ADMIN_PASSWORD
               valueFrom:

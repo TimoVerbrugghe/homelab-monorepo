@@ -729,6 +729,10 @@ Effective containerization with Docker is fundamental to modern DevOps. By follo
 
 The following conventions apply to Docker Compose workloads in this repository. They extend (not replace) the general best practices above.
 
+For deployed Compose images, follow the [repository policy](../copilot-instructions.md#docker-compose-conventions).
+Use the upstream rolling tag, not a release or digest pin. Use Watchtower for
+Portainer-managed Docker stacks.
+
 ### Required hardening anchor in every compose file
 
 Define a YAML anchor at the top of each Compose file and merge it into every service:

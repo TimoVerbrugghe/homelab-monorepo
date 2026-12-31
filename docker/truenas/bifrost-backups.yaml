@@ -12,8 +12,9 @@ x-hardening-defaults: &hardening-defaults
 services:
   versitygw:
     <<: *hardening-defaults
-    # Pin the tested S3 server version for backup and restore compatibility.
-    image: ghcr.io/versity/versitygw:v1.12.0
+    image: ghcr.io/versity/versitygw:latest
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
     entrypoint:
       - /bin/sh
       - -ec

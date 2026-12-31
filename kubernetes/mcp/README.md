@@ -28,6 +28,23 @@ checks the listener, not whether its backend credentials work. Supergateway
 reclaims idle TrueNAS MCP sessions and their child processes after five minutes
 (`--sessionTimeout 300000`). This is not a deadline for active requests.
 
+## Container image updates
+
+The MCP Deployments follow upstream rolling image tags. Keel polls every 24
+hours and rolls the workload when a digest changes on the configured tag.
+Init-container tracking includes the Bifrost sidecars and the Talos and TrueNAS
+setup containers. The two Litestream containers follow the same channel.
+
+Portainer MCP uses `:2.45`, the upstream rolling patch channel for that
+Portainer minor. Upstream does not publish `:latest`; select the matching
+rolling channel when the Portainer minor changes. The TrueNAS MCP server
+itself is a downloaded release binary, not a container image; its version and
+SHA-256 check are unchanged by Keel.
+
+VersityGW in the Portainer backup stack uses its rolling `:latest` tag. The
+stack opts in to Watchtower; Watchtower must be running on the same Docker
+engine on The Factory.
+
 ## Bifrost gateway
 
 Bifrost exposes the in-cluster servers and selected HTTPS upstreams as one endpoint,
@@ -232,10 +249,9 @@ enforced here.
   session instead of opening one per call. TrueNAS calls still take about a
   second longer through Bifrost than directly; the cause is not yet known.
 - Proxmox and UniFi allow the Service DNS name in their `Host` allowlists.
-- Tailscale MCP accepts only a localhost `Host` header, so a `socat` sidecar
-  forwards `127.0.0.1:3001` to its Service.
-- Talos is capped at MCP protocol `2025-11-25`; otherwise Bifrost 2.10.0 fails
-  tool discovery.
+- The `socat` sidecar forwards `127.0.0.1:3001` to the Tailscale MCP Service,
+  keeping the upstream's default localhost `Host` validation enabled.
+- Talos is capped at MCP protocol `2025-11-25` for Bifrost tool discovery.
 - Dawarich and Home Assistant use their authenticated HTTPS endpoints. The Home
   Assistant webhook URL is stored as a secret, not in the ConfigMap.
 - Portainer MCP runs as a loopback-only sidecar and calls Portainer over
@@ -256,10 +272,10 @@ The read-only `copilot` key has an explicit allowlist and can also search the
 public documentation servers and Web IQ. The `homelab-operator` key can call every tool
 that each connected server offers, matching a direct connection. That includes
 pod exec and run, the raw Docker and Kubernetes proxies, secret reads, Home
-Assistant file access and the UniFi generic executor.
+Assistant file access and UniFi's broader read tools.
 
 Limits set on the upstream servers still apply: the Proxmox tool allowlist, the
-Talos policy, the disabled UniFi create, update and delete policies, and the
+Talos policy, UniFi's server-side read-only mode, and the
 Tailscale risk level.
 
 Treat the operator key like your own administrator credentials. The endpoint is
@@ -269,6 +285,41 @@ upstream tool. Tools added by an upstream upgrade are available to the operator
 key immediately, but never to the read-only key.
 
 A Code Mode script, including all its tool calls, is limited to 300 seconds.
+
+## UniFi
+
+The [upstream suite](https://github.com/sirkirby/unifi-mcp#servers) ships
+separate servers for each UniFi application. The original `unifi` client and
+its direct HTTPS endpoint still serve **Network** only.
+
+| Bifrost client | Server | Read-only `copilot` key |
+| --- | --- | --- |
+| `unifi` | Network: clients, devices, configuration and incidents | Existing client details, incident evidence and tool index |
+| `unifi_innerspace` | InnerSpace: floor plans, walls and device placement | Application status, floor plan list and tool index |
+| `unifi_protect` | Protect: cameras, detections and recordings | Camera details by ID, bounded incident evidence and tool index |
+
+Protect and InnerSpace have ClusterIP Services only. Bifrost uses the same
+`unifi-mcp-ingress` bearer for all three internal connections; no credentials
+are copied to new namespaces. The pods use the existing `unifi-mcp-controller`
+login over verified TLS. Set permissions on that login for the installed apps
+it needs to read. All three explicitly disable create, update and delete and
+set server-side read-only mode, including for the operator key. Camera media
+and floor plan images are not exposed by the shared `copilot` key.
+
+After rotating the shared bearer, restart Bifrost and all three UniFi
+Deployments. After rotating the controller login, restart just the UniFi
+Deployments. TCP probes only check the listeners. After rollout, verify tool
+discovery and a read through Bifrost for each client with the intended key.
+
+Access and Drive are intentionally excluded. Site Manager is not enabled:
+it needs a separate [Site Manager-only API key](https://github.com/sirkirby/unifi-mcp/tree/main/apps/sitemanager#configure)
+for `api.ui.com`, not a local controller login. Keep that key in its own
+Vaultwarden Login reflected only to `mcp` before adding the server. It can
+read every console the issuing account can see.
+
+Intelligence is a client-side skills bundle, not an MCP server. The
+[UniFi Bifrost skill](../../.github/skills/unifi-bifrost/SKILL.md) covers
+read-only investigations across Network and Protect without the vendor relay.
 
 ## Network isolation
 
@@ -310,8 +361,8 @@ restart `deployment/tailscale-mcp` if it is already running.
 The server permits read, write and admin tools, including destructive
 operations. Anyone with the bearer token can invoke the operations allowed by
 the OAuth client's scopes. API-backed tools do not require joining the
-tailnet; tools that depend on the local Tailscale CLI or daemon may not work
-in this deployment. Network lock management is a placeholder in version 1.3.4.
+tailnet; tools that depend on the local Tailscale CLI or daemon, including
+Tailnet Lock status, are not available in the standalone server image.
 
 ## Talos configuration and policy
 
