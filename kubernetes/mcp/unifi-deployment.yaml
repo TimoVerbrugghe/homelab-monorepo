@@ -2,11 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: unifi-mcp
+  annotations:
+    keel.sh/match-tag: "true"
+    keel.sh/policy: force
+    keel.sh/pollSchedule: "@every 24h"
+    keel.sh/trigger: poll
   labels:
     app.kubernetes.io/component: mcp-server
     app.kubernetes.io/instance: unifi-mcp
     app.kubernetes.io/name: unifi-mcp
-    app.kubernetes.io/version: "0.64.2"
+    app.kubernetes.io/version: latest
 spec:
   replicas: 1
   selector:
@@ -18,7 +23,7 @@ spec:
         app.kubernetes.io/component: mcp-server
         app.kubernetes.io/instance: unifi-mcp
         app.kubernetes.io/name: unifi-mcp
-        app.kubernetes.io/version: "0.64.2"
+        app.kubernetes.io/version: latest
     spec:
       automountServiceAccountToken: false
       # Avoid the Service's UNIFI_MCP_PORT=tcp://... environment variable.
@@ -32,7 +37,8 @@ spec:
           type: RuntimeDefault
       containers:
         - name: unifi-mcp
-          image: ghcr.io/sirkirby/unifi-network-mcp:0.64.2
+          image: ghcr.io/sirkirby/unifi-network-mcp:latest
+          imagePullPolicy: Always
           env:
             - name: HOME
               value: /tmp
@@ -112,11 +118,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: unifi-innerspace-mcp
+  annotations:
+    keel.sh/match-tag: "true"
+    keel.sh/policy: force
+    keel.sh/pollSchedule: "@every 24h"
+    keel.sh/trigger: poll
   labels:
     app.kubernetes.io/component: mcp-server
     app.kubernetes.io/instance: unifi-innerspace-mcp
     app.kubernetes.io/name: unifi-innerspace-mcp
-    app.kubernetes.io/version: "0.6.1"
+    app.kubernetes.io/version: latest
 spec:
   replicas: 1
   selector:
@@ -128,7 +139,7 @@ spec:
         app.kubernetes.io/component: mcp-server
         app.kubernetes.io/instance: unifi-innerspace-mcp
         app.kubernetes.io/name: unifi-innerspace-mcp
-        app.kubernetes.io/version: "0.6.1"
+        app.kubernetes.io/version: latest
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
@@ -141,7 +152,8 @@ spec:
           type: RuntimeDefault
       containers:
         - name: unifi-innerspace-mcp
-          image: ghcr.io/sirkirby/unifi-innerspace-mcp:0.6.1
+          image: ghcr.io/sirkirby/unifi-innerspace-mcp:latest
+          imagePullPolicy: Always
           env:
             - name: HOME
               value: /tmp
@@ -226,11 +238,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: unifi-protect-mcp
+  annotations:
+    keel.sh/match-tag: "true"
+    keel.sh/policy: force
+    keel.sh/pollSchedule: "@every 24h"
+    keel.sh/trigger: poll
   labels:
     app.kubernetes.io/component: mcp-server
     app.kubernetes.io/instance: unifi-protect-mcp
     app.kubernetes.io/name: unifi-protect-mcp
-    app.kubernetes.io/version: "0.25.1"
+    app.kubernetes.io/version: latest
 spec:
   replicas: 1
   selector:
@@ -242,7 +259,7 @@ spec:
         app.kubernetes.io/component: mcp-server
         app.kubernetes.io/instance: unifi-protect-mcp
         app.kubernetes.io/name: unifi-protect-mcp
-        app.kubernetes.io/version: "0.25.1"
+        app.kubernetes.io/version: latest
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
@@ -255,7 +272,8 @@ spec:
           type: RuntimeDefault
       containers:
         - name: unifi-protect-mcp
-          image: ghcr.io/sirkirby/unifi-protect-mcp:0.25.1
+          image: ghcr.io/sirkirby/unifi-protect-mcp:latest
+          imagePullPolicy: Always
           env:
             - name: HOME
               value: /tmp

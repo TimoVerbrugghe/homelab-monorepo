@@ -6,7 +6,7 @@ metadata:
     app.kubernetes.io/component: mcp-server
     app.kubernetes.io/instance: proxmox-mcp
     app.kubernetes.io/name: proxmox-mcp
-    app.kubernetes.io/version: "0.7.4"
+    app.kubernetes.io/version: latest
 spec:
   selector:
     app.kubernetes.io/name: proxmox-mcp
@@ -23,7 +23,7 @@ metadata:
     app.kubernetes.io/component: mcp-server
     app.kubernetes.io/instance: proxmox-mcp
     app.kubernetes.io/name: proxmox-mcp
-    app.kubernetes.io/version: "0.7.4"
+    app.kubernetes.io/version: latest
 spec:
   ingressClassName: traefik
   entryPoints: [websecure]

@@ -6,7 +6,7 @@ metadata:
     app.kubernetes.io/component: mcp-server
     app.kubernetes.io/instance: unifi-mcp
     app.kubernetes.io/name: unifi-mcp
-    app.kubernetes.io/version: "0.64.2"
+    app.kubernetes.io/version: latest
 spec:
   selector:
     app.kubernetes.io/name: unifi-mcp
@@ -23,7 +23,7 @@ metadata:
     app.kubernetes.io/component: mcp-server
     app.kubernetes.io/instance: unifi-mcp
     app.kubernetes.io/name: unifi-mcp
-    app.kubernetes.io/version: "0.64.2"
+    app.kubernetes.io/version: latest
 spec:
   ingressClassName: traefik
   entryPoints: [websecure]
@@ -43,7 +43,7 @@ metadata:
     app.kubernetes.io/component: mcp-server
     app.kubernetes.io/instance: unifi-innerspace-mcp
     app.kubernetes.io/name: unifi-innerspace-mcp
-    app.kubernetes.io/version: "0.6.1"
+    app.kubernetes.io/version: latest
 spec:
   selector:
     app.kubernetes.io/name: unifi-innerspace-mcp
@@ -60,7 +60,7 @@ metadata:
     app.kubernetes.io/component: mcp-server
     app.kubernetes.io/instance: unifi-protect-mcp
     app.kubernetes.io/name: unifi-protect-mcp
-    app.kubernetes.io/version: "0.25.1"
+    app.kubernetes.io/version: latest
 spec:
   selector:
     app.kubernetes.io/name: unifi-protect-mcp

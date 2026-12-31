@@ -2,6 +2,12 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: truenas-mcp
+  annotations:
+    keel.sh/initContainers: "true"
+    keel.sh/match-tag: "true"
+    keel.sh/policy: force
+    keel.sh/pollSchedule: "@every 24h"
+    keel.sh/trigger: poll
   labels:
     app.kubernetes.io/component: mcp-server
     app.kubernetes.io/instance: truenas-mcp
@@ -33,7 +39,8 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: download-truenas-mcp
-          image: curlimages/curl:8.12.1
+          image: curlimages/curl:latest
+          imagePullPolicy: Always
           command: ["/bin/sh", "-ec"]
           args:
             - |
@@ -64,7 +71,8 @@ spec:
               mountPath: /tmp
       containers:
         - name: gateway
-          image: ghcr.io/supercorp-ai/supergateway:4.3.0
+          image: ghcr.io/supercorp-ai/supergateway:latest
+          imagePullPolicy: Always
           args:
             - --stdio
             - /opt/truenas/truenas-mcp

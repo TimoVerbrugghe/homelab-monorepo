@@ -2,11 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: tailscale-mcp
+  annotations:
+    keel.sh/match-tag: "true"
+    keel.sh/policy: force
+    keel.sh/pollSchedule: "@every 24h"
+    keel.sh/trigger: poll
   labels:
     app.kubernetes.io/component: mcp-server
     app.kubernetes.io/instance: tailscale-mcp
     app.kubernetes.io/name: tailscale-mcp
-    app.kubernetes.io/version: "1.3.4"
+    app.kubernetes.io/version: latest
 spec:
   replicas: 1
   selector:
@@ -18,21 +23,21 @@ spec:
         app.kubernetes.io/component: mcp-server
         app.kubernetes.io/instance: tailscale-mcp
         app.kubernetes.io/name: tailscale-mcp
-        app.kubernetes.io/version: "1.3.4"
+        app.kubernetes.io/version: latest
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1000
-        runAsGroup: 1000
+        runAsUser: 65532
+        runAsGroup: 65532
         seccompProfile:
           type: RuntimeDefault
       containers:
         - name: tailscale-mcp
-          # 1.3.4 is the verified upstream release; retest host validation on upgrade.
-          image: hexsleeves/tailscale-mcp-server:1.3.4
-          args: ["bun", "dist/index.js", "--http", "--host", "0.0.0.0", "--port", "3000"]
+          image: hexsleeves/tailscale-mcp-server:latest
+          imagePullPolicy: Always
+          args: ["--http", "--host", "0.0.0.0", "--port", "3000"]
           env:
             - name: MCP_HTTP_BEARER_TOKEN
               valueFrom:

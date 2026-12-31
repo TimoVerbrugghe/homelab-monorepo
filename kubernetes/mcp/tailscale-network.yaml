@@ -24,7 +24,7 @@ metadata:
     app.kubernetes.io/name: tailscale-mcp
 spec:
   headers:
-    # Upstream 1.3.4 enables the MCP SDK's localhost-only Host validation.
+    # Keep the upstream's localhost Host validation intact.
     customRequestHeaders:
       Host: localhost
 ---
