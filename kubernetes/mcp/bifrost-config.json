@@ -67,6 +67,10 @@
             "tools_to_execute": ["get_network_status", "get_tailnet_info", "get_version", "get_version_info", "list_devices"]
           },
           {
+            "mcp_client_name": "tailscale_docs",
+            "tools_to_execute": ["get_tailscale_knowledge_documents", "search_tailscale_knowledge_sources"]
+          },
+          {
             "mcp_client_name": "talos",
             "tools_to_execute": [
               "factory_extensions", "factory_info", "factory_schematic_get", "factory_versions",
@@ -122,6 +126,7 @@
           { "mcp_client_name": "subgen", "tools_to_execute": ["*"] },
           { "mcp_client_name": "sure", "tools_to_execute": ["*"] },
           { "mcp_client_name": "tailscale", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "tailscale_docs", "tools_to_execute": ["*"] },
           { "mcp_client_name": "talos", "tools_to_execute": ["*"] },
           { "mcp_client_name": "themarr", "tools_to_execute": ["*"] },
           { "mcp_client_name": "truenas", "tools_to_execute": ["*"] },
@@ -327,6 +332,16 @@
         "headers": { "Authorization": "env.TAILSCALE_MCP_AUTHORIZATION" },
         "is_code_mode_client": true,
         "tools_to_execute": ["*"]
+      },
+      {
+        "name": "tailscale_docs",
+        "connection_type": "http",
+        "needs_session_stickiness": true,
+        "connection_string": "https://tailscale.mcp.kapa.ai/",
+        "auth_type": "oauth",
+        "oauth_config": { "scopes": ["openid"] },
+        "is_code_mode_client": true,
+        "tools_to_execute": ["get_tailscale_knowledge_documents", "search_tailscale_knowledge_sources"]
       },
       {
         "name": "talos",

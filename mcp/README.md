@@ -31,12 +31,15 @@ backend credentials.
 | Tailscale | `https://tailscale-mcp.timo.be/mcp` | Bearer: `tailscale-mcp-ingress` | `COPILOT_MCP_TAILSCALE_HTTP_TOKEN` |
 
 Bifrost combines the homelab and public documentation servers into one
-[Code Mode](https://docs.getbifrost.ai/mcp/code-mode) endpoint. The original
+[Code Mode](https://docs.getbifrost.ai/mcp/code-mode) endpoint. The
 read-only key covers Kubernetes, Proxmox, Subgen, Sure, Tailscale, Talos,
-Themarr, TrueNAS, UniFi, Web IQ, Shelly Docs and SideroLabs Docs. The operator
+Themarr, TrueNAS, UniFi, Web IQ, Shelly Docs, SideroLabs Docs and Tailscale
+Docs. The operator
 key adds Dawarich, Home Assistant and Portainer and allows upstream write tools,
 including Sure writes. Sure uses a static bearer token upstream; its direct
-OAuth connection is unchanged. Tailscale Docs is not connected to Bifrost.
+OAuth connection is unchanged. Tailscale Docs requires
+[one-time Bifrost sign-in](../kubernetes/mcp/README.md#tailscale-docs-oauth)
+for both keys.
 Google Workspace and [Microsoft personal](../kubernetes/mcp/README.md#microsoft-personal-oauth)
 are operator-only and require consent in the Bifrost dashboard.
 

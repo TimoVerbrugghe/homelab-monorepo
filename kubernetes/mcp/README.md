@@ -152,6 +152,16 @@ before Microsoft setup. Every operator-key holder acts as the authorized
 Microsoft account. After sign-in, protect the SQLite backups as
 credential-bearing data.
 
+### Tailscale Docs OAuth
+
+`tailscale_docs` uses [Kapa's public MCP server](https://docs.kapa.ai/retrieval/hosted-mcp-server),
+separate from the in-cluster `tailscale` server that manages the tailnet.
+In the [MCP Server Catalog](https://bifrost.timo.be/workspace/mcp-registry),
+open `tailscale_docs`, click **Authorize**, and sign in with Google or GitHub.
+Bifrost discovers the OAuth endpoints and registers itself; no Vaultwarden
+Login is needed. Both gateway keys can search and fetch public docs using
+the shared authorization, subject to Kapa's rate limits.
+
 ### Bifrost backup store
 
 Deploy [`bifrost-backups.yaml`](../../docker/truenas/bifrost-backups.yaml)
@@ -219,8 +229,8 @@ enforced here.
   and reads and writes on the `homelab-operator` key. Both keys use the same
   upstream token; Bifrost enforces the read-only allowlist.
 - Web IQ, Shelly Docs and SideroLabs Docs use their public HTTPS MCP endpoints.
-  Tailscale Docs remains direct-only until its interactive OAuth setup is
-  configured and verified separately.
+  Tailscale Docs uses its public HTTPS MCP endpoint with
+  [shared OAuth](#tailscale-docs-oauth).
 
 ### Tool access
 
