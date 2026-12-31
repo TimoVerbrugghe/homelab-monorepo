@@ -352,7 +352,7 @@ spec:
             - name: SUBGEN_MCP_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: subgen-secrets
+                  name: subgen-mcp-auth
                   key: AGENT_API_KEY
             - name: TAILSCALE_MCP_TOKEN
               valueFrom:
@@ -371,7 +371,7 @@ spec:
             - name: THEMARR_MCP_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: themarr-secrets
+                  name: themarr-mcp-auth
                   key: API_KEY
             - name: SURE_MCP_TOKEN
               valueFrom:
