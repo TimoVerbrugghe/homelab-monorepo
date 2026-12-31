@@ -51,15 +51,33 @@ declared settings; don't rely on dashboard edits to override it.
    `admin-password`, set `secret-key-password=virtual-key`,
    `namespaces=shared-credentials`, `context-name=sectorfive`, and the four
    Reflector annotations shown under Tailscale below.
-2. Add `mcp` to `reflection-allowed-namespaces` and
-   `reflection-auto-namespaces` on the `themarr-secrets` and `subgen-secrets`
-   Logins. Reflector copies every key of those Secrets into `mcp`. The sync
-   controller ignores annotation-only edits, so also set both annotations to
-   the same values on the two Secrets in `shared-credentials` with
-   `kubectl annotate --overwrite`.
-3. Add `bifrost-mcp.timo.be` and `bifrost.timo.be` to the Kubernetes
+2. Create separate `themarr-mcp-auth` and `subgen-mcp-auth` Logins in
+   `kubernetes-secrets`. Put the Themarr API key in the first Login's password
+   with `secret-key-password=API_KEY`; put the Subgen agent API key in the
+   second Login's password with `secret-key-password=AGENT_API_KEY`. Add no
+   other secret fields. For both Logins, set `namespaces=shared-credentials`,
+   `context-name=sectorfive`, and the four annotations shown under Tailscale
+   below, using `mediaplayback,mcp` for both
+   `reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces` and
+   `reflector.v1.k8s.emberstack.com/reflection-auto-namespaces`. Each resulting
+   Secret should contain only its one intended key.
+3. Before changing consumers, verify each source in `shared-credentials` and
+   its mirrors in both destination namespaces are controller-owned and contain
+   exactly the intended key. Compare the values privately; do not print or
+   copy them into Git, chat, shell history, or logs. Then roll out the `mcp`
+   and `mediaplayback` resources so Bifrost, Themarr, and Subgen use the new
+   Secrets. Keep the remaining Themarr and Subgen application keys on
+   `themarr-secrets` and `subgen-secrets`, respectively.
+4. Only after the new references are deployed and verified, remove `mcp` from
+   the allowed and automatic reflection namespaces on the old
+   `themarr-secrets` and `subgen-secrets` Logins and their source Secrets.
+   Remove the duplicate `API_KEY` and `AGENT_API_KEY` entries from those old
+   Login items after confirming no remaining consumer needs them. Retain the
+   original Logins, their other application keys, and `mediaplayback`
+   reflection. This cleanup is a separate post-deployment operation.
+5. Add `bifrost-mcp.timo.be` and `bifrost.timo.be` to the Kubernetes
    Cloudflare tunnel, pointing both at Traefik's HTTPS origin.
-4. Create a separate Login named
+6. Create a separate Login named
    `bifrost-operator-secrets` with `secret-key-password=virtual-key` and the
    same namespace, context and Reflector fields as `bifrost-secrets`. Use a
    different random `sk-bf-` key and add these hidden fields:
@@ -73,13 +91,13 @@ declared settings; don't rely on dashboard edits to override it.
    | `portainer-gate-token` | A distinct random token of at least 32 characters for the loopback sidecar |
    | `web-iq-api-key` | Microsoft Web IQ API key, sent as `x-apikey`; usage counts against its quota |
 
-5. Create a separate `sure-bifrost-secrets` Login in `kubernetes-secrets`
+7. Create a separate `sure-bifrost-secrets` Login in `kubernetes-secrets`
    with the existing Sure MCP bearer token as its password,
    `secret-key-password=api-token`, and the same namespace, context and
    Reflector fields as `bifrost-secrets`. Do not reflect the entire Sure
    deployment credential set.
-6. Provision the [Bifrost backup store](#bifrost-backup-store).
-7. After the Secrets have synced, deploy both the `mcp` and `mediaplayback`
+8. Provision the [Bifrost backup store](#bifrost-backup-store).
+9. After the Secrets have synced, deploy both the `mcp` and `mediaplayback`
    resources.
 
 Kustomize rolls Bifrost when `bifrost-config.json` changes. Restart

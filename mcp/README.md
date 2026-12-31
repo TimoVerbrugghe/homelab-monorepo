@@ -20,8 +20,8 @@ backend credentials.
 | Shelly docs | `https://shelly-api-docs.mcp.shelly.link/mcp` | None | None |
 | SideroLabs docs | `https://docs.siderolabs.com/mcp` | None | None |
 | Tailscale docs | `https://tailscale.mcp.kapa.ai/` | OAuth sign-in when required by the endpoint | None |
-| Themarr | `https://themarr.timo.be/mcp` | `X-Themarr-Api-Key`: `themarr-secrets` key `API_KEY` | `COPILOT_MCP_THEMARR_API_KEY` |
-| Subgen | `https://subgen.timo.be/mcp/` | `X-API-Key`: `subgen-secrets` key `AGENT_API_KEY` | `COPILOT_MCP_SUBGEN_API_KEY` |
+| Themarr | `https://themarr.timo.be/mcp` | `X-Themarr-Api-Key`: `themarr-mcp-auth` key `API_KEY` | `COPILOT_MCP_THEMARR_API_KEY` |
+| Subgen | `https://subgen.timo.be/mcp/` | `X-API-Key`: `subgen-mcp-auth` key `AGENT_API_KEY` | `COPILOT_MCP_SUBGEN_API_KEY` |
 | Home Assistant | `https://hass.timo.be/<ha-mcp-webhook-path>` | Bearer: Home Assistant long-lived access token | `COPILOT_MCP_HA_TOKEN` |
 | UniFi | `https://unifi-mcp.timo.be/mcp` | Bearer: `unifi-mcp-ingress` | `COPILOT_MCP_UNIFI_HTTP_TOKEN` |
 | Proxmox | `https://proxmox-mcp.timo.be/mcp` | Bearer: `proxmox-mcp-ingress` | `COPILOT_MCP_PROXMOX_HTTP_TOKEN` |
