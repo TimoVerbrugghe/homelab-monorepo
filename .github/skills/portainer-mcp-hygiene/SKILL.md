@@ -1,9 +1,27 @@
 ---
 name: portainer-mcp-hygiene
-description: How to efficiently query the Portainer MCP server's tools — when to project responses with `select` (JMESPath), where the heavy fields live (snapshots, status blocks, managed fields), and how to handle non-JSON Docker/K8s proxy endpoints (logs, stats, exec). Trigger this whenever you're about to call any Portainer MCP tool — including `docker_proxy`, `kubernetes_proxy`, `EndpointList`, `GetAllKubernetes*`, `StackList`, `snapshot*`, `Helm*`, or any other `mcp__portainer__*` tool — and whenever the user asks about Portainer environments, Docker containers/images/stacks/networks managed by Portainer, Kubernetes resources via Portainer, or Helm releases. Use it even if the user doesn't mention Portainer by name, as long as the working answer requires one of these tools.
+description: 'Query Portainer through Bifrost Code Mode or direct MCP without pulling oversized responses. Use for Portainer environments, Docker containers, images, stacks and networks, Kubernetes workloads, Helm releases, logs and stats. Covers JMESPath select, projections and non-JSON proxies.'
 ---
 
 # Portainer MCP hygiene
+
+## Connect through Bifrost
+
+Prefer Bifrost when available. Start with `listToolFiles` and open
+`servers/portainer.pyi` via `readToolFile`; use `getToolDocs` if needed.
+Pass the same `select` projection to the tool inside `executeToolCode`. The
+examples below use the original Portainer names. Use the exact name from the
+stub in Code Mode (for example, `portainer.endpointlist`, not `EndpointList`).
+For Docker and Kubernetes proxy requests, resolve the Portainer environment
+first and supply its `environment_id`.
+
+The read-only Bifrost key does not expose Portainer. If the stub is missing,
+report that instead of registering another server or switching credentials.
+Use direct Portainer only when it is already enabled and Bifrost is absent.
+Review the operations in each `executeToolCode` call; its approval covers the
+whole call, not each underlying operation.
+
+## Response projections
 
 The Portainer MCP server returns large JSON payloads by default — a list of environments with snapshots, a list of K8s pods with full status blocks, a stack with its complete manifest. Every tool the server exposes accepts an optional `select` (JMESPath) parameter applied server-side before the response reaches you. Responses are capped at ~50,000 chars; if you exceed the cap you get a truncation hint that names `select` and shows an example.
 

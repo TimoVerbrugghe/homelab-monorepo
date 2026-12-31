@@ -1,0 +1,12 @@
+addr: ":9090"
+dbs:
+  - path: /app/data/config.db
+    replica:
+      bucket: bifrost-backups
+      ca-file: /etc/backup-ca/ca.crt
+      endpoint: https://10.10.10.2:7443
+      force-path-style: true
+      path: config
+      region: us-east-1
+      sync-interval: 1s
+      type: s3

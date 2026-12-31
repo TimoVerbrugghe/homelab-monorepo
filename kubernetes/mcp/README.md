@@ -24,7 +24,233 @@ recovery.
 
 After rotating a Secret, restart the corresponding Deployment: environment
 variables do not update in running containers. TrueNAS gateway readiness only
-checks the listener, not whether its backend credentials work.
+checks the listener, not whether its backend credentials work. Supergateway
+reclaims idle TrueNAS MCP sessions and their child processes after five minutes
+(`--sessionTimeout 300000`). This is not a deadline for active requests.
+
+## Bifrost gateway
+
+Bifrost exposes the in-cluster servers and selected HTTPS upstreams as one endpoint,
+`https://bifrost-mcp.timo.be/mcp`, in
+[Code Mode](https://docs.getbifrost.ai/mcp/code-mode). The
+[dashboard](https://bifrost.timo.be/workspace/mcp-registry) uses a separate
+Cloudflare hostname behind Traefik forward auth and Bifrost's admin login.
+The MCP endpoint still uses Bifrost bearer keys, not browser sign-in.
+
+Configuration lives in `bifrost-config.json`. Bifrost needs a config store to
+run MCP. SQLite still runs on local `emptyDir` storage, but Litestream now
+restores its config database from TrueNAS before Bifrost starts and replicates
+updates asynchronously. `bifrost-config.json` remains authoritative for
+declared settings; don't rely on dashboard edits to override it.
+
+### Bifrost prerequisites
+
+1. Create a Login named `bifrost-secrets` in Vaultwarden's
+   `kubernetes-secrets` folder. Its password is the virtual key: `sk-bf-`
+   followed by at least 32 random characters. Add a hidden field
+   `admin-password`, set `secret-key-password=virtual-key`,
+   `namespaces=shared-credentials`, `context-name=sectorfive`, and the four
+   Reflector annotations shown under Tailscale below.
+2. Add `mcp` to `reflection-allowed-namespaces` and
+   `reflection-auto-namespaces` on the `themarr-secrets` and `subgen-secrets`
+   Logins. Reflector copies every key of those Secrets into `mcp`. The sync
+   controller ignores annotation-only edits, so also set both annotations to
+   the same values on the two Secrets in `shared-credentials` with
+   `kubectl annotate --overwrite`.
+3. Add `bifrost-mcp.timo.be` and `bifrost.timo.be` to the Kubernetes
+   Cloudflare tunnel, pointing both at Traefik's HTTPS origin.
+4. Create a separate Login named
+   `bifrost-operator-secrets` with `secret-key-password=virtual-key` and the
+   same namespace, context and Reflector fields as `bifrost-secrets`. Use a
+   different random `sk-bf-` key and add these hidden fields:
+
+   | Field | Value |
+   | --- | --- |
+   | `dawarich-token` | Dawarich bearer token, without the `Bearer` prefix |
+   | `home-assistant-url` | Full Home Assistant HTTPS MCP webhook URL |
+   | `home-assistant-token` | Home Assistant bearer token, without the `Bearer` prefix |
+   | `portainer-api-key` | Portainer API key; scope the identity to the intended environments |
+   | `portainer-gate-token` | A distinct random token of at least 32 characters for the loopback sidecar |
+   | `web-iq-api-key` | Microsoft Web IQ API key, sent as `x-apikey`; usage counts against its quota |
+
+5. Create a separate `sure-bifrost-secrets` Login in `kubernetes-secrets`
+   with the existing Sure MCP bearer token as its password,
+   `secret-key-password=api-token`, and the same namespace, context and
+   Reflector fields as `bifrost-secrets`. Do not reflect the entire Sure
+   deployment credential set.
+6. Provision the [Bifrost backup store](#bifrost-backup-store).
+7. After the Secrets have synced, deploy both the `mcp` and `mediaplayback`
+   resources.
+
+Kustomize rolls Bifrost when `bifrost-config.json` changes. Restart
+`deployment/bifrost` after rotating any of the Secrets.
+
+### Google Workspace OAuth
+
+The official Gmail, Drive and Calendar MCP servers are declared in Git,
+with shared OAuth sign-in and Google's documented read and write scopes.
+Bifrost allows all tools the servers expose to `homelab-operator`; the
+shared `copilot` key has no access to these servers. Every operator-key
+holder acts as the Google account that authorized the server. Google can
+still restrict writes by file, account policy, or required MCP approval
+prompts; not all clients can present those prompts.
+
+1. Follow [Google's Workspace MCP setup guide](https://developers.google.com/workspace/guides/configure-mcp-servers).
+   Enable all three MCP servers and configure consent for the scopes listed
+   under each Google client's `oauth_config` in
+   [`bifrost-config.json`](bifrost-config.json). Create a **Web application**
+   OAuth client marked for use by an AI-powered agent. Register the exact
+   redirect URI `https://bifrost.timo.be/api/oauth/callback`.
+2. In Vaultwarden's `kubernetes-secrets` folder create
+   `bifrost-google-oauth-secrets`. Use the OAuth client secret as the
+   password with `secret-key-password=client-secret`, add a hidden
+   `client-id` field, and use the same namespace, context and `mcp`
+   Reflector settings as `bifrost-secrets`.
+3. Once the Secret is mirrored into `mcp`, restart `deployment/bifrost`.
+   In the MCP Server Catalog, verify each Google server and complete
+   consent in the browser. If a server was already authorized with read-only
+   scopes, reauthorize it for write access. Until then the other MCP servers
+   work without the Google Secret.
+
+Bifrost requests offline access for refresh tokens. Google consent settings
+and account policy can still require reauthorization. Treat the TrueNAS
+SQLite backups as credential-bearing once a Google account is connected.
+
+### Microsoft personal OAuth
+
+The `microsoft_personal` upstream runs
+[Softeria's Microsoft 365 MCP server](https://github.com/Softeria/ms-365-mcp-server)
+on pod loopback. Bifrost signs in directly to Microsoft's `consumers`
+authority and passes the delegated Graph access token to the sidecar. The
+sidecar has no ingress and does not store account credentials.
+
+The `homelab-operator` key can use the enabled Outlook mail and calendar,
+OneDrive, OneNote, To Do, Contacts, and personal profile tools. This includes
+writes and OneDrive file search. Excel workbook APIs, Planner, Microsoft
+Search, and work/school-only endpoints are not enabled. The shared `copilot`
+key has no Microsoft access.
+
+1. In Microsoft Entra, register an app that accepts **personal Microsoft
+   accounts**. Add `https://bifrost.timo.be/api/oauth/callback` as a **Web**
+   redirect URI. Add the Microsoft Graph **delegated** permissions listed in
+   the `microsoft_personal` entry in [`bifrost-config.json`](bifrost-config.json).
+   `offline_access` is the OAuth scope for refresh tokens; it is not an
+   application permission. Create a client secret and copy its **Value**.
+2. Create a Login named `bifrost-microsoft-oauth-secrets` in Vaultwarden's
+   `kubernetes-secrets` folder. Put the client secret value in **Password**,
+   set `secret-key-password=client-secret`, and store the Application (client)
+   ID in a hidden `client-id` field. Use the same namespace, context, and
+   `mcp` Reflector settings as for `bifrost-secrets`.
+3. Verify both Secret keys have synced to `mcp`, then restart
+   `deployment/bifrost`. In the
+   [MCP Server Catalog](https://bifrost.timo.be/workspace/mcp-registry),
+   authorize `microsoft_personal` with your personal account. Verify a
+   read-only call before using write tools.
+
+The OAuth credentials are optional at startup; other upstreams still work
+before Microsoft setup. Every operator-key holder acts as the authorized
+Microsoft account. After sign-in, protect the SQLite backups as
+credential-bearing data.
+
+### Tailscale Docs OAuth
+
+`tailscale_docs` uses [Kapa's public MCP server](https://docs.kapa.ai/retrieval/hosted-mcp-server),
+separate from the in-cluster `tailscale` server that manages the tailnet.
+In the [MCP Server Catalog](https://bifrost.timo.be/workspace/mcp-registry),
+open `tailscale_docs`, click **Authorize**, and sign in with Google or GitHub.
+Bifrost discovers the OAuth endpoints and registers itself; no Vaultwarden
+Login is needed. Both gateway keys can search and fetch public docs using
+the shared authorization, subject to Kapa's rate limits.
+
+### Bifrost backup store
+
+Deploy [`bifrost-backups.yaml`](../../docker/truenas/bifrost-backups.yaml)
+through Portainer on The Factory, with no public ingress. The stack uses
+`FranzHopper/appdata/bifrost-backups`, an unencrypted application dataset.
+Keep it in the local Appdata snapshot and replication tasks. Before adding
+credentials or data, exclude this dataset from offsite Appdata replication:
+SQLite backups can contain OAuth tokens, and S3 TLS does not encrypt data
+at rest.
+
+- Provision `data/{objects,iam}` and `private` under the dataset,
+  accessible to UID/GID `1000:1000`. Put the TLS certificate (IP SAN
+  `10.10.10.2`), private key and
+  [root credential file](../../docker/truenas/bifrost-backups.env.template)
+  at `private/tls.crt`, `private/tls.key` and `private/root.env`. Restrict access
+  to the private directory and never put these credentials in Git.
+- Create the root-owned, private `bifrost-backups` bucket and a dedicated
+  non-admin S3 identity allowed to list the bucket and read, write and delete
+  objects under `config/`. Litestream needs delete access to prune its history.
+  Keep the root S3 credentials off Kubernetes. Retain backup history with
+  ZFS snapshots of the dataset independent of Litestream's own retention.
+- Create a Vaultwarden Login named `bifrost-backup-secrets` in
+  `kubernetes-secrets` with `secret-key-password=secret-access-key`, a hidden
+  `access-key-id` field, and the same namespace, context and Reflector
+  fields as `bifrost-secrets`. In `mcp`, create the `bifrost-backup-ca`
+  ConfigMap with the CA certificate as `ca.crt`. The init container and
+  sidecar verify the TrueNAS endpoint over HTTPS using that CA.
+
+When switching from an unreplicated pod, preserve any state not declared
+in Git with a consistent SQLite backup before replacing the pod. Copying
+the live `config.db` file alone can miss committed WAL transactions.
+
+The restore init container only skips a confirmed empty replica. An
+unreachable bucket, bad credentials or an invalid restore blocks a new pod
+instead of starting Bifrost with an empty database. An already-running pod can
+keep serving during a TrueNAS outage, but writes not yet replicated can be
+lost if that pod is replaced. This is backup and restore, not HA: use one
+replica with `Recreate` and replace the pod via a Deployment rollout, not by
+deleting the pod directly. `kubectl -n mcp logs deploy/bifrost -c
+restore-config-db` shows the restore result; use `-c litestream` to check
+replication separately from gateway health.
+
+### Upstream connections
+
+Bifrost connects to in-cluster MCP servers directly without going through
+Traefik. Their authentication still applies because NetworkPolicies are not
+enforced here.
+
+- Every upstream sets `needs_session_stickiness` so Bifrost reuses one MCP
+  session instead of opening one per call. TrueNAS calls still take about a
+  second longer through Bifrost than directly; the cause is not yet known.
+- Proxmox and UniFi allow the Service DNS name in their `Host` allowlists.
+- Tailscale MCP accepts only a localhost `Host` header, so a `socat` sidecar
+  forwards `127.0.0.1:3001` to its Service.
+- Talos is capped at MCP protocol `2025-11-25`; otherwise Bifrost 2.10.0 fails
+  tool discovery.
+- Dawarich and Home Assistant use their authenticated HTTPS endpoints. The Home
+  Assistant webhook URL is stored as a secret, not in the ConfigMap.
+- Portainer MCP runs as a loopback-only sidecar and calls Portainer over
+  certificate-verified HTTPS. Bifrost sends the sidecar gate token and the
+  Portainer API key. Raw Docker and Kubernetes proxy tools are enabled.
+- Sure uses its authenticated HTTPS endpoint and the static token configured
+  with `MCP_API_TOKEN` and `MCP_USER_EMAIL`. The existing direct OAuth
+  connection is unchanged. Bifrost allows Sure reads on the `copilot` key
+  and reads and writes on the `homelab-operator` key. Both keys use the same
+  upstream token; Bifrost enforces the read-only allowlist.
+- Web IQ, Shelly Docs and SideroLabs Docs use their public HTTPS MCP endpoints.
+  Tailscale Docs uses its public HTTPS MCP endpoint with
+  [shared OAuth](#tailscale-docs-oauth).
+
+### Tool access
+
+The read-only `copilot` key has an explicit allowlist and can also search the
+public documentation servers and Web IQ. The `homelab-operator` key can call every tool
+that each connected server offers, matching a direct connection. That includes
+pod exec and run, the raw Docker and Kubernetes proxies, secret reads, Home
+Assistant file access and the UniFi generic executor.
+
+Limits set on the upstream servers still apply: the Proxmox tool allowlist, the
+Talos policy, the disabled UniFi create, update and delete policies, and the
+Tailscale risk level.
+
+Treat the operator key like your own administrator credentials. The endpoint is
+public, so anyone who has the key can change or destroy live state. Code Mode
+exposes only four meta-tools, so a client cannot prompt for approval per
+upstream tool. Tools added by an upstream upgrade are available to the operator
+key immediately, but never to the read-only key.
+
+A Code Mode script, including all its tool calls, is limited to 300 seconds.
 
 ## Network isolation
 

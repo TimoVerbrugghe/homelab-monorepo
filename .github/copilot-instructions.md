@@ -72,15 +72,25 @@ Do not commit directly to `main`.
 
 ### Kubernetes (Kustomize)
 
+For authorized deployments, prefer local `kubectl`. Verify the intended
+context and API access with a read-only request before making changes.
+If local access is unavailable, use the Kubernetes MCP server (including
+through Bifrost) when it can perform the requested operation on the intended
+cluster with the required permissions. Preserve Kustomize rendering,
+validation, and rollout checks when using MCP.
+
+Do not dispatch `.github/workflows/deploy-k8s-resource.yaml` if either route can
+perform the deployment. Use the workflow only when neither route can perform
+it for an availability or capability reason, not to bypass a denied operation
+or an approval requirement. Do not retry an uncertain write via another route;
+check the live state first.
+
 ```bash
 # Dry-run a service change
 kubectl apply --dry-run=client -k kubernetes/<service>/
 
 # Apply a service
 kubectl apply -k kubernetes/<service>/
-
-# Deploy via GitHub Actions (workflow_dispatch)
-# .github/workflows/deploy-k8s-resource.yaml -> input: resource name, action: apply/delete
 ```
 
 ### NixOS
@@ -176,8 +186,8 @@ find . -name "*.json" -exec jsonlint -q {} \;
    controller. Keep bootstrap credentials independently recoverable; never
    reapply the credential-bearing cluster bootstrap for routine changes.
 
-5. Apply with `kubectl apply -k kubernetes/<service-name>/`.
-6. The `deploy-k8s-resource.yaml` workflow can deploy it via `workflow_dispatch`.
+5. Follow the [Kubernetes deployment guidance](#kubernetes-kustomize) above
+   to validate and apply the service.
 
 All manifests must follow the hardening baseline in
 `.github/instructions/kubernetes-deployment-best-practices.instructions.md`.
@@ -394,8 +404,7 @@ labels:
   rendered output — `kubernetes/traefik/` and `kubernetes/democratic-csi/` are the
   reference implementations. Those directories must be applied with
   `kubectl kustomize --enable-helm <dir> | kubectl apply -f -`;
-  `.github/workflows/deploy-k8s-resource.yaml` detects `helmCharts:` and does this
-  automatically.
+  the fallback deployment workflow detects `helmCharts:` and does this automatically.
 - **NixOS flake inputs**: always run `nix flake update` in `nixos/` after changing inputs; keep the lock file committed.
 - **Docker Compose env files**: `*.env` files are gitignored — only commit `*.env.template` files with `VARIABLE_NAME=` placeholders.
 - **Kubernetes secrets**: prefer Vaultwarden for eligible application Secrets;
@@ -412,7 +421,7 @@ labels:
 | `build-nixos-isos.yaml` | tag push `v*`, release | Build NixOS ISOs and attach to release |
 | `dependabot-auto-merge.yaml` | `pull_request` from dependabot | Auto-approve and squash-merge Dependabot PRs |
 | `check-broken-links.yaml` | push/PR on `*.md` | Check markdown links |
-| `deploy-k8s-resource.yaml` | `workflow_dispatch` | Apply/delete a Kubernetes service |
+| `deploy-k8s-resource.yaml` | `workflow_dispatch` | Fallback apply/delete when neither local `kubectl` nor Kubernetes MCP can perform the operation |
 | `drawio-export.yaml` | push on `*.drawio` | Export draw.io diagrams to PNG |
 | `iscsi-kubernetes.yaml` | `workflow_dispatch` | iSCSI volume management |
 | `lint-markdown.yaml` | push/PR on `*.md` | markdownlint |

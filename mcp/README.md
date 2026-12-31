@@ -15,9 +15,11 @@ backend credentials.
 
 | Server | URL | Authentication and source | Suggested Cloud secret |
 | --- | --- | --- | --- |
+| Bifrost (read-only key) | `https://bifrost-mcp.timo.be/mcp` | Bearer: virtual key, the `bifrost-secrets` password | `COPILOT_MCP_BIFROST_TOKEN` |
+| Bifrost (operator key) | same endpoint | Bearer: virtual key, the `bifrost-operator-secrets` password | Keep in a trusted, private client |
 | Shelly docs | `https://shelly-api-docs.mcp.shelly.link/mcp` | None | None |
 | SideroLabs docs | `https://docs.siderolabs.com/mcp` | None | None |
-| Tailscale docs | `https://tailscale.mcp.kapa.ai/` | None | None |
+| Tailscale docs | `https://tailscale.mcp.kapa.ai/` | OAuth sign-in when required by the endpoint | None |
 | Themarr | `https://themarr.timo.be/mcp` | `X-Themarr-Api-Key`: `themarr-secrets` key `API_KEY` | `COPILOT_MCP_THEMARR_API_KEY` |
 | Subgen | `https://subgen.timo.be/mcp/` | `X-API-Key`: `subgen-secrets` key `AGENT_API_KEY` | `COPILOT_MCP_SUBGEN_API_KEY` |
 | Home Assistant | `https://hass.timo.be/<ha-mcp-webhook-path>` | Bearer: Home Assistant long-lived access token | `COPILOT_MCP_HA_TOKEN` |
@@ -27,6 +29,19 @@ backend credentials.
 | TrueNAS | `https://truenas-mcp.timo.be/mcp` | Bearer: `truenas-mcp-ingress` | `COPILOT_MCP_TRUENAS_HTTP_TOKEN` |
 | Talos | `https://talos-mcp.timo.be/mcp` | Bearer: `talos-mcp-ingress` | `COPILOT_MCP_TALOS_HTTP_TOKEN` |
 | Tailscale | `https://tailscale-mcp.timo.be/mcp` | Bearer: `tailscale-mcp-ingress` | `COPILOT_MCP_TAILSCALE_HTTP_TOKEN` |
+
+Bifrost combines the homelab and public documentation servers into one
+[Code Mode](https://docs.getbifrost.ai/mcp/code-mode) endpoint. The
+read-only key covers Kubernetes, Proxmox, Subgen, Sure, Tailscale, Talos,
+Themarr, TrueNAS, UniFi, Web IQ, Shelly Docs, SideroLabs Docs and Tailscale
+Docs. The operator
+key adds Dawarich, Home Assistant and Portainer and allows upstream write tools,
+including Sure writes. Sure uses a static bearer token upstream; its direct
+OAuth connection is unchanged. Tailscale Docs requires
+[one-time Bifrost sign-in](../kubernetes/mcp/README.md#tailscale-docs-oauth)
+for both keys.
+Google Workspace and [Microsoft personal](../kubernetes/mcp/README.md#microsoft-personal-oauth)
+are operator-only and require consent in the Bifrost dashboard.
 
 Use the existing **ha-mcp custom-component** webhook path and keep it private.
 The Subgen trailing slash is required. The Kubernetes token grants cluster-admin
@@ -50,14 +65,29 @@ test an authenticated tool call from each intended client.
   enter the same URL and header. Existing Copilot CLI global servers are also
   available in the app. Manage installed servers under **Installed**.
 
+If Bifrost is enabled in the session, you do not need to register its upstream
+servers separately. Set `"deferTools": "never"` on the existing `bifrost` entry
+in `~/.copilot/mcp-config.json` to keep its four tools visible without disabling
+tool search globally. Start a new session after changing the client settings.
+Disable duplicate registrations under **Customize > Installed**; keeping direct
+Kubernetes and Talos disabled rather than deleting them gives you a fallback
+when their endpoints are reachable but Bifrost is not.
+
+Copilot discovers upstreams through `listToolFiles`, which advertises live
+descriptions for the selected key, and reads their signatures with
+`readToolFile`. No separate routing catalog is needed. Use `microsoft_personal`
+for personal Microsoft data, not work or school accounts.
+`executeToolCode` approval covers the entire call, not each tool within it.
+Do not grant standing approval to operator-key execution.
+
 Personal configuration files are not secret stores. Do not commit credentials,
 webhook paths, or populated headers. Check that the selected client actually
 receives its secret and can call a read-only tool after setup.
 
 ## Local servers and connector
 
-These are not hosted by the Kubernetes MCP gateway and require the indicated
-runtime where the client runs:
+These are direct alternatives or separate integrations. Only Portainer is also
+available through Bifrost; its local registration is optional.
 
 | Server | Command and configuration |
 | --- | --- |

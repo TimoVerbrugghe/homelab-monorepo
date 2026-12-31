@@ -3,6 +3,8 @@ kind: Kustomization
 namespace: mcp
 resources:
   - namespace.yaml
+  - bifrost-deployment.yaml
+  - bifrost-network.yaml
   - kubernetes-configmap.yaml
   - kubernetes-caller.yaml
   - kubernetes-deployment.yaml
@@ -20,6 +22,18 @@ resources:
   - unifi-deployment.yaml
   - unifi-network.yaml
   - network-policy.yaml
+# The hash suffix rolls Bifrost whenever its config changes.
+configMapGenerator:
+  - name: bifrost
+    files:
+      - config.json=bifrost-config.json
+      - litestream.yml=bifrost-litestream.yaml
+      - microsoft-personal-excluded-tools=bifrost-microsoft-excluded-tools.txt
+    options:
+      labels:
+        app.kubernetes.io/component: mcp-gateway
+        app.kubernetes.io/instance: bifrost
+        app.kubernetes.io/name: bifrost
 labels:
   - pairs:
       app.kubernetes.io/managed-by: kustomize

@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: bifrost
+  labels:
+    app.kubernetes.io/component: mcp-gateway
+    app.kubernetes.io/instance: bifrost
+    app.kubernetes.io/name: bifrost
+    app.kubernetes.io/version: "2.10.0"
+spec:
+  selector:
+    app.kubernetes.io/name: bifrost
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+# Keep machine clients on the bearer-key route, separate from the dashboard.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: bifrost
+  labels:
+    app.kubernetes.io/component: mcp-gateway
+    app.kubernetes.io/instance: bifrost
+    app.kubernetes.io/name: bifrost
+    app.kubernetes.io/version: "2.10.0"
+spec:
+  ingressClassName: traefik
+  entryPoints: [websecure]
+  routes:
+    - kind: Rule
+      match: Host(`bifrost-mcp.timo.be`) && Path(`/mcp`)
+      services:
+        - name: bifrost
+          port: http
+    - kind: Rule
+      match: Host(`bifrost.timo.be`) && !Path(`/mcp`) && !PathPrefix(`/mcp/`)
+      middlewares:
+        - name: auth
+          namespace: traefik
+      services:
+        - name: bifrost
+          port: http
+  tls: {}

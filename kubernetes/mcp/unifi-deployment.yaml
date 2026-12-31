@@ -56,7 +56,7 @@ spec:
                   name: unifi-mcp-ingress
                   key: token
             - name: UNIFI_MCP_ALLOWED_HOSTS
-              value: unifi-mcp.timo.be,localhost:*,127.0.0.1:*
+              value: unifi-mcp.timo.be,unifi-mcp.mcp.svc.cluster.local:3000,localhost:*,127.0.0.1:*
             - name: UNIFI_MCP_HOST
               value: 0.0.0.0
             - name: UNIFI_MCP_HTTP_ENABLED
