@@ -1,0 +1,87 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qbittorrent-mcp
+  annotations:
+    keel.sh/match-tag: "true"
+    keel.sh/policy: force
+    keel.sh/pollSchedule: "@every 24h"
+    keel.sh/trigger: poll
+  labels:
+    app.kubernetes.io/component: mcp-server
+    app.kubernetes.io/instance: qbittorrent-mcp
+    app.kubernetes.io/name: qbittorrent-mcp
+    app.kubernetes.io/version: latest
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: qbittorrent-mcp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: mcp-server
+        app.kubernetes.io/instance: qbittorrent-mcp
+        app.kubernetes.io/name: qbittorrent-mcp
+        app.kubernetes.io/version: latest
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsGroup: 65532
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: qbittorrent-mcp
+          image: ghcr.io/nicholaswilde/qbittorrent-mcp-rs:latest
+          imagePullPolicy: Always
+          env:
+            - name: QBITTORRENT_SERVER_MODE
+              value: http
+            - name: QBITTORRENT_HTTP_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: qbittorrent-mcp-ingress
+                  key: token
+            # The prefix really is doubled for connection settings; checked on 0.3.11.
+            - name: QBITTORRENT_QBITTORRENT_HOST
+              value: thefactory.local.timo.be
+            - name: QBITTORRENT_QBITTORRENT_PORT
+              value: "12000"
+            - name: QBITTORRENT_QBITTORRENT_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: keel-qbittorrent-credential
+                  key: credential
+            - name: QBITTORRENT_QBITTORRENT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: keel-qbittorrent-credential
+                  key: credential
+          ports:
+            - name: http
+              containerPort: 3000
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+          stdin: false
+          tty: false

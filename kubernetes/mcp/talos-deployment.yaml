@@ -2,11 +2,17 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: talos-mcp
+  annotations:
+    keel.sh/initContainers: "true"
+    keel.sh/match-tag: "true"
+    keel.sh/policy: force
+    keel.sh/pollSchedule: "@every 24h"
+    keel.sh/trigger: poll
   labels:
     app.kubernetes.io/component: mcp-server
     app.kubernetes.io/instance: talos-mcp
     app.kubernetes.io/name: talos-mcp
-    app.kubernetes.io/version: "0.2.0"
+    app.kubernetes.io/version: latest
 spec:
   replicas: 1
   selector:
@@ -18,7 +24,10 @@ spec:
         app.kubernetes.io/component: mcp-server
         app.kubernetes.io/instance: talos-mcp
         app.kubernetes.io/name: talos-mcp
-        app.kubernetes.io/version: "0.2.0"
+        app.kubernetes.io/version: latest
+      annotations:
+        # Bump to roll the pod after a policy change; it is only read at startup.
+        homelab.io/policy-revision: "2"
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
@@ -31,7 +40,8 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: copy-talosconfig
-          image: curlimages/curl:8.12.1
+          image: curlimages/curl:latest
+          imagePullPolicy: Always
           command: ["/bin/sh", "-ec"]
           args:
             - cp /source/talosconfig /config/talosconfig; chmod 600 /config/talosconfig
@@ -56,7 +66,8 @@ spec:
             - name: config
               mountPath: /config
         - name: configure-endpoints
-          image: ghcr.io/siderolabs/talosctl:v1.12.0
+          image: ghcr.io/siderolabs/talosctl:latest
+          imagePullPolicy: Always
           args:
             - --talosconfig
             - /config/talosconfig
@@ -84,7 +95,8 @@ spec:
               mountPath: /config
       containers:
         - name: talos-mcp
-          image: ghcr.io/siderolabs/siderolabs-mcp-server:v0.2.0
+          image: ghcr.io/siderolabs/siderolabs-mcp-server:latest
+          imagePullPolicy: Always
           args:
             - --talos-context
             - sectorfive

@@ -6,7 +6,7 @@ metadata:
     app.kubernetes.io/component: mcp-gateway
     app.kubernetes.io/instance: bifrost
     app.kubernetes.io/name: bifrost
-    app.kubernetes.io/version: "2.10.0"
+    app.kubernetes.io/version: latest
 spec:
   selector:
     app.kubernetes.io/name: bifrost
@@ -24,13 +24,20 @@ metadata:
     app.kubernetes.io/component: mcp-gateway
     app.kubernetes.io/instance: bifrost
     app.kubernetes.io/name: bifrost
-    app.kubernetes.io/version: "2.10.0"
+    app.kubernetes.io/version: latest
 spec:
   ingressClassName: traefik
   entryPoints: [websecure]
   routes:
     - kind: Rule
       match: Host(`bifrost-mcp.timo.be`) && Path(`/mcp`)
+      services:
+        - name: bifrost
+          port: http
+    # OAuth providers fetch this public document without a dashboard session.
+    - kind: Rule
+      match: Host(`bifrost.timo.be`) && Path(`/api/oauth/client-metadata.json`) && Method(`GET`)
+      priority: 1000
       services:
         - name: bifrost
           port: http

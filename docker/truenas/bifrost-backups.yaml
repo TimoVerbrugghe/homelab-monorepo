@@ -1,7 +1,20 @@
+x-hardening-defaults: &hardening-defaults
+  cap_drop: [ALL]
+  logging:
+    driver: json-file
+    options:
+      max-size: "50m"
+      max-file: "5"
+  security_opt: [no-new-privileges:true]
+  stdin_open: false
+  tty: false
+
 services:
   versitygw:
-    # Pin the tested S3 server version for backup and restore compatibility.
-    image: ghcr.io/versity/versitygw:v1.12.0
+    <<: *hardening-defaults
+    image: ghcr.io/versity/versitygw:latest
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
     entrypoint:
       - /bin/sh
       - -ec
@@ -39,17 +52,13 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
-    cap_drop: [ALL]
     cpus: 0.50
     mem_limit: 512m
     pids_limit: 128
     read_only: true
     restart: unless-stopped
-    security_opt: [no-new-privileges:true]
-    stdin_open: false
     tmpfs:
       - /tmp:rw,noexec,nosuid,nodev,size=16m
-    tty: false
     user: "1000:1000"
     networks:
       - backups

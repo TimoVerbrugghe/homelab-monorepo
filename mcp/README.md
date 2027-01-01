@@ -15,15 +15,15 @@ backend credentials.
 
 | Server | URL | Authentication and source | Suggested Cloud secret |
 | --- | --- | --- | --- |
-| Bifrost (read-only key) | `https://bifrost-mcp.timo.be/mcp` | Bearer: virtual key, the `bifrost-secrets` password | `COPILOT_MCP_BIFROST_TOKEN` |
+| Bifrost (`copilot` key) | `https://bifrost-mcp.timo.be/mcp` | Bearer: virtual key, the `bifrost-secrets` password | `COPILOT_MCP_BIFROST_TOKEN` |
 | Bifrost (operator key) | same endpoint | Bearer: virtual key, the `bifrost-operator-secrets` password | Keep in a trusted, private client |
 | Shelly docs | `https://shelly-api-docs.mcp.shelly.link/mcp` | None | None |
 | SideroLabs docs | `https://docs.siderolabs.com/mcp` | None | None |
 | Tailscale docs | `https://tailscale.mcp.kapa.ai/` | OAuth sign-in when required by the endpoint | None |
-| Themarr | `https://themarr.timo.be/mcp` | `X-Themarr-Api-Key`: `themarr-secrets` key `API_KEY` | `COPILOT_MCP_THEMARR_API_KEY` |
-| Subgen | `https://subgen.timo.be/mcp/` | `X-API-Key`: `subgen-secrets` key `AGENT_API_KEY` | `COPILOT_MCP_SUBGEN_API_KEY` |
+| Themarr | `https://themarr.timo.be/mcp` | `X-Themarr-Api-Key`: `themarr-mcp-auth` key `API_KEY` | `COPILOT_MCP_THEMARR_API_KEY` |
+| Subgen | `https://subgen.timo.be/mcp/` | `X-API-Key`: `subgen-mcp-auth` key `AGENT_API_KEY` | `COPILOT_MCP_SUBGEN_API_KEY` |
 | Home Assistant | `https://hass.timo.be/<ha-mcp-webhook-path>` | Bearer: Home Assistant long-lived access token | `COPILOT_MCP_HA_TOKEN` |
-| UniFi | `https://unifi-mcp.timo.be/mcp` | Bearer: `unifi-mcp-ingress` | `COPILOT_MCP_UNIFI_HTTP_TOKEN` |
+| UniFi Network | `https://unifi-mcp.timo.be/mcp` | Bearer: `unifi-mcp-ingress` | `COPILOT_MCP_UNIFI_HTTP_TOKEN` |
 | Proxmox | `https://proxmox-mcp.timo.be/mcp` | Bearer: `proxmox-mcp-ingress` | `COPILOT_MCP_PROXMOX_HTTP_TOKEN` |
 | Kubernetes | `https://kubernetes-mcp.timo.be/mcp` | Bearer: `kubernetes-mcp-ingress` | `COPILOT_MCP_KUBERNETES_TOKEN` |
 | TrueNAS | `https://truenas-mcp.timo.be/mcp` | Bearer: `truenas-mcp-ingress` | `COPILOT_MCP_TRUENAS_HTTP_TOKEN` |
@@ -31,17 +31,39 @@ backend credentials.
 | Tailscale | `https://tailscale-mcp.timo.be/mcp` | Bearer: `tailscale-mcp-ingress` | `COPILOT_MCP_TAILSCALE_HTTP_TOKEN` |
 
 Bifrost combines the homelab and public documentation servers into one
-[Code Mode](https://docs.getbifrost.ai/mcp/code-mode) endpoint. The
-read-only key covers Kubernetes, Proxmox, Subgen, Sure, Tailscale, Talos,
-Themarr, TrueNAS, UniFi, Web IQ, Shelly Docs, SideroLabs Docs and Tailscale
-Docs. The operator
-key adds Dawarich, Home Assistant and Portainer and allows upstream write tools,
-including Sure writes. Sure uses a static bearer token upstream; its direct
-OAuth connection is unchanged. Tailscale Docs requires
-[one-time Bifrost sign-in](../kubernetes/mcp/README.md#tailscale-docs-oauth)
-for both keys.
+[Code Mode](https://docs.getbifrost.ai/mcp/code-mode) endpoint.
+
+**The `copilot` and `homelab-operator` keys both reach every server and every
+tool, including writes and deletes.** That covers the cluster, the hosts,
+Home Assistant and the signed-in Google and Microsoft accounts. Treat either
+key like your own administrator credential.
+
+Sure uses a static bearer token upstream; its direct OAuth connection is
+unchanged. Tailscale Docs requires
+[one-time Bifrost sign-in](../kubernetes/mcp/README.md#tailscale-docs-oauth).
 Google Workspace and [Microsoft personal](../kubernetes/mcp/README.md#microsoft-personal-oauth)
-are operator-only and require consent in the Bifrost dashboard.
+require consent in the Bifrost dashboard.
+
+Bifrost exposes [UniFi Network, Protect and InnerSpace](../kubernetes/mcp/README.md#unifi).
+Use `unifi` for Network, `unifi_protect` for camera metadata and events, and
+`unifi_innerspace` for floor plan metadata. The direct UniFi endpoint above
+still serves Network only. Access, Drive and Site Manager are not configured.
+
+Some servers are only reachable through Bifrost and have no direct URL:
+
+| Bifrost name | Covers |
+| --- | --- |
+| `arr` | Sonarr, Radarr, Prowlarr, TRaSH guides |
+| `seerr` | Media requests |
+| `jellyfin` | Jellyfin, with full administrator rights |
+| `plex` | Plex |
+| `qbittorrent` | Downloads |
+| `nextcloud` | Personal files, calendar, contacts, mail and more |
+| `cloudflare` | Cloudflare account API, with the permissions granted at sign-in |
+| `cloudflare_docs`, `deepwiki`, `context7`, `nixos_docs` | Documentation |
+
+See [media, Nextcloud, Cloudflare and docs servers](../kubernetes/mcp/README.md#media-nextcloud-cloudflare-and-docs-servers)
+for setup.
 
 Use the existing **ha-mcp custom-component** webhook path and keep it private.
 The Subgen trailing slash is required. The Kubernetes token grants cluster-admin

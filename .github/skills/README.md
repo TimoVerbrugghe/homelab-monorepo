@@ -4,6 +4,8 @@ This folder contains project skills and vendored external skills.
 
 ## Project skills
 
+- `unifi-bifrost` for read-only Network, Protect and InnerSpace queries through Bifrost.
+- `update-orbitals-recomp-steam-machine` for Orbitals/Liftoff updates and save backups on SteamMachine.
 - `update-za-recomp-steam-machine` for safe ZA Recomp updates on SteamMachine.
 - `vaultwarden-kubernetes-secrets` for Kubernetes Secret migrations and deployments.
 

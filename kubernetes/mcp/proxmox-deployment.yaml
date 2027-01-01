@@ -2,11 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: proxmox-mcp
+  annotations:
+    keel.sh/match-tag: "true"
+    keel.sh/policy: force
+    keel.sh/pollSchedule: "@every 24h"
+    keel.sh/trigger: poll
   labels:
     app.kubernetes.io/component: mcp-server
     app.kubernetes.io/instance: proxmox-mcp
     app.kubernetes.io/name: proxmox-mcp
-    app.kubernetes.io/version: "0.7.4"
+    app.kubernetes.io/version: latest
 spec:
   replicas: 1
   selector:
@@ -18,7 +23,7 @@ spec:
         app.kubernetes.io/component: mcp-server
         app.kubernetes.io/instance: proxmox-mcp
         app.kubernetes.io/name: proxmox-mcp
-        app.kubernetes.io/version: "0.7.4"
+        app.kubernetes.io/version: latest
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -29,7 +34,8 @@ spec:
           type: RuntimeDefault
       containers:
         - name: proxmox-mcp
-          image: ghcr.io/im-xiangda-li/proxmoxmcp-plus:0.7.4
+          image: ghcr.io/im-xiangda-li/proxmoxmcp-plus:latest
+          imagePullPolicy: Always
           env:
             - name: MCP_ALLOWED_HOSTS
               value: proxmox-mcp.timo.be,proxmox-mcp.mcp.svc.cluster.local:8000,localhost:*,127.0.0.1:*
@@ -40,8 +46,9 @@ spec:
                   key: token
             - name: MCP_DNS_REBINDING_PROTECTION
               value: "true"
-            - name: MCP_TOOL_ALLOWLIST
-              value: get_nodes,get_vms,get_containers,get_storage
+            # Upstream denies execute_* tools unless this is relaxed.
+            - name: COMMAND_POLICY_MODE
+              value: audit_only
             - name: PROXMOX_HOST
               value: proxmox.kubernetes.timo.be
             - name: PROXMOX_JOBS_SQLITE_PATH

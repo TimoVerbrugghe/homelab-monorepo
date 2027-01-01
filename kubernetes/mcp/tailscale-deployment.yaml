@@ -2,11 +2,17 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: tailscale-mcp
+  annotations:
+    keel.sh/initContainers: "true"
+    keel.sh/match-tag: "true"
+    keel.sh/policy: force
+    keel.sh/pollSchedule: "@every 24h"
+    keel.sh/trigger: poll
   labels:
     app.kubernetes.io/component: mcp-server
     app.kubernetes.io/instance: tailscale-mcp
     app.kubernetes.io/name: tailscale-mcp
-    app.kubernetes.io/version: "1.3.4"
+    app.kubernetes.io/version: latest
 spec:
   replicas: 1
   selector:
@@ -18,22 +24,96 @@ spec:
         app.kubernetes.io/component: mcp-server
         app.kubernetes.io/instance: tailscale-mcp
         app.kubernetes.io/name: tailscale-mcp
-        app.kubernetes.io/version: "1.3.4"
+        app.kubernetes.io/version: latest
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1000
-        runAsGroup: 1000
+        runAsUser: 65532
+        runAsGroup: 65532
         seccompProfile:
           type: RuntimeDefault
+      # The server image is distroless with no Tailscale CLI, so copy one in and
+      # run a userspace tailscaled beside it for the CLI-backed tools.
+      initContainers:
+        - name: copy-tailscale-cli
+          image: tailscale/tailscale:latest
+          imagePullPolicy: Always
+          command: ["/bin/cp", "/usr/local/bin/tailscale", "/cli/tailscale"]
+          resources:
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+            requests:
+              cpu: "10m"
+              memory: "16Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          stdin: false
+          tty: false
+          volumeMounts:
+            - name: cli
+              mountPath: /cli
+        - name: tailscaled
+          image: tailscale/tailscale:latest
+          imagePullPolicy: Always
+          restartPolicy: Always
+          env:
+            - name: HOME
+              value: /tmp
+            - name: TS_AUTHKEY
+              valueFrom:
+                secretKeyRef:
+                  name: tailscale-mcp-node
+                  key: authkey
+                  optional: true
+            - name: TS_EXTRA_ARGS
+              value: --advertise-tags=tag:mcp
+            - name: TS_HOSTNAME
+              value: tailscale-mcp
+            # Empty disables the image's default of storing state in a Secret.
+            - name: TS_KUBE_SECRET
+              value: ""
+            - name: TS_SOCKET
+              value: /var/run/tailscale/tailscaled.sock
+            # A subdirectory: tailscaled must own it to chmod it.
+            - name: TS_STATE_DIR
+              value: /var/lib/tailscale/node
+            - name: TS_USERSPACE
+              value: "true"
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+            requests:
+              cpu: "20m"
+              memory: "64Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          stdin: false
+          tty: false
+          volumeMounts:
+            - name: socket
+              mountPath: /var/run/tailscale
+            - name: state
+              mountPath: /var/lib/tailscale
+            - name: tmp
+              mountPath: /tmp
       containers:
         - name: tailscale-mcp
-          # 1.3.4 is the verified upstream release; retest host validation on upgrade.
-          image: hexsleeves/tailscale-mcp-server:1.3.4
-          args: ["bun", "dist/index.js", "--http", "--host", "0.0.0.0", "--port", "3000"]
+          image: hexsleeves/tailscale-mcp-server:latest
+          imagePullPolicy: Always
+          args: ["--http", "--host", "0.0.0.0", "--port", "3000"]
           env:
+            - name: TAILSCALE_CLI_PATH
+              value: /cli/tailscale
             - name: MCP_HTTP_BEARER_TOKEN
               valueFrom:
                 secretKeyRef:
@@ -86,3 +166,26 @@ spec:
               drop: ["ALL"]
           stdin: false
           tty: false
+          volumeMounts:
+            - name: cli
+              mountPath: /cli
+              readOnly: true
+            # The CLI only looks for tailscaled at this default path.
+            - name: socket
+              mountPath: /var/run/tailscale
+      volumes:
+        - name: cli
+          emptyDir:
+            sizeLimit: 128Mi
+        - name: socket
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Mi
+        # Lost on restart; an ephemeral key removes the old node automatically.
+        - name: state
+          emptyDir:
+            sizeLimit: 64Mi
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi

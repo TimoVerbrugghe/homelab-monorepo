@@ -6,7 +6,7 @@ metadata:
     app.kubernetes.io/component: mcp-server
     app.kubernetes.io/instance: unifi-mcp
     app.kubernetes.io/name: unifi-mcp
-    app.kubernetes.io/version: "0.53.0"
+    app.kubernetes.io/version: latest
 spec:
   selector:
     app.kubernetes.io/name: unifi-mcp
@@ -23,7 +23,7 @@ metadata:
     app.kubernetes.io/component: mcp-server
     app.kubernetes.io/instance: unifi-mcp
     app.kubernetes.io/name: unifi-mcp
-    app.kubernetes.io/version: "0.53.0"
+    app.kubernetes.io/version: latest
 spec:
   ingressClassName: traefik
   entryPoints: [websecure]
@@ -34,3 +34,37 @@ spec:
         - name: unifi-mcp
           port: http
   tls: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: unifi-innerspace-mcp
+  labels:
+    app.kubernetes.io/component: mcp-server
+    app.kubernetes.io/instance: unifi-innerspace-mcp
+    app.kubernetes.io/name: unifi-innerspace-mcp
+    app.kubernetes.io/version: latest
+spec:
+  selector:
+    app.kubernetes.io/name: unifi-innerspace-mcp
+  ports:
+    - name: http
+      port: 3005
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: unifi-protect-mcp
+  labels:
+    app.kubernetes.io/component: mcp-server
+    app.kubernetes.io/instance: unifi-protect-mcp
+    app.kubernetes.io/name: unifi-protect-mcp
+    app.kubernetes.io/version: latest
+spec:
+  selector:
+    app.kubernetes.io/name: unifi-protect-mcp
+  ports:
+    - name: http
+      port: 3001
+      targetPort: http

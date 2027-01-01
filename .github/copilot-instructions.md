@@ -323,12 +323,15 @@ labels:
 
 ### Image tags
 
-- Floating tags such as `:latest` are allowed and widely used in this repo. Pair
-  them with keel annotations (`keel.sh/policy: force` + `keel.sh/match-tag: "true"`)
-  and `imagePullPolicy: Always` so updates are actually rolled out.
-- Pin a specific version tag only when a workload has to be held back
-  deliberately; say why in a comment.
-- Image digests (`@sha256:...`) are an option for workloads that must never move.
+- Never pin a deployed container image to a release tag or digest. Use
+  `:latest` or verify the upstream rolling channel, such as `:main` or
+  `:stable`. If no rolling tag is published, report that rather than guessing
+  or silently introducing a pin.
+- Set `imagePullPolicy: Always` on every container. Set `keel.sh/policy: force`,
+  `keel.sh/match-tag: "true"`, `keel.sh/trigger: poll` and
+  `keel.sh/pollSchedule: "@every 24h"` on the workload. Use
+  `keel.sh/initContainers: "true"` when the workload has init containers or
+  native sidecars so Keel also watches those images.
 
 ### Storage
 
@@ -348,7 +351,10 @@ labels:
   ```
 
 - Always specify `restart: unless-stopped` (or `restart: always` for critical services).
-- Floating tags such as `:latest` are allowed; pin a version only when a stack has to be held back deliberately.
+- Never pin deployed images to versions or digests. Use `:latest` or the
+  upstream rolling tag. For Portainer-managed Docker stacks, opt in with
+  `com.centurylinklabs.watchtower.enable: "true"` and verify Watchtower manages
+  the same Docker engine.
 - Networks: use named networks with `driver: bridge`; avoid `network_mode: host` unless required (e.g. multicast relay).
 
 ## NixOS / Nix Flake Conventions

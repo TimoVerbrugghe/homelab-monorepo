@@ -33,7 +33,7 @@ kubectl apply --dry-run=server -k kubernetes/<service>/
 - [ ] YAML passes `yamllint`
 - [ ] Shell scripts pass `shellcheck`
 - [ ] Kubernetes manifests include the full hardening baseline (`securityContext`, `resources`, probes)
-- [ ] No `:latest` image tags introduced
+- [ ] Deployed images use upstream rolling tags with Keel or Watchtower, if applicable
 - [ ] No secrets or credentials committed
 - [ ] `.env.template` updated if new environment variables were added
 - [ ] Maintenance matrix items reviewed (see `.github/copilot-instructions.md`)

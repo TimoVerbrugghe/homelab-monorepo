@@ -143,7 +143,7 @@ Configure appropriate delays, periods, timeouts, and thresholds for each.
 2. Always run as non-root with dropped capabilities
 3. Define resource requests and limits
 4. Implement all three probe types
-5. Pin image tags to specific versions
+5. Use upstream rolling tags with Keel and `imagePullPolicy: Always` (see [repository policy](../copilot-instructions.md#image-tags))
 6. Configure anti-affinity for HA
 7. Set Pod Disruption Budgets
 8. Use rolling updates with zero unavailability
