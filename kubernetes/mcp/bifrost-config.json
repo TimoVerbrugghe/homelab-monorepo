@@ -12,6 +12,7 @@
     "enabled": false
   },
   "client": {
+    "allowed_origins": ["https://bifrost.timo.be"],
     "enable_logging": false,
     "disable_content_logging": true,
     "enforce_auth_on_inference": true,

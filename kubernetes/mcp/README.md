@@ -57,6 +57,10 @@ Bifrost exposes the in-cluster servers and selected HTTPS upstreams as one endpo
 Cloudflare hostname behind Traefik forward auth and Bifrost's admin login.
 The MCP endpoint still uses Bifrost bearer keys, not browser sign-in.
 
+Set `client.allowed_origins` to `https://bifrost.timo.be` so Bifrost recognizes
+browser requests from the dashboard's public HTTPS origin without a wildcard.
+This CORS setting does not change dashboard sign-in or MCP authentication.
+
 Bifrost serves its public OAuth client metadata at
 `GET https://bifrost.timo.be/api/oauth/client-metadata.json`. Traefik exempts
 only this GET from dashboard forward auth so OAuth providers such as
