@@ -276,6 +276,8 @@ Gatus, Traefik and AdGuard Home are configured through their ConfigMaps or
 manifests, so change them in Git. Gatus lists `submit_external_result`, which
 fails because no external endpoint or `GATUS_TOKEN` is configured. AdGuard
 Home query logs and statistics come from `adguardhome-0` only.
+Traefik MCP uses stateless Streamable HTTP with JSON responses for Bifrost
+compatibility; bearer authentication is still required.
 
 `mediastack-mcp` is separate from `arr-mcp`, which still serves Sonarr, Radarr
 and Prowlarr. Its init container writes `config.yaml` at every start with a

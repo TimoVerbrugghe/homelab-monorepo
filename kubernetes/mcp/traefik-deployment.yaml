@@ -42,6 +42,11 @@ spec:
               value: http
             - name: MCP_HTTP_ADDR
               value: ":8000"
+            # Bifrost's handshake times out with Traefik MCP's stateful transport.
+            - name: MCP_HTTP_STATELESS
+              value: "true"
+            - name: MCP_HTTP_JSON_RESPONSE
+              value: "true"
             - name: MCP_AUTH_TOKEN
               valueFrom:
                 secretKeyRef:
