@@ -27,6 +27,10 @@ resources:
   - plex-deployment.yaml
   - qbittorrent-deployment.yaml
   - seerr-deployment.yaml
+  - gatus-deployment.yaml
+  - traefik-deployment.yaml
+  - adguardhome-deployment.yaml
+  - mediastack-deployment.yaml
   - media-network.yaml
   - network-policy.yaml
 # The hash suffix rolls Bifrost whenever its config changes.

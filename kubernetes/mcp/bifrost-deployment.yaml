@@ -490,6 +490,38 @@ spec:
                   optional: true
             - name: SEERR_MCP_AUTHORIZATION
               value: Bearer $(SEERR_MCP_TOKEN)
+            - name: GATUS_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: gatus-mcp-ingress
+                  key: token
+                  optional: true
+            - name: GATUS_MCP_AUTHORIZATION
+              value: Bearer $(GATUS_MCP_TOKEN)
+            - name: TRAEFIK_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: traefik-mcp-ingress
+                  key: token
+                  optional: true
+            - name: TRAEFIK_MCP_AUTHORIZATION
+              value: Bearer $(TRAEFIK_MCP_TOKEN)
+            - name: ADGUARDHOME_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: adguardhome-mcp-ingress
+                  key: token
+                  optional: true
+            - name: ADGUARDHOME_MCP_AUTHORIZATION
+              value: Bearer $(ADGUARDHOME_MCP_TOKEN)
+            - name: MEDIASTACK_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: mediastack-mcp-ingress
+                  key: token
+                  optional: true
+            - name: MEDIASTACK_MCP_AUTHORIZATION
+              value: Bearer $(MEDIASTACK_MCP_TOKEN)
           ports:
             - name: http
               containerPort: 8080

@@ -251,10 +251,50 @@ For `cloudflare`, open the
 [MCP Server Catalog](https://bifrost.timo.be/workspace/mcp-registry), click
 **Authorize** and choose the permissions on Cloudflare's consent screen. Both
 gateway keys get whatever you grant there, including write access.
-`cloudflare_docs`,
+`cloudflare_docs`, `microsoft_docs`,
 `deepwiki` and `context7` are public and need no credential. Queries sent to
 them leave the homelab, so don't include private details. DeepWiki and Context7
 return third-party content that can contain prompt injection.
+
+For `paypal`, click **Authorize** in the same catalog and sign in to PayPal.
+Both gateway keys then act on that account, including invoices, payments,
+refunds and disputes, so review those tool calls before approving them.
+
+### Gatus, Traefik, AdGuard Home, Bazarr and Tracearr
+
+Only Bifrost calls these servers; each requires its own bearer token, because
+the cluster's Flannel network does not enforce NetworkPolicies.
+
+| Deployment | Upstream | Access |
+| --- | --- | --- |
+| `gatus-mcp` | [gatus-mcp](https://github.com/adambenhassen/gatus-mcp) behind an nginx token proxy | Reads status and history |
+| `traefik-mcp` | [traefik-mcp-go](https://github.com/virtualben89/traefik-mcp-go) | Read-only |
+| `adguardhome-mcp` | [mcp-adguard-home](https://github.com/Samik081/mcp-adguard-home) behind supergateway | Read-only tier |
+| `mediastack-mcp` | [arr-mcp](https://github.com/bardesss/arr-mcp) | Bazarr read and write; Jellyfin and Tracearr read-only |
+
+Gatus, Traefik and AdGuard Home are configured through their ConfigMaps or
+manifests, so change them in Git. Gatus lists `submit_external_result`, which
+fails because no external endpoint or `GATUS_TOKEN` is configured. AdGuard
+Home query logs and statistics come from `adguardhome-0` only.
+
+`mediastack-mcp` is separate from `arr-mcp`, which still serves Sonarr, Radarr
+and Prowlarr. Its init container writes `config.yaml` at every start with a
+random, unusable password hash, so the web UI stays locked. Jellyfin is
+configured because Tracearr's transcode report needs a media server; Jellyfin
+write tools are listed but refused.
+
+Create these Logins in `kubernetes-secrets`, with `namespaces=shared-credentials`,
+`context-name=sectorfive` and the four Reflector annotations for `mcp`:
+
+| Login | `secret-key-password` | Password |
+| --- | --- | --- |
+| `gatus-mcp-ingress`, `traefik-mcp-ingress`, `adguardhome-mcp-ingress`, `mediastack-mcp-ingress` | `token` | A distinct random token of at least 32 characters |
+| `tracearr-api-key` | `api-key` | Tracearr API key (**Settings > Data & API > API**, signed in as owner) |
+
+Also add `mcp` to the namespace annotations of `adguardhome-password` and
+`bazarr-api-key`, and apply the same values to their Secrets in
+`shared-credentials`. Without `tracearr-api-key`, `mediastack-mcp` starts without
+Tracearr; restart it after creating the Login.
 
 ### Bifrost backup store
 

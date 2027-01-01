@@ -62,7 +62,17 @@ spec:
     matchExpressions:
       - key: app.kubernetes.io/name
         operator: In
-        values: [arr-mcp, jellyfin-mcp, nextcloud-mcp, plex-mcp, qbittorrent-mcp, seerr-mcp]
+        values:
+          - adguardhome-mcp
+          - arr-mcp
+          - gatus-mcp
+          - jellyfin-mcp
+          - mediastack-mcp
+          - nextcloud-mcp
+          - plex-mcp
+          - qbittorrent-mcp
+          - seerr-mcp
+          - traefik-mcp
   policyTypes: [Ingress]
   ingress:
     - from:

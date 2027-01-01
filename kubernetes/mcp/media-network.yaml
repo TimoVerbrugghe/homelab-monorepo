@@ -81,6 +81,70 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
+  name: gatus-mcp
+  labels:
+    app.kubernetes.io/component: mcp-server
+    app.kubernetes.io/instance: gatus-mcp
+    app.kubernetes.io/name: gatus-mcp
+spec:
+  selector:
+    app.kubernetes.io/name: gatus-mcp
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: traefik-mcp
+  labels:
+    app.kubernetes.io/component: mcp-server
+    app.kubernetes.io/instance: traefik-mcp
+    app.kubernetes.io/name: traefik-mcp
+spec:
+  selector:
+    app.kubernetes.io/name: traefik-mcp
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: adguardhome-mcp
+  labels:
+    app.kubernetes.io/component: mcp-server
+    app.kubernetes.io/instance: adguardhome-mcp
+    app.kubernetes.io/name: adguardhome-mcp
+spec:
+  selector:
+    app.kubernetes.io/name: adguardhome-mcp
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mediastack-mcp
+  labels:
+    app.kubernetes.io/component: mcp-server
+    app.kubernetes.io/instance: mediastack-mcp
+    app.kubernetes.io/name: mediastack-mcp
+spec:
+  selector:
+    app.kubernetes.io/name: mediastack-mcp
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
   name: nextcloud-mcp
   labels:
     app.kubernetes.io/component: mcp-server
