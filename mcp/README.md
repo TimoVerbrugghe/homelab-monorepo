@@ -58,9 +58,14 @@ Some servers are only reachable through Bifrost and have no direct URL:
 | `jellyfin` | Jellyfin, with full administrator rights |
 | `plex` | Plex |
 | `qbittorrent` | Downloads |
+| `mediastack` | Bazarr subtitles and Tracearr playback analytics |
+| `gatus` | Service uptime and health |
+| `traefik` | Traefik routers, services and TLS, read-only |
+| `adguardhome` | DNS queries, statistics and filtering, read-only |
 | `nextcloud` | Personal files, calendar, contacts, mail and more |
 | `cloudflare` | Cloudflare account API, with the permissions granted at sign-in |
-| `cloudflare_docs`, `deepwiki`, `context7`, `nixos_docs` | Documentation |
+| `cloudflare_docs`, `microsoft_docs`, `deepwiki`, `context7`, `nixos_docs` | Documentation |
+| `paypal` | PayPal account, including payments and refunds, after sign-in |
 
 See [media, Nextcloud, Cloudflare and docs servers](../kubernetes/mcp/README.md#media-nextcloud-cloudflare-and-docs-servers)
 for setup.

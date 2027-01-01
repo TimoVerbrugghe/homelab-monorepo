@@ -51,6 +51,10 @@
           { "mcp_client_name": "proxmox", "tools_to_execute": ["*"] },
           { "mcp_client_name": "qbittorrent", "tools_to_execute": ["*"] },
           { "mcp_client_name": "seerr", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "gatus", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "traefik", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "adguardhome", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "mediastack", "tools_to_execute": ["*"] },
           { "mcp_client_name": "shelly_docs", "tools_to_execute": ["*"] },
           { "mcp_client_name": "siderolabs_docs", "tools_to_execute": ["*"] },
           { "mcp_client_name": "subgen", "tools_to_execute": ["*"] },
@@ -63,7 +67,9 @@
           { "mcp_client_name": "unifi", "tools_to_execute": ["*"] },
           { "mcp_client_name": "unifi_innerspace", "tools_to_execute": ["*"] },
           { "mcp_client_name": "unifi_protect", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "web_iq", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "web_iq", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "microsoft_docs", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "paypal", "tools_to_execute": ["*"] }
         ]
       },
       {
@@ -92,6 +98,10 @@
           { "mcp_client_name": "proxmox", "tools_to_execute": ["*"] },
           { "mcp_client_name": "qbittorrent", "tools_to_execute": ["*"] },
           { "mcp_client_name": "seerr", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "gatus", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "traefik", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "adguardhome", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "mediastack", "tools_to_execute": ["*"] },
           { "mcp_client_name": "shelly_docs", "tools_to_execute": ["*"] },
           { "mcp_client_name": "siderolabs_docs", "tools_to_execute": ["*"] },
           { "mcp_client_name": "subgen", "tools_to_execute": ["*"] },
@@ -104,7 +114,9 @@
           { "mcp_client_name": "unifi", "tools_to_execute": ["*"] },
           { "mcp_client_name": "unifi_innerspace", "tools_to_execute": ["*"] },
           { "mcp_client_name": "unifi_protect", "tools_to_execute": ["*"] },
-          { "mcp_client_name": "web_iq", "tools_to_execute": ["*"] }
+          { "mcp_client_name": "web_iq", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "microsoft_docs", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "paypal", "tools_to_execute": ["*"] }
         ]
       }
     ]
@@ -228,6 +240,50 @@
         "connection_string": "http://seerr-mcp.mcp.svc.cluster.local:8000/mcp",
         "auth_type": "headers",
         "headers": { "Authorization": "env.SEERR_MCP_AUTHORIZATION" },
+        "is_code_mode_client": true,
+        "tools_to_execute": ["*"]
+      },
+      {
+        "name": "gatus",
+        "description": "Gatus uptime monitoring: which services are up or down, response times and recent check history.",
+        "connection_type": "http",
+        "needs_session_stickiness": true,
+        "connection_string": "http://gatus-mcp.mcp.svc.cluster.local:8000/mcp",
+        "auth_type": "headers",
+        "headers": { "Authorization": "env.GATUS_MCP_AUTHORIZATION" },
+        "is_code_mode_client": true,
+        "tools_to_execute": ["*"]
+      },
+      {
+        "name": "traefik",
+        "description": "Traefik runtime state, read-only: routers, services, middlewares, TLS and routing errors.",
+        "connection_type": "http",
+        "needs_session_stickiness": true,
+        "connection_string": "http://traefik-mcp.mcp.svc.cluster.local:8000/mcp",
+        "auth_type": "headers",
+        "headers": { "Authorization": "env.TRAEFIK_MCP_AUTHORIZATION" },
+        "is_code_mode_client": true,
+        "tools_to_execute": ["*"]
+      },
+      {
+        "name": "adguardhome",
+        "description": "AdGuard Home DNS, read-only: query log, statistics, filtering rules, rewrites and clients.",
+        "connection_type": "http",
+        "needs_session_stickiness": true,
+        "connection_string": "http://adguardhome-mcp.mcp.svc.cluster.local:8000/mcp",
+        "auth_type": "headers",
+        "headers": { "Authorization": "env.ADGUARDHOME_MCP_AUTHORIZATION" },
+        "is_code_mode_client": true,
+        "tools_to_execute": ["*"]
+      },
+      {
+        "name": "mediastack",
+        "description": "Bazarr subtitles (status, missing subtitles, trigger searches) and Tracearr playback analytics such as transcodes.",
+        "connection_type": "http",
+        "needs_session_stickiness": true,
+        "connection_string": "http://mediastack-mcp.mcp.svc.cluster.local:8000/mcp",
+        "auth_type": "headers",
+        "headers": { "Authorization": "env.MEDIASTACK_MCP_AUTHORIZATION" },
         "is_code_mode_client": true,
         "tools_to_execute": ["*"]
       },
@@ -438,6 +494,29 @@
         "auth_type": "headers",
         "headers": { "Authorization": "env.TAILSCALE_MCP_AUTHORIZATION" },
         "is_code_mode_client": true,
+        "tools_to_execute": ["*"]
+      },
+      {
+        "name": "microsoft_docs",
+        "description": "Official Microsoft Learn documentation and code samples: Azure, Microsoft 365, Windows, .NET and more.",
+        "connection_type": "http",
+        "needs_session_stickiness": true,
+        "connection_string": "https://learn.microsoft.com/api/mcp",
+        "auth_type": "none",
+        "is_code_mode_client": true,
+        "max_protocol_version": "2025-11-25",
+        "tools_to_execute": ["*"]
+      },
+      {
+        "name": "paypal",
+        "description": "PayPal account: invoices, orders, payments, refunds, disputes, subscriptions and transaction reports.",
+        "connection_type": "http",
+        "needs_session_stickiness": true,
+        "connection_string": "https://mcp.paypal.com/mcp",
+        "auth_type": "oauth",
+        "oauth_config": {},
+        "is_code_mode_client": true,
+        "max_protocol_version": "2025-11-25",
         "tools_to_execute": ["*"]
       },
       {

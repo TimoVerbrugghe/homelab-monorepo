@@ -1,0 +1,168 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mediastack-mcp
+  annotations:
+    keel.sh/initContainers: "true"
+    keel.sh/match-tag: "true"
+    keel.sh/policy: force
+    keel.sh/pollSchedule: "@every 24h"
+    keel.sh/trigger: poll
+  labels:
+    app.kubernetes.io/component: mcp-server
+    app.kubernetes.io/instance: mediastack-mcp
+    app.kubernetes.io/name: mediastack-mcp
+    app.kubernetes.io/version: latest
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mediastack-mcp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: mcp-server
+        app.kubernetes.io/instance: mediastack-mcp
+        app.kubernetes.io/name: mediastack-mcp
+        app.kubernetes.io/version: latest
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 65532
+        runAsGroup: 65532
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # arr-mcp takes MCP tokens from config.yaml only. The random password
+        # hash matches no password, which keeps the config UI locked; an
+        # instance without one lets the first visitor claim it.
+        - name: render-config
+          image: ghcr.io/bardesss/arr-mcp:latest
+          imagePullPolicy: Always
+          command: ["node", "-e"]
+          args:
+            - |
+              const fs = require('fs');
+              const hex = n => require('crypto').randomBytes(n).toString('hex');
+              const services = {
+                bazarr: {
+                  url: 'http://thefactory.local.timo.be:14002',
+                  api_key: '$${BAZARR_API_KEY}',
+                  permissions: { safe_write: true, destructive: true }
+                },
+                jellyfin: {
+                  url: 'http://jellyfin.mediaplayback.svc.cluster.local:8096',
+                  api_key: '$${JELLYFIN_API_KEY}'
+                }
+              };
+              if (process.env.TRACEARR_API_KEY) {
+                services.tracearr = {
+                  url: 'http://thefactory.local.timo.be:14015',
+                  api_key: '$${TRACEARR_API_KEY}'
+                };
+              }
+              // JSON is valid YAML.
+              fs.writeFileSync('/config/config.yaml', JSON.stringify({
+                auth: {
+                  password_hash: 'scrypt$' + hex(16) + '$' + hex(64),
+                  tokens: [{ name: 'bifrost', tier: 'destructive', token: process.env.MCP_TOKEN }]
+                },
+                services
+              }), { mode: 0o600 });
+          env:
+            - name: MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: mediastack-mcp-ingress
+                  key: token
+            - name: TRACEARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: tracearr-api-key
+                  key: api-key
+                  optional: true
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "128Mi"
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+          stdin: false
+          tty: false
+          volumeMounts:
+            - name: config
+              mountPath: /config
+      containers:
+        - name: mediastack-mcp
+          image: ghcr.io/bardesss/arr-mcp:latest
+          imagePullPolicy: Always
+          env:
+            - name: ARR_MCP_PORT
+              value: "8000"
+            - name: HOME
+              value: /tmp
+            - name: BAZARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: bazarr-api-key
+                  key: api-key
+            - name: JELLYFIN_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: jellyfin-mcp-api-key
+                  key: api-key
+            - name: TRACEARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: tracearr-api-key
+                  key: api-key
+                  optional: true
+          ports:
+            - name: http
+              containerPort: 8000
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+          stdin: false
+          tty: false
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: config
+          emptyDir:
+            sizeLimit: 128Mi
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi
