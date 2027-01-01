@@ -57,6 +57,12 @@ Bifrost exposes the in-cluster servers and selected HTTPS upstreams as one endpo
 Cloudflare hostname behind Traefik forward auth and Bifrost's admin login.
 The MCP endpoint still uses Bifrost bearer keys, not browser sign-in.
 
+Bifrost serves its public OAuth client metadata at
+`GET https://bifrost.timo.be/api/oauth/client-metadata.json`. Traefik exempts
+only this GET from dashboard forward auth so OAuth providers such as
+Cloudflare can fetch it without a browser session. The OAuth callback and
+other dashboard endpoints still require dashboard sign-in.
+
 Configuration lives in `bifrost-config.json`. Bifrost needs a config store to
 run MCP. SQLite still runs on local `emptyDir` storage, but Litestream now
 restores its config database from TrueNAS before Bifrost starts and replicates

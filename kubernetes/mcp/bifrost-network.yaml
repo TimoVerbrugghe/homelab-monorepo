@@ -34,6 +34,13 @@ spec:
       services:
         - name: bifrost
           port: http
+    # OAuth providers fetch this public document without a dashboard session.
+    - kind: Rule
+      match: Host(`bifrost.timo.be`) && Path(`/api/oauth/client-metadata.json`) && Method(`GET`)
+      priority: 1000
+      services:
+        - name: bifrost
+          port: http
     - kind: Rule
       match: Host(`bifrost.timo.be`) && !Path(`/mcp`) && !PathPrefix(`/mcp/`)
       middlewares:
