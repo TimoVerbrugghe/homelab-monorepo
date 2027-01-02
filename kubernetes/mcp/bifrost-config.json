@@ -70,6 +70,7 @@
           { "mcp_client_name": "unifi_protect", "tools_to_execute": ["*"] },
           { "mcp_client_name": "web_iq", "tools_to_execute": ["*"] },
           { "mcp_client_name": "microsoft_docs", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "drawio", "tools_to_execute": ["*"] },
           { "mcp_client_name": "paypal", "tools_to_execute": ["*"] }
         ]
       },
@@ -117,6 +118,7 @@
           { "mcp_client_name": "unifi_protect", "tools_to_execute": ["*"] },
           { "mcp_client_name": "web_iq", "tools_to_execute": ["*"] },
           { "mcp_client_name": "microsoft_docs", "tools_to_execute": ["*"] },
+          { "mcp_client_name": "drawio", "tools_to_execute": ["*"] },
           { "mcp_client_name": "paypal", "tools_to_execute": ["*"] }
         ]
       }
@@ -503,6 +505,17 @@
         "connection_type": "http",
         "needs_session_stickiness": true,
         "connection_string": "https://learn.microsoft.com/api/mcp",
+        "auth_type": "none",
+        "is_code_mode_client": true,
+        "max_protocol_version": "2025-11-25",
+        "tools_to_execute": ["*"]
+      },
+      {
+        "name": "drawio",
+        "description": "Official hosted draw.io MCP: create and open diagrams from Mermaid, CSV or draw.io XML.",
+        "connection_type": "http",
+        "needs_session_stickiness": true,
+        "connection_string": "https://mcp.draw.io/mcp",
         "auth_type": "none",
         "is_code_mode_client": true,
         "max_protocol_version": "2025-11-25",

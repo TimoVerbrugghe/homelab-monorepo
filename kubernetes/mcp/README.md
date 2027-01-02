@@ -252,6 +252,11 @@ gateway keys get whatever you grant there, including write access.
 them leave the homelab, so don't include private details. DeepWiki and Context7
 return third-party content that can contain prompt injection.
 
+`drawio` uses the official hosted endpoint at `https://mcp.draw.io/mcp`,
+requires no credentials, and is available to both gateway keys. Diagram
+content sent to it leaves the homelab; use the local draw.io plugin to create
+`.drawio` files containing private details.
+
 For `paypal`, click **Authorize** in the same catalog and sign in to PayPal.
 Both gateway keys then act on that account, including invoices, payments,
 refunds and disputes, so review those tool calls before approving them.
