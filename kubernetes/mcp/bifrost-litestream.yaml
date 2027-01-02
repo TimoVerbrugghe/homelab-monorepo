@@ -3,8 +3,7 @@ dbs:
   - path: /app/data/config.db
     replica:
       bucket: bifrost-backups
-      ca-file: /etc/backup-ca/ca.crt
-      endpoint: https://10.10.10.2:7443
+      endpoint: https://truenas.local.timo.be:9443
       force-path-style: true
       path: config
       region: us-east-1

@@ -44,10 +44,6 @@ rolling channel when the Portainer minor changes. The TrueNAS MCP server
 itself is a downloaded release binary, not a container image; its version and
 SHA-256 check are unchanged by Keel.
 
-VersityGW in the Portainer backup stack uses its rolling `:latest` tag. The
-stack opts in to Watchtower; Watchtower must be running on the same Docker
-engine on The Factory.
-
 ## Bifrost gateway
 
 Bifrost exposes the in-cluster servers and selected HTTPS upstreams as one endpoint,
@@ -300,31 +296,29 @@ Tracearr; restart it after creating the Login.
 
 ### Bifrost backup store
 
-Deploy [`bifrost-backups.yaml`](../../docker/truenas/bifrost-backups.yaml)
-through Portainer on The Factory, with no public ingress. The stack uses
-`FranzHopper/appdata/bifrost-backups`, an unencrypted application dataset.
-Keep it in the local Appdata snapshot and replication tasks. Before adding
-credentials or data, exclude this dataset from offsite Appdata replication:
-SQLite backups can contain OAuth tokens, and S3 TLS does not encrypt data
-at rest.
+TrueNAS 27 on The Factory provides the native S3 endpoint
+`https://truenas.local.timo.be:9443` (`us-east-1`, path-style, no public
+ingress). Enable S3 at boot and use a trusted TLS certificate for that hostname;
+neither Litestream container needs a custom CA.
 
-- Provision `data/{objects,iam}` and `private` under the dataset,
-  accessible to UID/GID `1000:1000`. Put the TLS certificate (IP SAN
-  `10.10.10.2`), private key and
-  [root credential file](../../docker/truenas/bifrost-backups.env.template)
-  at `private/tls.crt`, `private/tls.key` and `private/root.env`. Restrict access
-  to the private directory and never put these credentials in Git.
-- Create the root-owned, private `bifrost-backups` bucket and a dedicated
-  non-admin S3 identity allowed to list the bucket and read, write and delete
-  objects under `config/`. Litestream needs delete access to prune its history.
-  Keep the root S3 credentials off Kubernetes. Retain backup history with
-  ZFS snapshots of the dataset independent of Litestream's own retention.
-- Create a Vaultwarden Login named `bifrost-backup-secrets` in
+- Use the private `bifrost-backups` bucket on
+  `FranzHopper/appdata/bifrost-backups`. The dedicated non-login user
+  `bifrost_s3` owns the bucket; its Litestream key has no bucket-management
+  permissions. Litestream writes under `config/` and needs delete access to
+  prune its history.
+- Keep the dataset in local Appdata snapshots and replication, but exclude
+  it from offsite Appdata replication. SQLite backups can contain
+  OAuth tokens, and S3 TLS does not encrypt data at rest.
+- Create a Vaultwarden Login named `bifrost-s3-secrets` in
   `kubernetes-secrets` with `secret-key-password=secret-access-key`, a hidden
   `access-key-id` field, and the same namespace, context and Reflector
-  fields as `bifrost-secrets`. In `mcp`, create the `bifrost-backup-ca`
-  ConfigMap with the CA certificate as `ca.crt`. The init container and
-  sidecar verify the TrueNAS endpoint over HTTPS using that CA.
+  fields as `bifrost-secrets`. Verify the reflected Secret in `mcp` before
+  applying the Deployment.
+
+When migrating an existing replica, stop writes and let the old sidecar
+flush before the final copy. Verify an independent restore from native S3
+before switching endpoints, then verify new replication and another restore
+before removing the old S3 service.
 
 When switching from an unreplicated pod, preserve any state not declared
 in Git with a consistent SQLite backup before replacing the pod. Copying

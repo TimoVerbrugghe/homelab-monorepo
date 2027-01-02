@@ -57,12 +57,12 @@ spec:
             - name: AWS_ACCESS_KEY_ID
               valueFrom:
                 secretKeyRef:
-                  name: bifrost-backup-secrets
+                  name: bifrost-s3-secrets
                   key: access-key-id
             - name: AWS_SECRET_ACCESS_KEY
               valueFrom:
                 secretKeyRef:
-                  name: bifrost-backup-secrets
+                  name: bifrost-s3-secrets
                   key: secret-access-key
           resources:
             limits:
@@ -84,9 +84,6 @@ spec:
             - name: config
               mountPath: /etc/litestream
               readOnly: true
-            - name: backup-ca
-              mountPath: /etc/backup-ca
-              readOnly: true
             - name: backup-tmp
               mountPath: /tmp
         - name: litestream
@@ -101,12 +98,12 @@ spec:
             - name: AWS_ACCESS_KEY_ID
               valueFrom:
                 secretKeyRef:
-                  name: bifrost-backup-secrets
+                  name: bifrost-s3-secrets
                   key: access-key-id
             - name: AWS_SECRET_ACCESS_KEY
               valueFrom:
                 secretKeyRef:
-                  name: bifrost-backup-secrets
+                  name: bifrost-s3-secrets
                   key: secret-access-key
           ports:
             - name: backup-metrics
@@ -141,9 +138,6 @@ spec:
               mountPath: /app/data
             - name: config
               mountPath: /etc/litestream
-              readOnly: true
-            - name: backup-ca
-              mountPath: /etc/backup-ca
               readOnly: true
             - name: backup-tmp
               mountPath: /tmp
@@ -565,9 +559,6 @@ spec:
             - name: tmp
               mountPath: /tmp
       volumes:
-        - name: backup-ca
-          configMap:
-            name: bifrost-backup-ca
         - name: backup-tmp
           emptyDir:
             sizeLimit: 256Mi
